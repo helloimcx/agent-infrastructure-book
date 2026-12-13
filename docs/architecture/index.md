@@ -1,0 +1,15 @@
+# 架构模式库
+
+架构模式应说明适用条件、风险、失败模式与替代方案，而不是给出唯一最佳实践。
+
+| 模式 | 核心决策 | 正文 |
+|---|---|---|
+| Runtime / Sandbox 分离 | 将不可信代码执行移出可信模型循环 | [设计分析](../handbook/03-agent-runtime/separation.md) |
+| Lease + Fencing | 允许 Worker 接管并拒绝旧 Worker 写入 | [Runtime Pool](../handbook/03-agent-runtime/pool.md) |
+| Durable Event Log | 记录已发生的动作与可恢复边界 | [Session 恢复](../handbook/03-agent-runtime/session.md) |
+| Credential Proxy | 长期密钥不进入执行环境 | [凭证隔离](../handbook/10-security/credentials.md) |
+| Branchable Workspace | 共享 base 并保留独立写入层 | [分层文件系统](../handbook/05-execution-environment/workspace.md) |
+
+## 参考架构
+
+[生产级 Cloud Agent](../handbook/06-cloud-agent/reference.md) · [Sandbox 方案比较](../handbook/04-agent-sandbox/comparison.md)

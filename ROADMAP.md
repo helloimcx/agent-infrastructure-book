@@ -1,0 +1,12 @@
+# Roadmap
+
+- [x] 12 篇章节框架与内容规范
+- [x] 11 篇技术初稿、6 个研究条目及初始资料索引
+- [x] VitePress 导航、浅色主题与 Pages 工作流文件
+- [x] Runtime Pool 最小教学实验
+- [ ] 初始化远程 GitHub 仓库并完成首次 Pages 部署
+- [ ] 生成依赖锁文件并验证实际 VitePress 构建
+- [ ] 固定版本源码研究：Harness、E2B Runtime、OpenSandbox、CubeSandbox、LayerFS
+- [ ] 沙箱基准测试与跨节点恢复实验
+- [ ] 结构化知识图谱与局部关系视图
+- [ ] 定时研究工作流、PR 审查和月度书籍发布

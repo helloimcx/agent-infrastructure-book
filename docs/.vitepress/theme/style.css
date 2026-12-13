@@ -1,0 +1,6 @@
+:root { --vp-c-brand-1:#1d4ed8; --vp-c-brand-2:#2563eb; --vp-c-brand-3:#1e40af; --vp-layout-max-width:1600px; }
+.VPDoc.has-aside .content-container { max-width: 900px !important; }
+.vp-doc { font-size: 16px; line-height: 1.85; }
+.vp-doc p, .vp-doc li { line-height: 1.85; }
+.vp-doc img { border-radius: 12px; }
+.VPHero .name { letter-spacing:-.035em; }

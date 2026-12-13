@@ -1,0 +1,143 @@
+[
+  {
+    "id": "01-fundamentals",
+    "name": "基础与演进",
+    "topics": [
+      "技术全景与参考架构",
+      "Harness、Runtime 与 Sandbox",
+      "Agent 生命周期",
+      "Agent-Native Infrastructure"
+    ],
+    "page": "handbook/01-fundamentals/index.md"
+  },
+  {
+    "id": "02-agent-harness",
+    "name": "Agent Harness",
+    "topics": [
+      "Agent Loop 与工具调用",
+      "Context Engineering",
+      "Tool System",
+      "Skills 与扩展机制",
+      "Harness 源码对比"
+    ],
+    "page": "handbook/02-agent-harness/index.md"
+  },
+  {
+    "id": "03-agent-runtime",
+    "name": "Agent Runtime",
+    "topics": [
+      "Runtime 与 Sandbox 分离",
+      "Runtime Pool 设计",
+      "Session 与故障恢复",
+      "Agent Server",
+      "Worker 隔离",
+      "事件流与通信协议",
+      "Durable Execution"
+    ],
+    "page": "handbook/03-agent-runtime/index.md"
+  },
+  {
+    "id": "04-agent-sandbox",
+    "name": "Agent Sandbox",
+    "topics": [
+      "底层隔离技术",
+      "Sandbox 方案对比",
+      "生命周期与资源调度",
+      "快照与克隆",
+      "网络与存储",
+      "远程执行协议"
+    ],
+    "page": "handbook/04-agent-sandbox/index.md"
+  },
+  {
+    "id": "05-execution-environment",
+    "name": "执行环境",
+    "topics": [
+      "Workspace 与分层文件系统",
+      "远程 Shell 与 PTY",
+      "浏览器与 Computer Use",
+      "环境迁移与复现"
+    ],
+    "page": "handbook/05-execution-environment/index.md"
+  },
+  {
+    "id": "06-cloud-agent",
+    "name": "Cloud Agent",
+    "topics": [
+      "生产级 Cloud Agent 参考架构",
+      "Agent Hosting",
+      "异步任务",
+      "Always-on Agent",
+      "Human-in-the-loop",
+      "产品架构案例"
+    ],
+    "page": "handbook/06-cloud-agent/index.md"
+  },
+  {
+    "id": "07-state-and-memory",
+    "name": "State & Memory",
+    "topics": [
+      "状态模型",
+      "Session 事件日志",
+      "长期记忆",
+      "数据基础设施"
+    ],
+    "page": "handbook/07-state-and-memory/index.md"
+  },
+  {
+    "id": "08-capabilities-and-protocols",
+    "name": "能力与协议",
+    "topics": [
+      "MCP Gateway",
+      "A2A、ACP、AG-UI",
+      "Model Gateway",
+      "能力权限与版本"
+    ],
+    "page": "handbook/08-capabilities-and-protocols/index.md"
+  },
+  {
+    "id": "09-orchestration",
+    "name": "Agent Orchestration",
+    "topics": [
+      "任务队列与调度",
+      "多 Agent 协作",
+      "并行 Workspace",
+      "Durable Workflow"
+    ],
+    "page": "handbook/09-orchestration/index.md"
+  },
+  {
+    "id": "10-security",
+    "name": "Agent Security",
+    "topics": [
+      "凭证安全与隔离",
+      "威胁模型",
+      "多租户权限",
+      "网络与审计"
+    ],
+    "page": "handbook/10-security/index.md"
+  },
+  {
+    "id": "11-production-engineering",
+    "name": "生产工程",
+    "topics": [
+      "可观测性",
+      "评测与回归",
+      "弹性与容灾",
+      "性能与成本"
+    ],
+    "page": "handbook/11-production-engineering/index.md"
+  },
+  {
+    "id": "12-hands-on",
+    "name": "工程实践",
+    "topics": [
+      "最小 Harness",
+      "Agent Server",
+      "远程 Sandbox",
+      "Runtime Pool 实验",
+      "Cloud Agent 集成"
+    ],
+    "page": "handbook/12-hands-on/index.md"
+  }
+]
