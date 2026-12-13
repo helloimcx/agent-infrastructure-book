@@ -8,10 +8,10 @@
 
 Base 是只读镜像或版本；Workspace 是一个可写视图；Checkpoint 是某一时刻可重用的状态；Artifact 是明确发布给用户的成果。把这些对象用稳定 ID 和权限关联。清理时要从根引用计算可达集合，避免删除仍被某个 Workspace 使用的共享块。
 
-LayerFS 官方文档描述了内容寻址、SQLite 支撑和写时复制的可分支 Workspace。这适合研究多个 Agent 从共享历史启动、分叉和回滚的问题。文件系统快照不等同于进程内存、网络连接或 Agent Session 的快照，完整恢复仍要协调各层。
+LayerFS 2.0 的架构文档描述了内容寻址、SQLite/PostgreSQL Store 和独立可写 overlay 的可分支 Workspace。这适合研究多个 Agent 从共享历史启动、分叉和回滚的问题。文件系统快照不等同于进程内存、网络连接或 Agent Session 的快照，完整恢复仍要协调各层。
 
 ## 验证方法
 
 比较普通目录复制、Git worktree 与分层文件系统。使用大量小文件、依赖目录、稀疏文件和并发写入，记录创建时间、磁盘占用、写放大、checkpoint 时间与恢复正确性；测试跨 Workspace 写入不可见性、异常退出和 GC。Git worktree 主要管理 Git 工作树，不直接解决整个运行环境的快照问题。
 
-来源：[LayerFS 官方架构入口](https://github.com/Ephemeral-AI-Lab/layerfs/blob/main/docs/index.md)。项目实现细节尚未做固定版本审计。
+源码案例：[LayerFS 2.0](../../projects/layerfs.md) 已核实 Workspace commit 的捕获、发布和安装边界，并列出 2.0 的平台与持久性限制。底层对象编码及崩溃一致性仍待审计。
