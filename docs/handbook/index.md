@@ -1,14 +1,20 @@
 # 电子书目录
 
-1. [基础与演进](./01-fundamentals/)
-2. [Agent Harness](./02-agent-harness/)
-3. [Agent Runtime](./03-agent-runtime/)
-4. [Agent Sandbox](./04-agent-sandbox/)
-5. [执行环境](./05-execution-environment/)
-6. [Cloud Agent](./06-cloud-agent/)
-7. [State & Memory](./07-state-and-memory/)
-8. [能力与协议](./08-capabilities-and-protocols/)
-9. [Agent Orchestration](./09-orchestration/)
-10. [Agent Security](./10-security/)
-11. [生产工程](./11-production-engineering/)
-12. [工程实践](./12-hands-on/)
+《Agent 基础设施：原理、架构与工程实践》是一部从基础概念到生产系统的连续技术书，而非项目目录。建议先阅读 [序言](./preface.md)，再按顺序进入正文。
+
+| 篇章 | 内容 | 写作进度 |
+|---|---|---|
+| [第一篇 基础与演进](./01-fundamentals/) | 架构全景、概念边界、资源生命周期与演进 | 第一版正文完成 |
+| [第二篇 Agent Harness](./02-agent-harness/) | 模型循环、工具、上下文与扩展 | 初稿 |
+| [第三篇 Agent Runtime](./03-agent-runtime/) | Agent Server、Runtime Pool、持久执行 | 初稿 |
+| [第四篇 Agent Sandbox](./04-agent-sandbox/) | 隔离、生命周期、集群与快照 | 初稿 |
+| [第五篇 执行环境](./05-execution-environment/) | Workspace、远程执行、浏览器 | 初稿 |
+| [第六篇 Cloud Agent](./06-cloud-agent/) | 参考架构、Always-on Agent | 初稿 |
+| [第七篇 State & Memory](./07-state-and-memory/) | 历史、记忆与状态持久化 | 提纲 |
+| [第八篇 能力与协议](./08-capabilities-and-protocols/) | 工具、MCP 与网关 | 提纲 |
+| [第九篇 Agent Orchestration](./09-orchestration/) | 编排、协作与任务调度 | 提纲 |
+| [第十篇 Agent Security](./10-security/) | 安全隔离与凭证治理 | 初稿 |
+| [第十一篇 生产工程](./11-production-engineering/) | 可观测性、容量、成本与质量 | 提纲 |
+| [第十二篇 工程实践](./12-hands-on/) | 从最小实现到可恢复的 Cloud Agent | 提纲 |
+
+“第一版正文完成”表示章节按连续阅读结构写成，仍可根据研究与实验修订；不代表所有实现已通过生产验证。项目研究、架构模式与实验均为正文的辅助材料。
