@@ -20,3 +20,7 @@
 - [Durable Execution](../handbook/03-agent-runtime/durable-execution.md)
 - [Sandbox 集群调度](../handbook/04-agent-sandbox/lifecycle.md)
 - [Always-on Agent](../handbook/06-cloud-agent/always-on.md)
+
+## 状态与存储
+
+- [状态所有权与分阶段检查点发布](./state-and-checkpoints.md)

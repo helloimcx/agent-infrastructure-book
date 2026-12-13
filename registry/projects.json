@@ -13,10 +13,10 @@
     "id": "opensandbox",
     "name": "OpenSandbox",
     "domain": "sandbox",
-    "source": "https://github.com/opensandbox-group/OpenSandbox/blob/main/docs/architecture/index.md",
-    "evidence": "L2",
+    "source": "https://github.com/opensandbox-group/OpenSandbox/blob/6e6af7f01fb5f06350ee9c15bd7a3eba511f8c9c/docs/architecture/index.md",
+    "evidence": "L3",
     "reviewed": "2026-12-13",
-    "commit": null,
+    "commit": "6e6af7f01fb5f06350ee9c15bd7a3eba511f8c9c",
     "page": "projects/opensandbox.md"
   },
   {
@@ -33,10 +33,10 @@
     "id": "layerfs",
     "name": "LayerFS",
     "domain": "workspace",
-    "source": "https://github.com/Ephemeral-AI-Lab/layerfs/blob/main/docs/index.md",
-    "evidence": "L2",
+    "source": "https://github.com/Ephemeral-AI-Lab/layerfs/blob/ccdf52584ed8f3e73a9d65fdee910a068a78d007/docs/architecture/README.md",
+    "evidence": "L3",
     "reviewed": "2026-12-13",
-    "commit": null,
+    "commit": "ccdf52584ed8f3e73a9d65fdee910a068a78d007",
     "page": "projects/layerfs.md"
   },
   {
@@ -68,5 +68,15 @@
     "reviewed": "2026-12-13",
     "commit": "631b8b1af33061a565d0775076ba8642c79322ad",
     "page": "projects/pi.md"
+  },
+  {
+    "id": "cubesandbox",
+    "name": "CubeSandbox",
+    "domain": "sandbox",
+    "source": "https://github.com/TencentCloud/CubeSandbox",
+    "evidence": "L3",
+    "reviewed": "2026-12-13",
+    "commit": "80159effc33e324dc3aa73ec0c33d7208331d1b3",
+    "page": "projects/cubesandbox.md"
   }
 ]

@@ -8,7 +8,8 @@
 - [x] 验证实际 VitePress 构建
 - [ ] 生成依赖锁文件
 - [x] 固定版本源码研究第一批：Pi Agent core、E2B placement 与 sandbox factory（限定范围）
-- [ ] 深入 Pi SessionManager、E2B UFFD 与 envd；OpenSandbox、CubeSandbox、LayerFS 源码研究
+- [x] 固定版本源码研究第二批：OpenSandbox 后端组合、CubeSandbox remote_status、LayerFS commit（限定范围）
+- [ ] 深入 Pi SessionManager、E2B UFFD 与 envd；Fastlet、Cubelet/CubeShim、LayerFS Store 事务和底层对象
 - [ ] 沙箱基准测试与跨节点恢复实验
 - [ ] 结构化知识图谱与局部关系视图
 - [ ] 定时研究工作流、PR 审查和月度书籍发布
