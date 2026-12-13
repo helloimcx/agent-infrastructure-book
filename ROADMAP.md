@@ -18,3 +18,14 @@
 - [ ] 定时研究工作流、PR 审查和月度书籍发布
 
 - [x] 第二阶段：Agent Server、Durable Execution、Sandbox 生命周期、Always-on Agent 正文与故障注入实验（PR #1 已合并，CI 通过）
+
+## 主书写作里程碑（优先于新增项目研究）
+
+- [x] 序言与第一篇四章第一版正文
+- [ ] 第二篇 Agent Harness 连续正文：循环、上下文、工具、扩展与可测试性
+- [ ] 第三篇 Agent Runtime 连续正文：Server、调度、隔离、事件与恢复
+- [ ] 第四、五篇 Sandbox 与执行环境
+- [ ] 第六篇 Cloud Agent 完整设计案例
+- [ ] 第七至十二篇按目录逐篇完成
+
+项目研究与技术雷达为上述写作提供证据，不替代正文。

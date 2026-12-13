@@ -36,20 +36,32 @@ export default defineConfig({
     "sidebar": {
       "/handbook/": [
         {
-          "text": "基础与演进",
-          "collapsed": true,
+          "text": "第一篇 · 基础与演进",
+          "collapsed": false,
           "items": [
+            {
+              "text": "序言",
+              "link": "/handbook/preface"
+            },
             {
               "text": "本篇目录",
               "link": "/handbook/01-fundamentals/"
             },
             {
-              "text": "技术全景与参考架构",
+              "text": "1.1 为什么需要 Agent 基础设施",
               "link": "/handbook/01-fundamentals/overview"
             },
             {
-              "text": "Harness、Runtime 与 Sandbox",
+              "text": "1.2 Harness、Runtime 与 Sandbox",
               "link": "/handbook/01-fundamentals/boundaries"
+            },
+            {
+              "text": "1.3 资源模型与生命周期",
+              "link": "/handbook/01-fundamentals/lifecycle"
+            },
+            {
+              "text": "1.4 Agent-Native Infrastructure",
+              "link": "/handbook/01-fundamentals/evolution"
             }
           ]
         },

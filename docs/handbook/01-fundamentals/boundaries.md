@@ -1,21 +1,63 @@
-# Harness、Runtime 与 Sandbox
+# 1.2 Harness、Runtime 与 Sandbox 的边界
 
-> 初版研究笔记 · 2026-12-13 · 参考设计或文档级证据，尚非源码/实验审计。
+如果我们把一个 Coding Agent 部署到服务器上，它究竟是一个 Agent Runtime、Harness，还是 Sandbox？行业并没有统一的命名约定。某些项目把模型循环称为 runtime，另一些则将 runtime 专指容器或 VM 的执行后端。为了避免术语混乱，本书按职责定义这些概念。
 
-这三个术语常被产品交叉使用。本书采用工作定义：Harness 是将模型能力组织为工具调用和上下文循环的逻辑；Runtime 是承载 Harness 运行、调度、恢复和事件输出的执行机制；Sandbox 是对不可信执行施加权限与资源约束的环境。三者不是三个必然独立的进程。
+## 1. Harness：组织模型与环境之间的反馈
 
-| 概念 | 关键问题 | 典型状态 |
-|---|---|---|
-| Harness | 下一步做什么？ | messages、tool calls、context budget |
-| Runtime | 谁来执行、何时暂停、如何继续？ | lease、run status、checkpoint |
-| Sandbox | 在什么边界内执行？ | processes、filesystem、network |
+模型接受上下文，生成文本或工具调用。Harness 决定如何构造请求、选择工具描述、处理工具结果、进行上下文压缩，并决定何时继续或结束循环。
 
-## 如何阅读一个陌生项目
+举例来说，模型产生 read_file 请求，Harness 检查结构是否符合工具定义，将其交给工具执行器，并把结果加入下一轮上下文。它还可能处理输出截断、用户 steering、并行工具批次和权限审批的交互。
 
-先找到入口：CLI、HTTP 服务或队列消费者。再沿着一次用户请求追踪模型调用、工具分发、远程执行和事件持久化。检查密钥在什么进程中可见、用户输入是否能访问宿主文件、Worker 崩溃是否丢失会话。最后确定架构边界，而不是按 README 中的产品分类归类。
+Harness 是决策逻辑的组织者，但不应被误解为万能权限系统。一个 JSON Schema 能约束工具参数的形式，不能证明用户拥有目标文件。工具执行时仍需在可信边界检查授权。关于具体循环机制，见 [Pi 源码研究](../../projects/pi.md) 和 [Agent Loop](../02-agent-harness/loop.md)。
 
-## 示例
+## 2. Runtime：让 Harness 成为可管理的执行实例
 
-Codex CLI 是本地 Coding Agent 的公开实现入口；E2B 提供云端隔离执行。二者可以组合，但 E2B 本身并不等价于 Agent Harness。Cloudflare Agents 的 Durable Object 承载 Agent 运行逻辑，也可以为其连接独立容器执行环境。
+本书中的 Agent Runtime 指承载 Harness 的运行机制。它可以是 CLI 中的一个本地进程，可以是多租户 Agent Server 的一组逻辑 Worker，也可以是按事件激活的持久对象。
 
-参考：[Codex](https://github.com/openai/codex) · [E2B](https://github.com/e2b-dev/E2B) · [Cloudflare Sandbox](https://developers.cloudflare.com/agents/tools/sandbox/)。上述项目定位依据官方说明，尚未固定 commit 深读源码。
+Runtime 管理一次执行所需的身份、生命周期、取消信号、模型调用预算、事件输出和恢复边界。对于本地 CLI，许多能力由进程和本地文件隐式提供；对于云端服务，则需要显式的 Run 记录、Session 所有权和并发控制。
+
+Runtime 不等同于一个 OS 进程。一个可信进程可以并发运行多个 I/O 密集型 Agent 实例，但这些实例共享同一地址空间和操作系统权限，逻辑并发不是不可信代码隔离。
+
+## 3. Sandbox：约束代码实际能做什么
+
+Sandbox 为执行行为施加权限与资源边界，包括文件系统可见范围、网络访问、CPU、内存、进程及设备权限。实现可以是受限进程、容器、用户态内核或 MicroVM，隔离性质取决于实际运行时与配置。
+
+当 Agent 调用 shell 时，执行命令不应该默认拥有 Runtime 的模型密钥、宿主机文件或其他租户数据。即使执行环境由外部供应商提供，也应使用短期、最小权限的访问凭据，并由受控网关执行平台级鉴权。
+
+Sandbox 不负责决定模型下一步做什么，也不天然保存任务语义历史。一个 VM 可继续运行，Agent 的服务端会话却可能已经结束；反过来，Session 仍然存在，Sandbox 可以被删除。
+
+## 4. 三者如何协作
+
+| 维度 | Harness | Agent Runtime | Sandbox |
+|---|---|---|---|
+| 核心职责 | 模型与工具的逻辑循环 | 调度、运行和恢复 | 隔离执行 |
+| 主要身份 | Agent 实例 / loop | Run / Attempt | Sandbox / Execution |
+| 主要状态 | 上下文及工具结果 | 租约、运行状态、事件 | 文件、进程、网络 |
+| 并发含义 | 同一轮工具或多任务逻辑 | 活跃 Run 与 Worker | 可用执行资源 |
+| 典型失败 | 不完整输出、工具异常 | 进程崩溃、租约失效 | OOM、节点失联、执行超时 |
+
+一次文件修改可以同时经过三层。Harness 生成工具请求，Runtime 持久化调用意图并关联 Run，Sandbox 执行命令；返回结果后 Runtime 记录最终状态，再由 Harness 继续模型循环。模型不能直接修改 Run 的租约，Sandbox 也不能自行决定某个外部调用已获用户授权。
+
+## 5. 三种部署拓扑
+
+**进程内一体化。** 本地 Agent CLI 将 Harness 与 Runtime 集成在一个进程中，命令可能直接使用用户权限。优点是文件访问与工具集成简单，延迟低；缺点是可信边界与宿主环境重叠。适合用户主动授权的本地开发，不应把这种权限默认复制到多租户服务。
+
+**整 Agent 入 Sandbox。** 将 CLI 及其工具整体装入隔离环境，外层服务管理进程、日志和生命周期。优点是兼容不易拆分的既有 Agent；缺点是模型访问凭据、会话恢复和计算成本需要额外设计。可以用受控模型代理代替长期供应商密钥，但代理本身也要限制身份、额度和模型范围。
+
+**可信 Runtime + 独立 Sandbox。** 可信服务驱动模型循环，工具请求跨安全边界进入 Sandbox。这有利于统一模型网关、任务管理和凭证治理，Sandbox 可单独扩缩容。代价是工具执行协议、断线重连、文件路径映射以及任务与环境的一致性都需要显式设计。
+
+没有一种拓扑对所有应用都最优。若需要兼容不透明的第三方 CLI，整 Agent 入 Sandbox 往往更容易；若能控制 Harness 并要服务大量租户，分离式架构更值得优先验证。详细分析见 [Runtime 与 Sandbox 分离](../03-agent-runtime/separation.md)。
+
+## 6. 容易混淆的三个概念
+
+Runtime Worker 与 Sandbox Worker：前者驱动决策和任务状态，后者承载隔离计算，二者不必一对一。Substrate 的 Worker 属于后者的基础设施语义，不能直接等价于共享 Node.js 进程中的逻辑 Agent Worker。
+
+Session 与 Workspace：前者保存交互及上下文，后者保存文件状态。分支一个 Session 不代表同步分支了工作目录；只有明确绑定版本，恢复才不会混用不同历史。
+
+Tool 与 Capability：模型可见的工具描述不等于真实权限。能力授予应该由身份、资源和操作范围共同决定，执行前再次校验。
+
+## 本章小结
+
+理解 Agent 架构，不要先问有几个服务或进程，而要问各组件管理哪类状态和权限。Harness 是逻辑，Runtime 是执行管理，Sandbox 是隔离边界；它们可以组合部署，但不可混淆责任。
+
+下一章：[Agent 的资源模型与生命周期](./lifecycle.md)。

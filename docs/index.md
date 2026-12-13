@@ -7,7 +7,7 @@ hero:
   actions:
     - theme: brand
       text: 开始阅读
-      link: /handbook/
+      link: /handbook/preface
     - theme: alt
       text: 项目研究
       link: /projects/
