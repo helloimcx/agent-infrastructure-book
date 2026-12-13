@@ -1,0 +1,33 @@
+# Agent Infrastructure Book
+
+《Agent 基础设施：原理、架构与工程实践》——面向 Cloud Agent、Harness、Runtime、Sandbox 的持续演进技术电子书。
+
+- [电子书目录](docs/handbook/index.md)
+- [项目研究](docs/projects/index.md)
+- [架构模式](docs/architecture/index.md)
+- [研究资料](docs/research/index.md)
+- [实验室](docs/labs/index.md)
+- [技术雷达](docs/radar/index.md)
+- [术语表](docs/glossary/index.md)
+
+## 本地运行
+
+需要 Node.js 20+、npm、Python 3。
+
+```bash
+npm install
+npm run docs:dev
+npm run check
+python -m unittest discover -s examples -v
+npm run docs:build
+```
+
+## GitHub Pages
+
+创建 GitHub 仓库后，将本目录推送到 main。Settings → Pages → Build and deployment → Source 选择 GitHub Actions，再运行 Documentation CI and Pages。工作流自动设置仓库子路径。依赖锁文件应在首次联网安装后提交，后续将 CI 改为 npm ci。
+
+## 初版状态
+
+12 篇目录、11 篇正文初稿、6 个文档级项目研究条目、3 张 SVG 架构图、1 个可运行的教学实验。未完成章节仅在研究提纲中标示。源码审计、基准测试、知识图谱 UI 和定期资讯采集暂未实现。
+
+维护规则见 [AGENTS.md](AGENTS.md)、[CONTRIBUTING.md](CONTRIBUTING.md) 与 [ROADMAP.md](ROADMAP.md)。
