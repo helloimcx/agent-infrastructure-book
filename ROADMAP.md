@@ -11,7 +11,8 @@
 - [x] 固定版本源码研究第二批：OpenSandbox 后端组合、CubeSandbox remote_status、LayerFS commit（限定范围）
 - [x] 固定版本源码研究第三批：Pi SessionManager、E2B UFFD 接口和 dirty metadata、Cloudflare Fiber/Tasks 适配（限定范围）
 - [ ] 深入 Pi 扩展、E2B fault Serve 与 envd、Cloudflare Tasks claim/wake；Fastlet、Cubelet/CubeShim、LayerFS Store 事务和底层对象
-- [ ] OpenKruise Agents、Substrate 与 Kubernetes Agent Sandbox 源码研究
+- [x] 固定版本源码研究第四批：Kubernetes Claim/WarmPool、OpenKruise pause、Substrate actor resume（限定范围）
+- [ ] 控制面二期：Router、checkpoint driver、Substrate store/lease 与 snapshottracker
 - [ ] 沙箱基准测试与跨节点恢复实验
 - [ ] 结构化知识图谱与局部关系视图
 - [ ] 定时研究工作流、PR 审查和月度书籍发布

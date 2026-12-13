@@ -24,3 +24,7 @@ Kubernetes Agent Sandbox 是 Kubernetes 上的生命周期抽象，并不天然�
 [E2B](../../projects/e2b.md) · [OpenSandbox](../../projects/opensandbox.md) · [CubeSandbox](../../projects/cubesandbox.md) · [状态所有权与检查点](../../architecture/state-and-checkpoints.md)。
 
 来源：[E2B Runtime](https://github.com/e2b-dev/runtime) · [OpenSandbox Architecture](https://github.com/opensandbox-group/OpenSandbox/blob/main/docs/architecture/index.md) · [Kubernetes Agent Sandbox](https://github.com/kubernetes-sigs/agent-sandbox)。
+
+## Kubernetes 控制面比较
+
+[Kubernetes Agent Sandbox](../../projects/kubernetes-agent-sandbox.md) · [OpenKruise Agents](../../projects/openkruise-agents.md) · [Agent Substrate](../../projects/substrate.md) · [控制面选型](../../architecture/control-plane-models.md)。

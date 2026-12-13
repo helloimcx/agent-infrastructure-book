@@ -26,3 +26,7 @@
 - [状态所有权与分阶段检查点发布](./state-and-checkpoints.md)
 
 - [三种恢复语义：Session、Fiber 与 MicroVM](./recovery-semantics.md)
+
+## 控制面与选型
+
+- [Agent 基础设施控制面：三类资源编排模型](./control-plane-models.md)

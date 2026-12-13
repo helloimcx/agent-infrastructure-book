@@ -24,9 +24,9 @@
     "name": "Kubernetes Agent Sandbox",
     "domain": "sandbox",
     "source": "https://github.com/kubernetes-sigs/agent-sandbox",
-    "evidence": "L2",
+    "evidence": "L3",
     "reviewed": "2026-12-13",
-    "commit": null,
+    "commit": "fc1fc8199862513e767d72be0546c323184c8038",
     "page": "projects/kubernetes-agent-sandbox.md"
   },
   {
@@ -78,5 +78,25 @@
     "reviewed": "2026-12-13",
     "commit": "80159effc33e324dc3aa73ec0c33d7208331d1b3",
     "page": "projects/cubesandbox.md"
+  },
+  {
+    "id": "openkruise-agents",
+    "name": "OpenKruise Agents",
+    "domain": "sandbox",
+    "source": "https://github.com/openkruise/agents",
+    "evidence": "L3",
+    "reviewed": "2026-12-13",
+    "commit": "b37a26f9c7cc602ef75dae1ad4b6b1d93beae641",
+    "page": "projects/openkruise-agents.md"
+  },
+  {
+    "id": "substrate",
+    "name": "Agent Substrate",
+    "domain": "runtime",
+    "source": "https://github.com/agent-substrate/substrate",
+    "evidence": "L3",
+    "reviewed": "2026-12-13",
+    "commit": "251fe2677cfb11b9e04b310766555443a7c447b1",
+    "page": "projects/substrate.md"
   }
 ]
