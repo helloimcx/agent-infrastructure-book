@@ -6,6 +6,8 @@
 
 - [生产级 Cloud Agent 参考架构](./reference.md)
 
+- [Always-on Agent：常驻身份与按需执行](./always-on.md)
+
 ## 本篇研究提纲
 
 - 生产级 Cloud Agent 参考架构

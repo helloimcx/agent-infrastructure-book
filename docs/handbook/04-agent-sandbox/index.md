@@ -7,6 +7,8 @@
 - [Sandbox 底层隔离技术](./isolation.md)
 - [E2B、OpenSandbox 与 Kubernetes Agent Sandbox](./comparison.md)
 
+- [Sandbox 生命周期与集群调度](./lifecycle.md)
+
 ## 本篇研究提纲
 
 - 底层隔离技术

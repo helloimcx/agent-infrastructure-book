@@ -1,7 +1,6 @@
 import { defineConfig } from "vitepress"
 export default defineConfig({
   base: process.env.PAGES_BASE || "/",
-
   "title": "Agent Infrastructure",
   "description": "Agent 基础设施：原理、架构与工程实践",
   "lang": "zh-CN",
@@ -87,6 +86,14 @@ export default defineConfig({
             {
               "text": "Session 持久化与故障恢复",
               "link": "/handbook/03-agent-runtime/session"
+            },
+            {
+              "text": "Agent Server",
+              "link": "/handbook/03-agent-runtime/agent-server"
+            },
+            {
+              "text": "Durable Execution",
+              "link": "/handbook/03-agent-runtime/durable-execution"
             }
           ]
         },
@@ -105,6 +112,10 @@ export default defineConfig({
             {
               "text": "E2B、OpenSandbox 与 Kubernetes Agent Sandbox",
               "link": "/handbook/04-agent-sandbox/comparison"
+            },
+            {
+              "text": "Sandbox 生命周期与集群调度",
+              "link": "/handbook/04-agent-sandbox/lifecycle"
             }
           ]
         },
@@ -133,6 +144,10 @@ export default defineConfig({
             {
               "text": "生产级 Cloud Agent 参考架构",
               "link": "/handbook/06-cloud-agent/reference"
+            },
+            {
+              "text": "Always-on Agent",
+              "link": "/handbook/06-cloud-agent/always-on"
             }
           ]
         },
@@ -221,5 +236,4 @@ export default defineConfig({
       "copyright": "Agent Infrastructure Book"
     }
   }
-
 })
