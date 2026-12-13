@@ -8,6 +8,9 @@
 - [Runtime Pool 设计](./pool.md)
 - [Session 持久化与故障恢复](./session.md)
 
+- [Agent Server：从 CLI 到多租户服务](./agent-server.md)
+- [Durable Execution](./durable-execution.md)
+
 ## 本篇研究提纲
 
 - Runtime 与 Sandbox 分离
