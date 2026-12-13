@@ -1,15 +1,84 @@
-# 工程实践
+# 第十二篇：工程实践
 
-本篇关注 最小 Harness、Agent Server、远程 Sandbox 等问题。正文初稿与待研究主题明确分离。
+全书最后一篇将前面的原理组织成一条工程实现路线。目标是实现一个能接受代码任务、执行受控工具、记录进展并处理部分故障的 Cloud Coding Agent。我们先构造可运行的本地教学模型，再逐步增加真实模型、数据库、远端 Sandbox 和生产控制面。
 
-## 已有初稿
+## 12.1 最小 Harness：先验证软件契约
 
-本篇尚未撰写正文，先保留研究提纲，不以空白页面充当已完成章节。
+仓库新增 examples/minimal_harness.py，使用脚本化模型与内存工具实现多轮决策。它不需要 API Key，不执行真实 shell，也不访问外部网络。模型输出工具调用后，Harness 先验证类型、工具名称与参数，再执行并记录事件。达到步数预算、未知工具、非法参数和截断输出时停止，不擅自继续。
 
-## 本篇研究提纲
+在仓库根目录运行：
 
-- 最小 Harness
-- Agent Server
-- 远程 Sandbox
-- Runtime Pool 实验
-- Cloud Agent 集成
+```bash
+python -m unittest discover -s examples -v
+```
+
+可单独运行新实验：
+
+```bash
+python -m unittest discover -s examples -p 'test_minimal_harness.py' -v
+```
+
+该实验只验证本地控制流和有限工具契约，不模拟真实 LLM、分布式并发或外部权限系统。模型接口、事件结构与工具注册表可替换；生产需要将 EventSink 和操作账本持久化，并将真实工具放入独立安全边界。
+
+## 12.2 Agent Server：把循环变成任务资源
+
+建议第一版数据表为：
+
+| 表 | 主要字段 |
+|---|---|
+| sessions | id、tenant_id、head、version |
+| runs | id、session_id、status、epoch、lease_until |
+| run_events | run_id、seq、kind、payload |
+| operations | id、run_id、parameter_digest、state、result_ref |
+| outbox | id、aggregate_id、event_type、delivery_state |
+| workspaces | id、tenant_id、version、retention |
+
+API 接受 Run 时在事务中写入 runs 和 outbox，并以租户范围内的 idempotency key 去重。事件接口按 seq 追赶历史与实时更新。客户端不持有 Worker 生命周期；Worker 领取后才驱动 Harness。
+
+最小服务可用任意熟悉的 Web 框架实现，关键不在语言选择，而在状态转换、事务和授权。第 3 篇提供领取 SQL 和状态机边界。实现完成后用重复提交、客户端断线和两个 Worker 同时领取测试。
+
+## 12.3 接入远程 Sandbox
+
+为 Executor 定义 create_environment、start_command、get_execution、read_output、cancel、delete_environment 等接口。选择支持目标集群的 SDK 后，先在隔离测试环境验证以下流程：
+
+1. 从固定镜像创建 Sandbox，记录 environment_id 与 generation。
+2. 通过受控文件接口写入测试文件，读取并确认内容。
+3. 启动确定性命令，保存 execution_id 并获取输出。
+4. 在命令运行时断开客户端，再查询状态与追赶日志。
+5. 取消另一个长命令，验证执行服务报告真实终态。
+6. 交付文件后回收 Sandbox，确认凭据、路由及资源释放。
+
+不同 SDK 的参数、日志续接和生命周期能力并不相同，不能将上述接口名当作所有供应商的真实 API。E2B、OpenSandbox、CubeSandbox 和 Kubernetes Agent Sandbox 的研究入口见[方案比较](../04-agent-sandbox/comparison.md)。
+
+本仓库没有实际 Sandbox 集群凭据，本节是可执行验收步骤，而非已完成的远端部署。
+
+## 12.4 Worker 接管与持久执行实验
+
+已有 examples/runtime_pool.py 和对应测试模拟 lease 与 fencing；examples/durable_recovery.py 使用 SQLite 模拟外部效果发生后本地结果尚未提交的恢复窗口。先分别运行[Runtime Pool 实验](../../labs/runtime-pool.md)和[持久执行故障注入](../../labs/durable-recovery.md)，理解为什么不能单靠重试恢复 Agent。
+
+进一步集成时，Worker 领取 Run 后加载最后提交事件和 Workspace version。每次模型完成或工具执行结果落盘时更新 checkpoint；进入等待状态时保存恢复条件。Worker A 失联后由 B 取得新 epoch，先查询未完成工具，再重建模型上下文。若下游无法确认外部动作，则进入 needs_reconciliation，而不是自动再次执行。
+
+## 12.5 从实验到完整产品
+
+实施可分四个里程碑：
+
+| 里程碑 | 可交付成果 | 验收条件 |
+|---|---|---|
+| M1 本地 Harness | 模型适配、受控工具、事件 | 固定任务测试通过 |
+| M2 服务化 | Run API、数据库、事件订阅 | 重复接受、断线恢复 |
+| M3 远端执行 | Sandbox、Workspace、凭证代理 | 授权、命令查询与资源回收 |
+| M4 生产恢复 | Worker Pool、操作账本、观测 | 故障接管、预算、跨租户测试 |
+
+真实 LLM 集成应记录模型版本、工具定义、实际调用成本与 stop reason。真实 Sandbox 集成需验证实际运行时的 Linux 内核、权限和网络要求。集群测试不能用本地 mock 结果替代。
+
+交付物必须来自实际文件版本与测试状态。用户可获得 commit/diff、测试日志、任务摘要及失败限制。模型生成的完成说明不是唯一证据。
+
+## 12.6 全书回顾
+
+从 Harness 到 Cloud Agent，本书反复强调三类解耦：模型决策与不可信执行分离、持久身份与临时计算分离、语义历史与环境状态分离。每次解耦都带来接口、权限、状态一致性及故障恢复责任。
+
+不要在第一天构建完整的多集群平台；先确保一个 Run 可以被安全接受、正确执行、可重连观察、验证交付和有限恢复，再按测量结果增加基础设施。技术研究库为后续版本提供真实实现证据，实验用于验证具体机制。
+
+本篇完成第一版实践路线与本地可运行示例；完整 Agent Server、真实 Sandbox 集成与生产级演练仍需实施。这里没有将示例包装成已上线的系统。
+
+[上一篇：生产工程](../11-production-engineering/) · [返回全书目录](../)
