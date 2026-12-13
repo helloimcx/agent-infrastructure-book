@@ -77,3 +77,7 @@ L260–345 将容量耗尽、超时与已发生的创建错误区分；节点选
 - [sandbox.go](https://github.com/e2b-dev/runtime/blob/a92d93a684fa725609ec3b01addbbf3f69603796/packages/orchestrator/pkg/sandbox/sandbox.go)
 
 已核实节点选择调用、拒绝分类、冷启动、恢复工厂和 readiness 调用。未核实：REST handler 完整入口、最佳节点评分实现、pause 快照生成、UFFD 内部缺页处理、envd 协议、迁移管理和 Redis 一致性。下一轮应选其中一个端到端调用链继续，不能将 L3 扩展为全项目审计。
+
+## 二期源码研究
+
+[UFFD、内存后端与增量快照](./e2b-memory.md) 已核实握手、dirty metadata 和 CoW export 的接口与前置条件；Serve 内部 fault 路径、envd 仍待研究。

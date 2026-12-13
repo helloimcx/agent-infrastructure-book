@@ -43,10 +43,10 @@
     "id": "cloudflare-agents",
     "name": "Cloudflare Agents",
     "domain": "runtime",
-    "source": "https://developers.cloudflare.com/agents/runtime/",
-    "evidence": "L2",
+    "source": "https://github.com/cloudflare/agents",
+    "evidence": "L3",
     "reviewed": "2026-12-13",
-    "commit": null,
+    "commit": "85b53f1340d2e8a0daf3dfc412cc72f5e8cf4c45",
     "page": "projects/cloudflare-agents.md"
   },
   {

@@ -15,3 +15,7 @@ Session 是跨 Run 的交互历史，Run 是一次任务尝试，Workspace 是�
 Checkpoint 应记录最后已提交的 seq、上下文版本、Workspace snapshot ID 和未完成 execution_id。恢复时先校验快照与事件一致性，再决定是否重启运行。对于持续流式模型响应，可按完整轮次保存边界，避免将未完成输出当成有效工具调用。
 
 参考：[Temporal Durable Execution](https://docs.temporal.io/durable-execution) 的持久历史和重放思路。该机制用于启发设计，不意味着任意模型或工具调用可无条件确定性重放。
+
+## 源码案例
+
+[Pi SessionManager](../../projects/pi-session.md) 展示 JSONL 历史树、上下文投影、分支和压缩边界；[Cloudflare Fiber](../../projects/cloudflare-agents.md) 展示持久任务接受与应用恢复 hook。两者均不能替代执行环境状态。见 [恢复语义对比](../../architecture/recovery-semantics.md)。
