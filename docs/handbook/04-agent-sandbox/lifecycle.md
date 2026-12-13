@@ -35,3 +35,7 @@ E2B Runtime 的公开架构包含 API、每节点 Orchestrator、VM 内部执行
 故障注入：节点失联、重复 create、镜像不可用、补池失败、PVC 挂载失败。性能对比需固定镜像、资源形状、区域、网络和并发。
 
 资料：[E2B Runtime architecture](https://github.com/e2b-dev/runtime/blob/main/docs/ARCHITECTURE.md)、[Kubernetes Agent Sandbox warm-pool quickstart](https://github.com/kubernetes-sigs/agent-sandbox/blob/main/examples/warmpool-quickstart/README.md)、[GKE Agent Sandbox](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/how-install-agent-sandbox)。
+
+## 源码案例：E2B
+
+[E2B Runtime 源码研究](../../projects/e2b.md) 核实 placement 的容量拒绝、启动失败及退避分类，以及 cold boot / snapshot resume 的独立 factory 和 envd readiness 边界。E2B 的 API create 不等于底层 CreateSandbox 函数，需区分模板类型。

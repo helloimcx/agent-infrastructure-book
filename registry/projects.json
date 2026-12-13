@@ -4,9 +4,9 @@
     "name": "E2B",
     "domain": "sandbox",
     "source": "https://github.com/e2b-dev/runtime",
-    "evidence": "L2",
+    "evidence": "L3",
     "reviewed": "2026-12-13",
-    "commit": null,
+    "commit": "a92d93a684fa725609ec3b01addbbf3f69603796",
     "page": "projects/e2b.md"
   },
   {
@@ -58,5 +58,15 @@
     "reviewed": "2026-12-13",
     "commit": null,
     "page": "projects/codex.md"
+  },
+  {
+    "id": "pi",
+    "name": "Pi",
+    "domain": "harness",
+    "source": "https://github.com/earendil-works/pi",
+    "evidence": "L3",
+    "reviewed": "2026-12-13",
+    "commit": "631b8b1af33061a565d0775076ba8642c79322ad",
+    "page": "projects/pi.md"
   }
 ]

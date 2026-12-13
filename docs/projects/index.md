@@ -1,14 +1,15 @@
 # 项目研究
 
-当前条目为官方文档级研究起点（L2），不是源码深度审计。
+L2 为官方文档级，L3 为固定 commit 的限定范围源码核实；具体研究边界见各项目页。
 
 | 项目 | 领域 | 证据 |
 |---|---|---|
-| [E2B](./e2b.md) | sandbox | L2 |
+| [E2B](./e2b.md) | sandbox | L3 |
 | [OpenSandbox](./opensandbox.md) | sandbox | L2 |
 | [Kubernetes Agent Sandbox](./kubernetes-agent-sandbox.md) | sandbox | L2 |
 | [LayerFS](./layerfs.md) | workspace | L2 |
 | [Cloudflare Agents](./cloudflare-agents.md) | runtime | L2 |
+| [Pi](./pi.md) | harness | L3 |
 | [Codex CLI](./codex.md) | harness | L2 |
 
-后续研究队列：Pi、OpenCode、OpenHands、CubeSandbox、Daytona、Substrate、OpenKruise Agents。待逐一核实来源和版本。
+后续研究队列：OpenCode、OpenHands、CubeSandbox、Daytona、Substrate、OpenKruise Agents。待逐一核实来源和版本。

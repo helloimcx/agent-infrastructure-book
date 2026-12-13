@@ -7,9 +7,10 @@
 - [x] 初始化远程 GitHub 仓库并完成首次 Pages 部署
 - [x] 验证实际 VitePress 构建
 - [ ] 生成依赖锁文件
-- [ ] 固定版本源码研究：Harness、E2B Runtime、OpenSandbox、CubeSandbox、LayerFS
+- [x] 固定版本源码研究第一批：Pi Agent core、E2B placement 与 sandbox factory（限定范围）
+- [ ] 深入 Pi SessionManager、E2B UFFD 与 envd；OpenSandbox、CubeSandbox、LayerFS 源码研究
 - [ ] 沙箱基准测试与跨节点恢复实验
 - [ ] 结构化知识图谱与局部关系视图
 - [ ] 定时研究工作流、PR 审查和月度书籍发布
 
-- [x] 第二阶段：Agent Server、Durable Execution、Sandbox 生命周期、Always-on Agent 正文与故障注入实验（PR 待 CI 验证）
+- [x] 第二阶段：Agent Server、Durable Execution、Sandbox 生命周期、Always-on Agent 正文与故障注入实验（PR #1 已合并，CI 通过）
