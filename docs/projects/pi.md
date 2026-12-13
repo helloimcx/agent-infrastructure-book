@@ -75,3 +75,7 @@ Agent.continue 并非任意恢复：它检查历史，并根据最后消息角�
 - [containerization.md](https://github.com/earendil-works/pi/blob/631b8b1af33061a565d0775076ba8642c79322ad/packages/coding-agent/docs/containerization.md)
 
 下一轮：SessionManager 的树状历史、扩展注册和实际工具后端调用路径。现有研究不能替代这些模块的源码验证。
+
+## 二期源码研究
+
+[SessionManager：树状历史与上下文重建](./pi-session.md) 已核实持久化、历史投影与分支路径（同 commit）。扩展及工具后端仍待研究。

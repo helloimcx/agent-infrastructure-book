@@ -24,3 +24,5 @@
 ## 状态与存储
 
 - [状态所有权与分阶段检查点发布](./state-and-checkpoints.md)
+
+- [三种恢复语义：Session、Fiber 与 MicroVM](./recovery-semantics.md)

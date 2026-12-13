@@ -36,3 +36,7 @@ Cloudflare Agents 的 Fiber 模型使用持久任务记录和显式 checkpoint�
 [持久执行故障注入](../../labs/durable-recovery.md) 模拟下游成功后 Worker 崩溃、参数冲突和不具备幂等能力的工具。它不证明分布式 exactly-once。
 
 资料（访问 2026-12-13）：[Temporal Durable Execution](https://docs.temporal.io/durable-execution)、[Activity Definition](https://docs.temporal.io/activity-definition)、[Cloudflare long-running agents](https://developers.cloudflare.com/agents/concepts/agentic-patterns/long-running-agents/)。
+
+## 版本化源码补充
+
+[Cloudflare Agents Fiber 源码研究](../../projects/cloudflare-agents.md) 在固定 commit 核实 Fiber 基于 Tasks 的单步 Task 适配，不应把文档遗留的旧运行表结构视作当前实现；恢复依赖显式 checkpoint 与业务 hook，而非原 closure 的自动重放。
