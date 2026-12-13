@@ -5,16 +5,16 @@
 | 篇章 | 内容 | 写作进度 |
 |---|---|---|
 | [第一篇 基础与演进](./01-fundamentals/) | 架构全景、概念边界、资源生命周期与演进 | 第一版正文完成 |
-| [第二篇 Agent Harness](./02-agent-harness/) | 模型循环、工具、上下文与扩展 | 初稿 |
-| [第三篇 Agent Runtime](./03-agent-runtime/) | Agent Server、Runtime Pool、持久执行 | 初稿 |
-| [第四篇 Agent Sandbox](./04-agent-sandbox/) | 隔离、生命周期、集群与快照 | 初稿 |
-| [第五篇 执行环境](./05-execution-environment/) | Workspace、远程执行、浏览器 | 初稿 |
-| [第六篇 Cloud Agent](./06-cloud-agent/) | 参考架构、Always-on Agent | 初稿 |
-| [第七篇 State & Memory](./07-state-and-memory/) | 历史、记忆与状态持久化 | 提纲 |
-| [第八篇 能力与协议](./08-capabilities-and-protocols/) | 工具、MCP 与网关 | 提纲 |
-| [第九篇 Agent Orchestration](./09-orchestration/) | 编排、协作与任务调度 | 提纲 |
-| [第十篇 Agent Security](./10-security/) | 安全隔离与凭证治理 | 初稿 |
-| [第十一篇 生产工程](./11-production-engineering/) | 可观测性、容量、成本与质量 | 提纲 |
-| [第十二篇 工程实践](./12-hands-on/) | 从最小实现到可恢复的 Cloud Agent | 提纲 |
+| [第二篇 Agent Harness](./02-agent-harness/) | 模型循环、工具、上下文与扩展 | 第一版正文完成 |
+| [第三篇 Agent Runtime](./03-agent-runtime/) | Agent Server、Runtime Pool、持久执行 | 第一版正文完成 |
+| [第四篇 Agent Sandbox](./04-agent-sandbox/) | 隔离、生命周期、集群与快照 | 第一版正文完成 |
+| [第五篇 执行环境](./05-execution-environment/) | Workspace、远程执行、浏览器 | 第一版正文完成 |
+| [第六篇 Cloud Agent](./06-cloud-agent/) | 参考架构、Always-on Agent | 第一版正文完成 |
+| [第七篇 State & Memory](./07-state-and-memory/) | 历史、记忆与状态持久化 | 第一版正文完成 |
+| [第八篇 能力与协议](./08-capabilities-and-protocols/) | 工具、MCP 与网关 | 第一版正文完成 |
+| [第九篇 Agent Orchestration](./09-orchestration/) | 编排、协作与任务调度 | 第一版正文完成 |
+| [第十篇 Agent Security](./10-security/) | 安全隔离与凭证治理 | 第一版正文完成 |
+| [第十一篇 生产工程](./11-production-engineering/) | 可观测性、容量、成本与质量 | 第一版正文完成 |
+| [第十二篇 工程实践](./12-hands-on/) | 从最小实现到可恢复的 Cloud Agent | 第一版正文完成 |
 
-“第一版正文完成”表示章节按连续阅读结构写成，仍可根据研究与实验修订；不代表所有实现已通过生产验证。项目研究、架构模式与实验均为正文的辅助材料。
+**全书十二篇均已具备第一版正文。** 第一篇分为四章，其余各篇目前以连续长篇正文为主，既有专题文章作为延伸阅读。第一版不等于最终定稿或生产验证；下一版将进一步扩充独立小节、图解、真实集群实验和参考实现。项目研究、架构模式与实验均为正文的辅助材料。

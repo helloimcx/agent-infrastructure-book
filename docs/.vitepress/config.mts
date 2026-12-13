@@ -66,163 +66,163 @@ export default defineConfig({
           ]
         },
         {
-          "text": "Agent Harness",
+          "text": "第二篇 · Agent Harness",
           "collapsed": true,
           "items": [
             {
-              "text": "本篇目录",
+              "text": "第一版正文",
               "link": "/handbook/02-agent-harness/"
             },
             {
-              "text": "Agent Loop 与工具调用",
+              "text": "专题 · Agent Loop 与工具调用",
               "link": "/handbook/02-agent-harness/loop"
             }
           ]
         },
         {
-          "text": "Agent Runtime",
+          "text": "第三篇 · Agent Runtime",
           "collapsed": true,
           "items": [
             {
-              "text": "本篇目录",
+              "text": "第一版正文",
               "link": "/handbook/03-agent-runtime/"
             },
             {
-              "text": "Runtime 与 Sandbox 分离",
+              "text": "专题 · Runtime 与 Sandbox 分离",
               "link": "/handbook/03-agent-runtime/separation"
             },
             {
-              "text": "Runtime Pool 设计",
+              "text": "专题 · Runtime Pool 设计",
               "link": "/handbook/03-agent-runtime/pool"
             },
             {
-              "text": "Session 持久化与故障恢复",
+              "text": "专题 · Session 持久化与故障恢复",
               "link": "/handbook/03-agent-runtime/session"
             },
             {
-              "text": "Agent Server",
+              "text": "专题 · Agent Server",
               "link": "/handbook/03-agent-runtime/agent-server"
             },
             {
-              "text": "Durable Execution",
+              "text": "专题 · Durable Execution",
               "link": "/handbook/03-agent-runtime/durable-execution"
             }
           ]
         },
         {
-          "text": "Agent Sandbox",
+          "text": "第四篇 · Agent Sandbox",
           "collapsed": true,
           "items": [
             {
-              "text": "本篇目录",
+              "text": "第一版正文",
               "link": "/handbook/04-agent-sandbox/"
             },
             {
-              "text": "Sandbox 底层隔离技术",
+              "text": "专题 · Sandbox 底层隔离技术",
               "link": "/handbook/04-agent-sandbox/isolation"
             },
             {
-              "text": "E2B、OpenSandbox 与 Kubernetes Agent Sandbox",
+              "text": "专题 · E2B、OpenSandbox 与 Kubernetes Agent Sandbox",
               "link": "/handbook/04-agent-sandbox/comparison"
             },
             {
-              "text": "Sandbox 生命周期与集群调度",
+              "text": "专题 · Sandbox 生命周期与集群调度",
               "link": "/handbook/04-agent-sandbox/lifecycle"
             }
           ]
         },
         {
-          "text": "执行环境",
+          "text": "第五篇 · 执行环境",
           "collapsed": true,
           "items": [
             {
-              "text": "本篇目录",
+              "text": "第一版正文",
               "link": "/handbook/05-execution-environment/"
             },
             {
-              "text": "Workspace 与分层文件系统",
+              "text": "专题 · Workspace 与分层文件系统",
               "link": "/handbook/05-execution-environment/workspace"
             }
           ]
         },
         {
-          "text": "Cloud Agent",
+          "text": "第六篇 · Cloud Agent",
           "collapsed": true,
           "items": [
             {
-              "text": "本篇目录",
+              "text": "第一版正文",
               "link": "/handbook/06-cloud-agent/"
             },
             {
-              "text": "生产级 Cloud Agent 参考架构",
+              "text": "专题 · 生产级 Cloud Agent 参考架构",
               "link": "/handbook/06-cloud-agent/reference"
             },
             {
-              "text": "Always-on Agent",
+              "text": "专题 · Always-on Agent",
               "link": "/handbook/06-cloud-agent/always-on"
             }
           ]
         },
         {
-          "text": "State & Memory",
+          "text": "第七篇 · State & Memory",
           "collapsed": true,
           "items": [
             {
-              "text": "本篇目录",
+              "text": "第一版正文",
               "link": "/handbook/07-state-and-memory/"
             }
           ]
         },
         {
-          "text": "能力与协议",
+          "text": "第八篇 · 能力与协议",
           "collapsed": true,
           "items": [
             {
-              "text": "本篇目录",
+              "text": "第一版正文",
               "link": "/handbook/08-capabilities-and-protocols/"
             }
           ]
         },
         {
-          "text": "Agent Orchestration",
+          "text": "第九篇 · Agent Orchestration",
           "collapsed": true,
           "items": [
             {
-              "text": "本篇目录",
+              "text": "第一版正文",
               "link": "/handbook/09-orchestration/"
             }
           ]
         },
         {
-          "text": "Agent Security",
+          "text": "第十篇 · Agent Security",
           "collapsed": true,
           "items": [
             {
-              "text": "本篇目录",
+              "text": "第一版正文",
               "link": "/handbook/10-security/"
             },
             {
-              "text": "API Key 与凭证安全隔离",
+              "text": "专题 · API Key 与凭证安全隔离",
               "link": "/handbook/10-security/credentials"
             }
           ]
         },
         {
-          "text": "生产工程",
+          "text": "第十一篇 · 生产工程",
           "collapsed": true,
           "items": [
             {
-              "text": "本篇目录",
+              "text": "第一版正文",
               "link": "/handbook/11-production-engineering/"
             }
           ]
         },
         {
-          "text": "工程实践",
+          "text": "第十二篇 · 工程实践",
           "collapsed": true,
           "items": [
             {
-              "text": "本篇目录",
+              "text": "第一版正文",
               "link": "/handbook/12-hands-on/"
             }
           ]

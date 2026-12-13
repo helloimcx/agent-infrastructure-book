@@ -31,3 +31,7 @@ npm run docs:build
 12 篇目录、11 篇正文初稿、6 个文档级项目研究条目、3 张 SVG 架构图、1 个可运行的教学实验。未完成章节仅在研究提纲中标示。源码审计、基准测试、知识图谱 UI 和定期资讯采集暂未实现。
 
 维护规则见 [AGENTS.md](AGENTS.md)、[CONTRIBUTING.md](CONTRIBUTING.md) 与 [ROADMAP.md](ROADMAP.md)。
+
+## 主书进度
+
+十二篇第一版正文均已写成，见[电子书目录](docs/handbook/index.md)。目前仍属于第一版教学稿，真实集群实验和生产参考实现尚待补齐。项目研究作为正文的证据与延伸阅读。
