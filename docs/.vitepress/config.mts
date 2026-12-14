@@ -300,6 +300,10 @@ export default defineConfig({
             {
               "text": "12.11 PostgreSQL 与多 Worker 部署",
               "link": "/handbook/12-hands-on/postgres-reference"
+            },
+            {
+              "text": "12.12 统一 Cloud Agent 执行链路",
+              "link": "/handbook/12-hands-on/unified-agent"
             }
           ]
         }
