@@ -288,6 +288,14 @@ export default defineConfig({
             {
               "text": "12.8 远端执行账本",
               "link": "/handbook/12-hands-on/remote-operations"
+            },
+            {
+              "text": "12.9 模型配置与 Usage Ledger",
+              "link": "/handbook/12-hands-on/model-usage"
+            },
+            {
+              "text": "12.10 E2B Provider 与操作日志",
+              "link": "/handbook/12-hands-on/e2b-provider"
             }
           ]
         }
