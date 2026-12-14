@@ -3,7 +3,8 @@ x-app: &app
     context: ..
     dockerfile: reference/Dockerfile
   environment: &app-env
-    AGENT_PG_DSN: "host=db dbname=agent user=agent password=${AGENT_PG_PASSWORD:?set AGENT_PG_PASSWORD} connect_timeout=5"
+    AGENT_PG_DSN: "host=db dbname=agent user=agent connect_timeout=5"
+    PGPASSWORD: "${AGENT_PG_PASSWORD:?set AGENT_PG_PASSWORD}"
   depends_on:
     db:
       condition: service_healthy
