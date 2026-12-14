@@ -2,6 +2,11 @@
 
 全书最后一篇将前面的原理组织成一条工程实现路线。目标是实现一个能接受代码任务、执行受控工具、记录进展并处理部分故障的 Cloud Coding Agent。我们先构造可运行的本地教学模型，再逐步增加真实模型、数据库、远端 Sandbox 和生产控制面。
 
+## 进一步实践
+
+- [12.9 模型配置、请求预算与 Usage Ledger](./model-usage.md)
+- [12.10 E2B Provider 与 Sandbox-local Journal](./e2b-provider.md)
+
 ## 12.1 最小 Harness：先验证软件契约
 
 仓库新增 examples/minimal_harness.py，使用脚本化模型与内存工具实现多轮决策。它不需要 API Key，不执行真实 shell，也不访问外部网络。模型输出工具调用后，Harness 先验证类型、工具名称与参数，再执行并记录事件。达到步数预算、未知工具、非法参数和截断输出时停止，不擅自继续。
