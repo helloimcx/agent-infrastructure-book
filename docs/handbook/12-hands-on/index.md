@@ -41,6 +41,8 @@ API 接受 Run 时在事务中写入 runs 和 outbox，并以租户范围内的 
 
 ## 12.3 接入远程 Sandbox
 
+新增 [模型与 Sandbox 适配器](./adapters.md)：真实 Chat Completions HTTP 接口、独立 Worker 进程和可选 E2B 固定命令 smoke。真实服务调用未实测，远端执行尚未接入 Run 状态机。
+
 为 Executor 定义 create_environment、start_command、get_execution、read_output、cancel、delete_environment 等接口。选择支持目标集群的 SDK 后，先在隔离测试环境验证以下流程：
 
 1. 从固定镜像创建 Sandbox，记录 environment_id 与 generation。

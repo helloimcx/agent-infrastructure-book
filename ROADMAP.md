@@ -30,7 +30,8 @@
 - [x] 第二版第一批：Context Engineering、Tool System、Runtime Pool、事件重连、隔离原理与快照；SQLite 持久领取实验
 - [x] 第二版第二批：Workspace 版本、远程执行、按需激活、事件投影、长期记忆、能力网关；最小本机 Agent Server 与 HTTP/SSE 测试
 - [x] 第二版第三批：多 Agent 调度、能力授权、可观测性与可靠性成本；本机服务审批、取消、失败终态
-- [ ] 第二版第四批：真实模型适配器契约、Sandbox adapter 与独立 Worker；统一术语及深度技术编辑
+- [x] 第二版第四批：Chat Completions HTTP 适配、独立 Worker CLI、E2B 固定命令 smoke（仅 HTTP fixture 与 SDK 替身测试）
+- [ ] 远端命令状态机及账本、模型配置版本绑定、真实服务验证与独立进程故障演练
 - [ ] 完整实现 Agent Server 与真实 Sandbox 集成，开展集群故障实验
 - [ ] 全书技术编辑与事实核查、版本发布
 

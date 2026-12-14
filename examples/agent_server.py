@@ -126,7 +126,7 @@ class AgentStore(RuntimeStore):
                 WHERE id=?""", (lease.run_id,))
             self._event(lease.run_id,"succeeded",lease.epoch)
 
-def run_once(path, worker, clock=time.time, ttl=30):
+def run_once(path, worker, clock=time.time, ttl=30, model_adapter=None):
     with closing(AgentStore(path, clock)) as store:
         store.reap_canceled()
         lease = store.claim(worker,ttl)
@@ -142,9 +142,15 @@ def run_once(path, worker, clock=time.time, ttl=30):
                 return Reply(calls=(Call("analyze", {"text": goal}),))
             def analyze(args):
                 return "words=" + str(len(args["text"].split()))
-            harness = Harness(model, {"analyze": (
+            def guarded_model(messages):
+                store.renew(lease,ttl)
+                return (model_adapter or model)(messages)
+            def guarded_analyze(args):
+                store.renew(lease,ttl)
+                return analyze(args)
+            harness = Harness(guarded_model, {"analyze": (
                 lambda a: isinstance(a,dict) and set(a)=={"text"} and a["text"]==goal,
-                analyze)})
+                guarded_analyze)})
             result = harness.run(goal)
             store.finish_task(lease,result)
         except LostLease:
@@ -156,10 +162,10 @@ def run_once(path, worker, clock=time.time, ttl=30):
                 store.acknowledge_cancel(lease)
         return True
 
-def worker_loop(path, stop):
+def worker_loop(path, stop, model_adapter=None):
     worker = uuid.uuid4().hex
     while not stop.is_set():
-        if not run_once(path,worker):
+        if not run_once(path,worker,ttl=90 if model_adapter else 30,model_adapter=model_adapter):
             stop.wait(.1)
 
 def make_server(path, token, port=8765):
@@ -305,6 +311,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--db",default="agent-demo.db")
     parser.add_argument("--port",type=int,default=8765)
+    parser.add_argument("--api-only",action="store_true",help="run a separate worker process")
     args = parser.parse_args()
     token = os.environ.get("AGENT_DEMO_TOKEN","")
     if not token:
@@ -312,7 +319,8 @@ def main():
     server = make_server(args.db,token,args.port)
     stop = threading.Event()
     worker = threading.Thread(target=worker_loop,args=(args.db,stop),daemon=True)
-    worker.start()
+    if not args.api_only:
+        worker.start()
     print("Demo listening at http://127.0.0.1:%d"%server.server_port)
     try:
         server.serve_forever()
@@ -320,7 +328,8 @@ def main():
         pass
     finally:
         stop.set()
-        worker.join(timeout=5)
+        if worker.is_alive():
+            worker.join(timeout=5)
         server.server_close()
 
 if __name__=="__main__":
