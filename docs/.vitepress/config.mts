@@ -152,12 +152,20 @@ export default defineConfig({
           "collapsed": true,
           "items": [
             {
-              "text": "第一版正文",
+              "text": "正文与章节导航",
               "link": "/handbook/05-execution-environment/"
             },
             {
               "text": "专题 · Workspace 与分层文件系统",
               "link": "/handbook/05-execution-environment/workspace"
+            },
+            {
+              "text": "5.2 Workspace 版本与交付",
+              "link": "/handbook/05-execution-environment/workspace-versions"
+            },
+            {
+              "text": "5.3 远程执行与 PTY",
+              "link": "/handbook/05-execution-environment/remote-execution"
             }
           ]
         },
@@ -166,7 +174,7 @@ export default defineConfig({
           "collapsed": true,
           "items": [
             {
-              "text": "第一版正文",
+              "text": "正文与章节导航",
               "link": "/handbook/06-cloud-agent/"
             },
             {
@@ -176,6 +184,10 @@ export default defineConfig({
             {
               "text": "专题 · Always-on Agent",
               "link": "/handbook/06-cloud-agent/always-on"
+            },
+            {
+              "text": "6.4 持久身份与按需激活",
+              "link": "/handbook/06-cloud-agent/activation"
             }
           ]
         },
@@ -184,8 +196,16 @@ export default defineConfig({
           "collapsed": true,
           "items": [
             {
-              "text": "第一版正文",
+              "text": "正文与章节导航",
               "link": "/handbook/07-state-and-memory/"
+            },
+            {
+              "text": "7.2 Event Store 与 Checkpoint",
+              "link": "/handbook/07-state-and-memory/event-store"
+            },
+            {
+              "text": "7.3 长期记忆流水线",
+              "link": "/handbook/07-state-and-memory/memory-pipeline"
             }
           ]
         },
@@ -194,8 +214,12 @@ export default defineConfig({
           "collapsed": true,
           "items": [
             {
-              "text": "第一版正文",
+              "text": "正文与章节导航",
               "link": "/handbook/08-capabilities-and-protocols/"
+            },
+            {
+              "text": "8.2 能力网关与模型网关",
+              "link": "/handbook/08-capabilities-and-protocols/gateways"
             }
           ]
         },

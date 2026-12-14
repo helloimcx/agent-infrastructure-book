@@ -7,3 +7,5 @@
 - [最小 Harness 教学实验](../handbook/12-hands-on/)：脚本化模型、受控工具、事件与预算测试。
 
 - [持久 Worker 领取与过期接管](./persistent-runtime.md)：SQLite 并发领取、fencing、事件事务回滚。
+
+- [最小 Agent Server](./agent-server.md)：实际本机 HTTP、SSE 游标、SQLite 持久任务、脚本化 Harness。
