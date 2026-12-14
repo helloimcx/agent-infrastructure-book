@@ -27,7 +27,9 @@
 - [x] 第四、五篇 Sandbox 与执行环境
 - [x] 第六篇 Cloud Agent 参考设计正文（未实现完整产品）
 - [x] 第七至十二篇第一版连续正文
-- [ ] 第二版：扩展独立小节与图解，完整实现 Agent Server 与真实 Sandbox 集成，开展集群故障实验
+- [x] 第二版第一批：Context Engineering、Tool System、Runtime Pool、事件重连、隔离原理与快照；SQLite 持久领取实验
+- [ ] 第二版第二批：深化执行环境、Cloud Agent、State & Memory、协议、编排、安全与生产工程
+- [ ] 完整实现 Agent Server 与真实 Sandbox 集成，开展集群故障实验
 - [ ] 全书技术编辑与事实核查、版本发布
 
 项目研究与技术雷达为上述写作提供证据，不替代正文。

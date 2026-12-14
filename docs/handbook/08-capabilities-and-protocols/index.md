@@ -23,7 +23,7 @@ MCP 将 Host 与连接外部 Server 的 Client 分开，提供发现与调用工
 
 例如工具 create_pr 接受 repo、branch 和 title。实际用户身份和租户范围由 Gateway 根据已验证凭据确定，repo 必须在授权集合内。模型不能通过更换 tenant_id 或指定任意 token 提升权限。审批需要绑定 schema 版本、调用参数摘要和目标资源。
 
-远程工具返回的 error、超时、取消、长任务句柄和重试语义需标准化。即使某协议扩展支持 task，也不意味着实现自动支持外部写入幂等。MCP 版本参考[2026-07-28 规范发布说明](https://blog.modelcontextprotocol.io/posts/2026-07-28/)及[官方规范](https://modelcontextprotocol.io/specification/)；本文只阐述稳定架构边界，未实现完整协议适配。
+远程工具返回的 error、超时、取消、长任务句柄和重试语义需标准化。即使某协议扩展支持 task，也不意味着实现自动支持外部写入幂等。MCP 版本参考[官方规范](https://modelcontextprotocol.io/specification/)；本文只阐述稳定架构边界，未实现完整协议适配。
 
 ## 8.3 Agent-to-Agent 与前端交互
 

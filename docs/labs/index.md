@@ -5,3 +5,5 @@
 - [持久执行故障注入](./durable-recovery.md)
 
 - [最小 Harness 教学实验](../handbook/12-hands-on/)：脚本化模型、受控工具、事件与预算测试。
+
+- [持久 Worker 领取与过期接管](./persistent-runtime.md)：SQLite 并发领取、fencing、事件事务回滚。
