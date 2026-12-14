@@ -58,6 +58,7 @@ EXTRA = (
     """CREATE TABLE IF NOT EXISTS usage_ledger (
        request_id text PRIMARY KEY, run_id text NOT NULL REFERENCES runs(id),
        epoch bigint NOT NULL, state text NOT NULL CHECK(state IN ('pending','known','unknown')),
+       profile_version text NOT NULL, prompt_tokens bigint, completion_tokens bigint,
        total_tokens bigint, response_id text, applied boolean NOT NULL DEFAULT false)""",
     """CREATE INDEX IF NOT EXISTS usage_run_idx ON usage_ledger(run_id)""",
     """CREATE TABLE IF NOT EXISTS operation_ledger (
@@ -164,6 +165,7 @@ class UnifiedStore(PgStore):
             else:
                 # Queued after a model/tool step may have a committed operation;
                 # cancellation preserves its result, not a rollback.
+                self.db.execute("UPDATE operation_ledger SET state='canceled' WHERE run_id=%s AND state='planned'",(rid,))
                 self._finish(rid,epoch,"canceled")
 
     def reap_canceled(self):
@@ -180,8 +182,8 @@ class UnifiedStore(PgStore):
                 self._finish(lease.run_id,lease.epoch,"failed")
                 return None
             req=uuid.uuid4().hex
-            self.db.execute("INSERT INTO usage_ledger(request_id,run_id,epoch,state) VALUES(%s,%s,%s,'pending')",
-                            (req,lease.run_id,lease.epoch))
+            self.db.execute("INSERT INTO usage_ledger(request_id,run_id,epoch,profile_version,state) VALUES(%s,%s,%s,%s,'pending')",
+                            (req,lease.run_id,lease.epoch,self.profile.version))
             self._event(lease.run_id,"model_reserved",lease.epoch)
             return req
 
@@ -189,8 +191,8 @@ class UnifiedStore(PgStore):
         values=tuple(usage.get(k) for k in ("prompt_tokens","completion_tokens","total_tokens")) if isinstance(usage,dict) else ()
         known=len(values)==3 and all(type(v) is int and 0<=v<=1000000000 for v in values) and values[0]+values[1]==values[2]
         response_id=response_id if isinstance(response_id,str) and len(response_id)<=256 else None
-        self.db.execute("""UPDATE usage_ledger SET state=%s,total_tokens=%s,response_id=%s
-            WHERE request_id=%s AND state='pending'""",("known" if known else "unknown",values[2] if known else None,response_id,req))
+        self.db.execute("""UPDATE usage_ledger SET state=%s,prompt_tokens=%s,completion_tokens=%s,total_tokens=%s,response_id=%s
+            WHERE request_id=%s AND state='pending'""",("known" if known else "unknown",*(values if known else (None,None,None)),response_id,req))
 
     def park(self,lease,kind,state="running"):
         with self.db.transaction():
