@@ -1,6 +1,7 @@
 """Loopback-only teaching Agent Server. No shell, external model or network tools."""
 import argparse
 import hmac
+import hashlib
 import json
 import os
 import threading
@@ -19,6 +20,8 @@ MAX_GOAL = 4096
 class Conflict(ValueError):
     pass
 
+TERMINAL = {"succeeded", "failed", "canceled"}
+
 class AgentStore(RuntimeStore):
     def __init__(self, path, clock=time.time):
         super().__init__(path, clock)
@@ -26,20 +29,79 @@ class AgentStore(RuntimeStore):
             run_id TEXT PRIMARY KEY, request_key TEXT UNIQUE NOT NULL,
             goal TEXT NOT NULL, result TEXT)""")
 
-    def submit_task(self, key, goal):
+        self.db.execute("""CREATE TABLE IF NOT EXISTS approvals (
+            run_id TEXT PRIMARY KEY, approval_id TEXT UNIQUE NOT NULL,
+            goal_digest TEXT NOT NULL, decision TEXT NOT NULL)""")
+
+    def submit_task(self, key, goal, require_approval=False):
         with self.transaction():
             row = self.db.execute(
                 "SELECT run_id,goal FROM requests WHERE request_key=?", (key,)).fetchone()
             if row:
-                if row[1] != goal:
+                gated = self.db.execute("SELECT 1 FROM approvals WHERE run_id=?", (row[0],)).fetchone() is not None
+                if row[1] != goal or gated != require_approval:
                     raise Conflict("idempotency key reused with different goal")
                 return row[0], False
             run_id = uuid.uuid4().hex
-            self.db.execute("INSERT INTO runs(id,state) VALUES (?,'queued')", (run_id,))
+            state = "waiting_approval" if require_approval else "queued"
+            self.db.execute("INSERT INTO runs(id,state) VALUES (?,?)", (run_id,state))
             self.db.execute("INSERT INTO requests(run_id,request_key,goal) VALUES (?,?,?)",
                             (run_id,key,goal))
-            self._event(run_id,"queued",0)
+            if require_approval:
+                self.db.execute("INSERT INTO approvals VALUES (?,?,?,'pending')",
+                    (run_id,uuid.uuid4().hex,hashlib.sha256(goal.encode()).hexdigest()))
+            self._event(run_id,state,0)
             return run_id, True
+
+    def decide(self, run_id, approval_id, approve):
+        decision = "approved" if approve else "denied"
+        with self.transaction():
+            row = self.db.execute("""SELECT r.state,r.epoch,a.approval_id,a.goal_digest,a.decision,q.goal
+                FROM runs r JOIN approvals a ON r.id=a.run_id JOIN requests q ON r.id=q.run_id
+                WHERE r.id=?""",(run_id,)).fetchone()
+            if row is None or row[2]!=approval_id or row[3]!=hashlib.sha256(row[5].encode()).hexdigest():
+                raise Conflict("approval mismatch")
+            if row[4]==decision:
+                return
+            if row[0]!="waiting_approval" or row[4]!="pending":
+                raise Conflict("approval no longer pending")
+            state = "queued" if approve else "canceled"
+            self.db.execute("UPDATE approvals SET decision=? WHERE run_id=?", (decision,run_id))
+            self.db.execute("UPDATE runs SET state=? WHERE id=?", (state,run_id))
+            self._event(run_id,decision,row[1])
+
+    def cancel(self, run_id):
+        with self.transaction():
+            state,epoch = self.db.execute("SELECT state,epoch FROM runs WHERE id=?", (run_id,)).fetchone()
+            if state in TERMINAL or state=="cancel_requested":
+                return
+            next_state = "cancel_requested" if state=="running" else "canceled"
+            self.db.execute("UPDATE runs SET state=? WHERE id=?", (next_state,run_id))
+            self._event(run_id,next_state,epoch)
+
+    def acknowledge_cancel(self, lease):
+        with self.transaction():
+            row = self.db.execute("""SELECT 1 FROM runs WHERE id=? AND state='cancel_requested'
+                AND worker=? AND epoch=? AND expiry>?""",
+                (lease.run_id,lease.worker,lease.epoch,self.clock())).fetchone()
+            if row:
+                self.db.execute("UPDATE runs SET state='canceled',worker=NULL,expiry=NULL WHERE id=?", (lease.run_id,))
+                self._event(lease.run_id,"canceled",lease.epoch)
+
+    def reap_canceled(self):
+        # Safe only for this demo's pure computation, not external effects.
+        with self.transaction():
+            rows = self.db.execute("SELECT id,epoch FROM runs WHERE state='cancel_requested' AND expiry<=?",
+                (self.clock(),)).fetchall()
+            for run_id,epoch in rows:
+                self.db.execute("UPDATE runs SET state='canceled',worker=NULL,expiry=NULL WHERE id=?", (run_id,))
+                self._event(run_id,"canceled",epoch)
+
+    def fail_task(self, lease):
+        with self.transaction():
+            self._owned(lease,self.clock())
+            self.db.execute("UPDATE runs SET state='failed',worker=NULL,expiry=NULL WHERE id=?", (lease.run_id,))
+            self._event(lease.run_id,"failed",lease.epoch)
 
     def task(self, run_id):
         row = self.db.execute("""SELECT r.id,r.state,r.epoch,r.seq,q.result
@@ -47,7 +109,11 @@ class AgentStore(RuntimeStore):
             (run_id,)).fetchone()
         if row is None:
             return None
-        return dict(zip(("run_id","state","epoch","seq","result"),row))
+        task = dict(zip(("run_id","state","epoch","seq","result"),row))
+        approval = self.db.execute("SELECT approval_id,decision FROM approvals WHERE run_id=?", (run_id,)).fetchone()
+        if approval:
+            task["approval_id"],task["decision"] = approval
+        return task
 
     def goal(self, run_id):
         return self.db.execute("SELECT goal FROM requests WHERE run_id=?", (run_id,)).fetchone()[0]
@@ -62,6 +128,7 @@ class AgentStore(RuntimeStore):
 
 def run_once(path, worker, clock=time.time, ttl=30):
     with closing(AgentStore(path, clock)) as store:
+        store.reap_canceled()
         lease = store.claim(worker,ttl)
         if lease is None:
             return False
@@ -81,8 +148,12 @@ def run_once(path, worker, clock=time.time, ttl=30):
             result = harness.run(goal)
             store.finish_task(lease,result)
         except LostLease:
-            # Another owner may have taken over; never publish a stale result.
-            pass
+            store.acknowledge_cancel(lease)
+        except Exception:
+            try:
+                store.fail_task(lease)
+            except LostLease:
+                store.acknowledge_cancel(lease)
         return True
 
 def worker_loop(path, stop):
@@ -130,7 +201,31 @@ def make_server(path, token, port=8765):
         def do_POST(self):
             if not self.authorized():
                 return
-            if urlsplit(self.path).path != "/runs":
+            path_parts = urlsplit(self.path).path.strip("/").split("/")
+            if len(path_parts)==3 and path_parts[0]=="runs" and path_parts[2] in ("approve","cancel"):
+                with closing(AgentStore(path)) as store:
+                    run_id,action = path_parts[1:]
+                    if store.task(run_id) is None:
+                        self.send_json(404,{"error":"not found"})
+                        return
+                    try:
+                        if action=="cancel":
+                            store.cancel(run_id)
+                        else:
+                            size=int(self.headers.get("Content-Length","0"))
+                            if not 0<size<=MAX_BODY:
+                                raise ValueError("bad length")
+                            body=json.loads(self.rfile.read(size))
+                            if type(body["approve"]) is not bool or not isinstance(body["approval_id"],str):
+                                raise ValueError("bad approval")
+                            store.decide(run_id,body["approval_id"],body["approve"])
+                        self.send_json(200,store.task(run_id))
+                    except Conflict:
+                        self.send_json(409,{"error":"approval conflict"})
+                    except (ValueError,KeyError,TypeError,UnicodeError):
+                        self.send_json(400,{"error":"invalid approval"})
+                return
+            if path_parts != ["runs"]:
                 self.send_json(404,{"error":"not found"})
                 return
             key = self.headers.get("Idempotency-Key","")
@@ -140,6 +235,9 @@ def make_server(path, token, port=8765):
                     raise ValueError("invalid length or key")
                 data = json.loads(self.rfile.read(size))
                 goal = data["goal"]
+                gated = data.get("require_approval",False)
+                if type(gated) is not bool:
+                    raise ValueError("invalid approval flag")
                 if not isinstance(goal,str) or not goal.strip() or len(goal.encode("utf-8"))>MAX_GOAL:
                     raise ValueError("invalid goal")
             except (ValueError,KeyError,TypeError,UnicodeError):
@@ -147,7 +245,7 @@ def make_server(path, token, port=8765):
                 return
             try:
                 with closing(AgentStore(path)) as store:
-                    run_id,created = store.submit_task(key,goal)
+                    run_id,created = store.submit_task(key,goal,gated)
                     self.send_json(202 if created else 200,store.task(run_id))
             except Conflict:
                 self.send_json(409,{"error":"idempotency conflict"})
@@ -192,7 +290,7 @@ def make_server(path, token, port=8765):
                             self.wfile.flush()
                             cursor = seq
                         current = store.task(run_id)
-                        if current["state"]=="succeeded" and cursor>=current["seq"]:
+                        if current["state"] in TERMINAL and cursor>=current["seq"]:
                             break
                         if time.monotonic()>=deadline:
                             break

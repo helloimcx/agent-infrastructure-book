@@ -22,7 +22,7 @@ python -m unittest discover -s examples -p 'test_minimal_harness.py' -v
 
 ## 12.2 Agent Server：把循环变成任务资源
 
-第二版新增 [可运行的最小 Agent Server](../../labs/agent-server.md)，组合 SQLite 持久领取、脚本化 Harness 与真实本机 HTTP/SSE 接口。它只执行确定性文本计数，验证提交、接管、结果与重连，不是完整多租户或远端 Sandbox 服务。
+第二版新增 [可运行的最小 Agent Server](../../labs/agent-server.md)，组合 SQLite 持久领取、脚本化 Harness 与真实本机 HTTP/SSE 接口。它只执行确定性文本计数，验证提交、接管、结果与重连，不是完整多租户或远端 Sandbox 服务。后续新增[生命周期实验](../../labs/agent-lifecycle.md)，验证提交前审批、取消与终态竞争。
 
 建议第一版数据表为：
 
