@@ -29,3 +29,5 @@ examples/sandbox_adapter.py 定义最小 smoke 契约，E2B 实现通过官方 S
 [模型与 Sandbox 适配实验](../../labs/adapters.md) 提供环境变量、独立进程启动、模型 HTTP fixture 与 E2B 手动 smoke 指令。CI 使用本机模拟供应商与 SDK 替身，不访问真实付费 API。实际服务需由使用者明确提供授权凭据并主动发起测试。
 
 本章为工程教学版本，不支持生产多租户部署、任意代码执行或自动恢复外部操作。
+
+后续：[模型配置与 Usage Ledger](./model-usage.md) 使用独立 metered 模式约束模型配置、请求及用量；[E2B Provider](./e2b-provider.md) 实现可选固定探测协议。两种模式不互相混用，真实服务尚待实测。
