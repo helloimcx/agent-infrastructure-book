@@ -7,6 +7,7 @@
 - [12.9 模型配置、请求预算与 Usage Ledger](./model-usage.md)
 - [12.10 E2B Provider 与 Sandbox-local Journal](./e2b-provider.md)
 - [12.11 PostgreSQL 与多 Worker 部署](./postgres-reference.md)
+- [12.12 统一 Cloud Agent：持久模型循环与远端执行](./unified-agent.md)
 
 ## 12.1 最小 Harness：先验证软件契约
 
