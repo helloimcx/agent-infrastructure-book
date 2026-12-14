@@ -10,7 +10,7 @@
 
 ## 2. Sandbox-local Journal
 
-Provider identity 由契约版本、Sandbox ID 和操作员生成的 namespace 构成。初始化在 Sandbox 用户 home 下建立 .agent-book-probe/<namespace>.db。初始化采用排他创建；后续操作只允许打开既有数据库。缺失或身份不符时立即拒绝，不得在恢复时静默重建。
+Provider identity 由契约版本、Sandbox ID 和操作员生成的 namespace 构成。初始化在 Sandbox 用户 home 下建立 `.agent-book-probe/<namespace>.db`。初始化采用排他创建；后续操作只允许打开既有数据库。缺失或身份不符时立即拒绝，不得在恢复时静默重建。
 
 固定 supervisor 支持 init、check、start、lookup、cancel 五种动作。它接收经格式约束的 Operation ID 和固定动作摘要；用户 goal 不进入命令。start 在 SQLite 写事务内执行无外部副作用的 platform.system() 探测并保存结果，重复 start 返回同一 execution_id。cancel 在未启动时保存 tombstone，迟到的 start 只能得到 canceled；若已完成则返回完成结果。
 
