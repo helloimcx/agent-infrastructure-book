@@ -6,6 +6,7 @@
 
 - [12.9 模型配置、请求预算与 Usage Ledger](./model-usage.md)
 - [12.10 E2B Provider 与 Sandbox-local Journal](./e2b-provider.md)
+- [12.11 PostgreSQL 与多 Worker 部署](./postgres-reference.md)
 
 ## 12.1 最小 Harness：先验证软件契约
 
@@ -48,7 +49,7 @@ API 接受 Run 时在事务中写入 runs 和 outbox，并以租户范围内的 
 
 新增 [12.8 远端执行账本](./remote-operations.md)，复用 HTTP/SSE API 并接入独立持久供应商替身，验证 operation_id、等待释放、未知结果和取消确认。未运行真实 Sandbox。
 
-新增 [模型与 Sandbox 适配器](./adapters.md)：真实 Chat Completions HTTP 接口、独立 Worker 进程和可选 E2B 固定命令 smoke。真实服务调用未实测，远端执行尚未接入 Run 状态机。
+新增 [模型与 Sandbox 适配器](./adapters.md)：真实 Chat Completions HTTP 接口、独立 Worker 进程和可选 E2B 固定命令 smoke。真实服务调用未实测；后续固定探测已接入独立 Run 状态机，见 12.8 与 12.10。
 
 为 Executor 定义 create_environment、start_command、get_execution、read_output、cancel、delete_environment 等接口。选择支持目标集群的 SDK 后，先在隔离测试环境验证以下流程：
 
