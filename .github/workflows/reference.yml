@@ -1,0 +1,27 @@
+name: PostgreSQL reference integration
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  postgres-compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      AGENT_PG_PASSWORD: ci-only-local-password
+      AGENT_DEMO_TOKEN: ci-only-local-token
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose -f reference/compose.yaml config --quiet
+      - run: docker compose -f reference/compose.yaml up --build -d --scale worker=2
+      - run: docker compose -f reference/compose.yaml exec -T api python /app/reference/smoke.py
+      - run: docker compose -f reference/compose.yaml exec -T api python -m unittest discover -s /app/reference -p 'test_pg_store.py' -v
+      - if: always()
+        run: docker compose -f reference/compose.yaml ps -a
+      - if: failure()
+        run: docker compose -f reference/compose.yaml logs --no-color --tail=100
+      - if: always()
+        run: docker compose -f reference/compose.yaml down -v

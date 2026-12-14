@@ -143,8 +143,8 @@ class AgentStore(RuntimeStore):
                 WHERE id=?""", (lease.run_id,))
             self._event(lease.run_id,"succeeded",lease.epoch)
 
-def run_once(path, worker, clock=time.time, ttl=30, model_adapter=None):
-    with closing(AgentStore(path, clock)) as store:
+def run_once(path, worker, clock=time.time, ttl=30, model_adapter=None, store_factory=AgentStore):
+    with closing(store_factory(path, clock)) as store:
         store.reap_canceled()
         lease = store.claim(worker,ttl)
         if lease is None:
@@ -185,7 +185,7 @@ def worker_loop(path, stop, model_adapter=None):
         if not run_once(path,worker,ttl=90 if model_adapter else 30,model_adapter=model_adapter):
             stop.wait(.1)
 
-def make_server(path, token, port=8765, store_factory=AgentStore):
+def make_server(path, token, port=8765, store_factory=AgentStore, bind_host="127.0.0.1"):
     if not isinstance(token,str) or not token or not token.isascii():
         raise ValueError("non-empty ASCII demo token required")
     with closing(store_factory(path)):
@@ -322,7 +322,7 @@ def make_server(path, token, port=8765, store_factory=AgentStore):
                     pass
                 self.close_connection = True
 
-    return ThreadingHTTPServer(("127.0.0.1",port),Handler)
+    return ThreadingHTTPServer((bind_host,port),Handler)
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
