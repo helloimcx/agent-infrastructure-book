@@ -52,3 +52,15 @@ python -m unittest discover -s examples -p 'test_adapters.py' -v
 ```
 
 四项模型测试使用实际本机 HTTP，验证完整工具轮次、tool_call_id、截断、未知工具和不安全 URL；两项 SDK 替身测试检查正常与异常时 cleanup。真实模型、远端沙箱与独立进程灾备仍需手动验证。参见[工程实践正文](../handbook/12-hands-on/adapters.md)。
+
+## 5. 独立进程故障接管
+
+运行：
+
+```bash
+python -m unittest discover -s examples -p 'test_worker_process_recovery.py' -v
+```
+
+这组测试真正启动 Python 子进程，而非仅在同一进程创建第二个连接。首先让旧进程将 lease 和进展事件提交到 SQLite，再强制终止；替换进程重新打开同一文件，领取新的 epoch，恢复纯计算任务并提交结果。第二项测试保留旧进程，待新进程完成后让旧进程尝试写入，验证 fencing 拒绝。第三项直接启动 agent_worker.py，验证 CLI 可独立消费此前持久接受的任务。
+
+租约时间通过注入时钟从 100 推进到 110，避免依赖真实等待；进程退出和重启是真实 OS 子进程行为。验收检查最终结果、epoch=2、事件连续性与过期写入拒绝。它不等于主机断电、跨节点数据库故障或外部工具恢复演练；外部模型请求可能收费且无法由 fencing 撤回，本组测试不发起真实供应商调用。
