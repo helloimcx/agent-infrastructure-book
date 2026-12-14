@@ -18,3 +18,5 @@
 
 - [模型 Profile 与 Usage Ledger](../handbook/12-hands-on/model-usage.md)：HTTP 用量、持久预算与迟到结算。
 - [E2B 固定探测 Provider](../handbook/12-hands-on/e2b-provider.md)：本地 supervisor 契约测试与可选真实服务操作。
+
+- [PostgreSQL 与多 Worker 部署](../handbook/12-hands-on/postgres-reference.md)：真实数据库行锁、事务测试及 Compose smoke。
