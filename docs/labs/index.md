@@ -15,3 +15,6 @@
 - [模型适配、独立 Worker 与 E2B Smoke](./adapters.md)：HTTP 契约测试及可选真实服务操作。
 
 - [远端执行账本](../handbook/12-hands-on/remote-operations.md)：Run API、独立持久供应商替身、命令状态与故障注入。
+
+- [模型 Profile 与 Usage Ledger](../handbook/12-hands-on/model-usage.md)：HTTP 用量、持久预算与迟到结算。
+- [E2B 固定探测 Provider](../handbook/12-hands-on/e2b-provider.md)：本地 supervisor 契约测试与可选真实服务操作。
