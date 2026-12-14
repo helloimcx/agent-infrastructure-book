@@ -39,3 +39,5 @@ npm run docs:build
 ### PostgreSQL 参考工程
 
 [第 12.11 章](docs/handbook/12-hands-on/postgres-reference.md)介绍 `reference/compose.yaml`、独立 API 与多个 Worker、真实 PostgreSQL 行锁和事务测试。默认只在宿主 loopback 暴露 API，仅运行纯计算，非生产多租户服务。
+
+[第 12.12 章](docs/handbook/12-hands-on/unified-agent.md)将模型、用量与远端操作账本统一到 PostgreSQL，提供 `reference/compose.unified.yaml` 的独立双 Worker 部署。默认模型与 Provider 均为替身，仅执行固定探测；可选真实供应商尚未联网实测。
