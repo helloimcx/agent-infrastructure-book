@@ -78,3 +78,5 @@ Lease 表示持有者在期限内拥有执行资格，Fencing token 是每次新
 [持久 Worker 领取实验](../../labs/persistent-runtime.md) 使用 SQLite 文件数据库、独立连接和注入时钟，验证并发领取、进程逻辑重建、租约过期、旧世代提交拒绝、续租与事件原子性。它不实现 Session 级互斥或跨节点高可用。生产 PostgreSQL 的锁与时钟语义参考[SELECT](https://www.postgresql.org/docs/18/sql-select.html)和[时间函数](https://www.postgresql.org/docs/16/functions-datetime.html)。
 
 进一步阅读：[Substrate Actor 与 Worker](../../projects/substrate.md)、[Agent Server](./agent-server.md)、[事件流与重连](./event-stream.md)。
+
+第二版工程补充：[PostgreSQL 与多 Worker 部署](../12-hands-on/postgres-reference.md) 将本章领取协议实现为实际数据库服务，并增加真实行锁竞争与事务回滚测试。
