@@ -101,3 +101,26 @@ class AgentServerTests(unittest.TestCase):
                 store.finish_task(lease,"result")
             task=store.task(run)
             self.assertEqual((task["state"],task["result"],task["seq"]),("running",None,2))
+
+    def test_http_approval_and_cancel(self):
+        base="http://127.0.0.1:%d"%self.server.server_port
+        def post(path,body,extra=None):
+            headers={"Authorization":"Bearer test-token","Content-Type":"application/json"}
+            headers.update(extra or {})
+            req=Request(base+path,headers=headers,data=json.dumps(body).encode())
+            try:
+                response=urlopen(req,timeout=5)
+            except HTTPError as exc:
+                response=exc
+            with response:
+                return response.status,json.loads(response.read())
+        status,task=post("/runs",{"goal":"repair the test","require_approval":True},{"Idempotency-Key":"gate"})
+        self.assertEqual((status,task["state"]),(202,"waiting_approval"))
+        p="/runs/"+task["run_id"]
+        self.assertEqual(post(p+"/approve",{"approval_id":"wrong","approve":True})[0],409)
+        self.assertEqual(post(p+"/approve",{"approval_id":task["approval_id"],"approve":True})[1]["state"],"queued")
+        self.assertEqual(post(p+"/cancel",{})[1]["state"],"canceled")
+        self.assertFalse(run_once(self.path,"worker"))
+        status,events=self.request(p+"/events",cursor=0)
+        self.assertEqual(status,200)
+        self.assertIn('"kind": "canceled"',events)

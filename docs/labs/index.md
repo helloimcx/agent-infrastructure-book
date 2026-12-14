@@ -9,3 +9,5 @@
 - [持久 Worker 领取与过期接管](./persistent-runtime.md)：SQLite 并发领取、fencing、事件事务回滚。
 
 - [最小 Agent Server](./agent-server.md)：实际本机 HTTP、SSE 游标、SQLite 持久任务、脚本化 Harness。
+
+- [任务审批、取消与终态竞争](./agent-lifecycle.md)：持久审批门禁、取消确认、失败终态及租约清理。

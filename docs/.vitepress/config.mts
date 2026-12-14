@@ -228,8 +228,12 @@ export default defineConfig({
           "collapsed": true,
           "items": [
             {
-              "text": "第一版正文",
+              "text": "正文与章节导航",
               "link": "/handbook/09-orchestration/"
+            },
+            {
+              "text": "9.3 多 Agent 调度",
+              "link": "/handbook/09-orchestration/scheduling"
             }
           ]
         },
@@ -238,12 +242,16 @@ export default defineConfig({
           "collapsed": true,
           "items": [
             {
-              "text": "第一版正文",
+              "text": "正文与章节导航",
               "link": "/handbook/10-security/"
             },
             {
               "text": "专题 · API Key 与凭证安全隔离",
               "link": "/handbook/10-security/credentials"
+            },
+            {
+              "text": "10.2 多租户能力授权",
+              "link": "/handbook/10-security/capability-authorization"
             }
           ]
         },
@@ -252,8 +260,16 @@ export default defineConfig({
           "collapsed": true,
           "items": [
             {
-              "text": "第一版正文",
+              "text": "正文与章节导航",
               "link": "/handbook/11-production-engineering/"
+            },
+            {
+              "text": "11.1 可观测性与 SLO",
+              "link": "/handbook/11-production-engineering/observability"
+            },
+            {
+              "text": "11.4 可靠性与成本",
+              "link": "/handbook/11-production-engineering/reliability-cost"
             }
           ]
         },
@@ -262,7 +278,7 @@ export default defineConfig({
           "collapsed": true,
           "items": [
             {
-              "text": "第一版正文",
+              "text": "正文与实验导航",
               "link": "/handbook/12-hands-on/"
             }
           ]

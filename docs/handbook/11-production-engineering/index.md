@@ -2,6 +2,11 @@
 
 能运行一个 Agent Demo 与能运营一个稳定平台之间存在很大差距。生产工程关注任务是否可靠完成、用户是否得到可解释的进展、系统能否在负载和故障下控制成本。本篇建立指标、评测、容量与发布方法。
 
+## 第二版深化章节
+
+- [11.1 可观测性与 SLO](./observability.md)
+- [11.4 可靠性与成本](./reliability-cost.md)
+
 ## 11.1 可观测性：沿 Run 追踪
 
 一个用户任务经过 Gateway、Scheduler、Runtime、Model Gateway、Tool Gateway、Sandbox 与存储。应通过 trace_id、run_id、attempt_id、tool_call_id、execution_id 及 sandbox generation 建立跨层关联。日志记录事实，Trace 描述因果链，Metrics 用于聚合趋势。
