@@ -37,7 +37,8 @@
 - [x] 可选 E2B 固定纯探测 Provider、Sandbox-local Journal 与 Run 集成（本机 supervisor 测试；未 live 验证）
 - [ ] 通用远端命令、模型与 Sandbox 联合执行、多 Profile 调度、精确预算与人工用量核对、真实服务验证及跨节点故障演练
 - [x] PostgreSQL Run/Event Store、独立 API/Worker、Compose 启动配置及真实数据库 CI 测试（纯计算参考服务）
-- [ ] 将模型 Profile、Usage Ledger、Operation Ledger 与远端执行迁移至统一 PostgreSQL 服务
+- [x] 统一 PostgreSQL Profile、Usage Ledger、Operation Ledger、Checkpoint 与有限两轮模型/固定探测循环；默认 Compose 使用替身，真实 E2B 与模型可选入口尚待联网验证
+- [ ] 通用持久多轮 Harness、人工核对、Workspace 与实际代码任务执行；多 Profile 和租户隔离
 - [ ] 完整实现 Agent Server 与真实 Sandbox 集成，开展集群故障实验
 - [ ] 全书技术编辑与事实核查、版本发布
 
