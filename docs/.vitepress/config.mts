@@ -70,12 +70,20 @@ export default defineConfig({
           "collapsed": true,
           "items": [
             {
-              "text": "第一版正文",
+              "text": "正文与章节导航",
               "link": "/handbook/02-agent-harness/"
             },
             {
               "text": "专题 · Agent Loop 与工具调用",
               "link": "/handbook/02-agent-harness/loop"
+            },
+            {
+              "text": "2.2 上下文工程",
+              "link": "/handbook/02-agent-harness/context"
+            },
+            {
+              "text": "2.3 工具系统执行契约",
+              "link": "/handbook/02-agent-harness/tools"
             }
           ]
         },
@@ -84,7 +92,7 @@ export default defineConfig({
           "collapsed": true,
           "items": [
             {
-              "text": "第一版正文",
+              "text": "正文与章节导航",
               "link": "/handbook/03-agent-runtime/"
             },
             {
@@ -92,7 +100,7 @@ export default defineConfig({
               "link": "/handbook/03-agent-runtime/separation"
             },
             {
-              "text": "专题 · Runtime Pool 设计",
+              "text": "3.2 Runtime Pool",
               "link": "/handbook/03-agent-runtime/pool"
             },
             {
@@ -106,6 +114,10 @@ export default defineConfig({
             {
               "text": "专题 · Durable Execution",
               "link": "/handbook/03-agent-runtime/durable-execution"
+            },
+            {
+              "text": "3.6 事件流与重连",
+              "link": "/handbook/03-agent-runtime/event-stream"
             }
           ]
         },
@@ -114,20 +126,24 @@ export default defineConfig({
           "collapsed": true,
           "items": [
             {
-              "text": "第一版正文",
+              "text": "正文与章节导航",
               "link": "/handbook/04-agent-sandbox/"
             },
             {
-              "text": "专题 · Sandbox 底层隔离技术",
+              "text": "4.1 Sandbox 隔离",
               "link": "/handbook/04-agent-sandbox/isolation"
             },
             {
-              "text": "专题 · E2B、OpenSandbox 与 Kubernetes Agent Sandbox",
+              "text": "专题 · Sandbox 方案比较",
               "link": "/handbook/04-agent-sandbox/comparison"
             },
             {
               "text": "专题 · Sandbox 生命周期与集群调度",
               "link": "/handbook/04-agent-sandbox/lifecycle"
+            },
+            {
+              "text": "4.4 快照与恢复",
+              "link": "/handbook/04-agent-sandbox/snapshots"
             }
           ]
         },

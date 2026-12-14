@@ -2,6 +2,11 @@
 
 Harness 解决如何决策，Runtime 解决谁来运行决策、何时运行、何时停止及怎样恢复。将一个本地 CLI 包装成 HTTP 服务不等于拥有可靠的多租户 Runtime。本篇以服务化 Coding Agent 为例，给出从接口、调度到持久执行的设计。
 
+## 第二版深化章节
+
+- [3.2 Runtime Pool：多租户调度、租约与接管](./pool.md)
+- [3.6 事件流与客户端重连](./event-stream.md)
+
 ## 3.1 Agent Server 与持久接受
 
 Agent Server 的边界是任务和资源，而非一条模型请求。POST /runs 接受目标并返回稳定 run_id；GET /runs/:id 查询权威状态；事件接口支持历史追赶和实时订阅；cancel 与 approval 是独立的状态变更操作。请求幂等键需要按租户隔离，并验证同一键对应相同参数。
