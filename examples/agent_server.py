@@ -23,8 +23,25 @@ class Conflict(ValueError):
 TERMINAL = {"succeeded", "failed", "canceled"}
 
 class AgentStore(RuntimeStore):
+    store_mode = "pure"
+
     def __init__(self, path, clock=time.time):
         super().__init__(path, clock)
+        try:
+            with self.transaction():
+                self.db.execute("CREATE TABLE IF NOT EXISTS agent_store_mode (id INTEGER PRIMARY KEY CHECK(id=1), mode TEXT NOT NULL)")
+                row = self.db.execute("SELECT mode FROM agent_store_mode WHERE id=1").fetchone()
+                if row is None:
+                    # Old populated databases belong to the pure-computation demo.
+                    existing = self.db.execute("SELECT 1 FROM runs LIMIT 1").fetchone()
+                    if existing and self.store_mode != "pure":
+                        raise ValueError("use a new remote demo database")
+                    self.db.execute("INSERT INTO agent_store_mode VALUES (1,?)",(self.store_mode,))
+                elif row[0] != self.store_mode:
+                    raise ValueError("incompatible agent database mode")
+        except BaseException:
+            self.close()
+            raise
         self.db.execute("""CREATE TABLE IF NOT EXISTS requests (
             run_id TEXT PRIMARY KEY, request_key TEXT UNIQUE NOT NULL,
             goal TEXT NOT NULL, result TEXT)""")
@@ -168,10 +185,10 @@ def worker_loop(path, stop, model_adapter=None):
         if not run_once(path,worker,ttl=90 if model_adapter else 30,model_adapter=model_adapter):
             stop.wait(.1)
 
-def make_server(path, token, port=8765):
+def make_server(path, token, port=8765, store_factory=AgentStore):
     if not isinstance(token,str) or not token or not token.isascii():
         raise ValueError("non-empty ASCII demo token required")
-    with closing(AgentStore(path)):
+    with closing(store_factory(path)):
         pass
 
     class Handler(BaseHTTPRequestHandler):
@@ -209,7 +226,7 @@ def make_server(path, token, port=8765):
                 return
             path_parts = urlsplit(self.path).path.strip("/").split("/")
             if len(path_parts)==3 and path_parts[0]=="runs" and path_parts[2] in ("approve","cancel"):
-                with closing(AgentStore(path)) as store:
+                with closing(store_factory(path)) as store:
                     run_id,action = path_parts[1:]
                     if store.task(run_id) is None:
                         self.send_json(404,{"error":"not found"})
@@ -250,7 +267,7 @@ def make_server(path, token, port=8765):
                 self.send_json(400,{"error":"invalid goal, length or idempotency key"})
                 return
             try:
-                with closing(AgentStore(path)) as store:
+                with closing(store_factory(path)) as store:
                     run_id,created = store.submit_task(key,goal,gated)
                     self.send_json(202 if created else 200,store.task(run_id))
             except Conflict:
@@ -265,7 +282,7 @@ def make_server(path, token, port=8765):
                 self.send_json(404,{"error":"not found"})
                 return
             run_id = parts[1]
-            with closing(AgentStore(path)) as store:
+            with closing(store_factory(path)) as store:
                 task = store.task(run_id)
                 if task is None:
                     self.send_json(404,{"error":"not found"})
