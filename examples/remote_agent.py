@@ -230,27 +230,49 @@ def step(store,provider,worker,ttl=30,after_dispatch=lambda:None):
     return True
 
 
+class E2BRemoteStore(RemoteStore):
+    store_mode = "remote-e2b-probe-v1"
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--role",choices=("api","worker"),required=True)
+    parser.add_argument("--provider",choices=("fixture","e2b"),default="fixture")
     parser.add_argument("--db",default="remote-run-demo.db")
     parser.add_argument("--provider-db",default="remote-provider-demo.db")
+    parser.add_argument("--sandbox-id")
+    parser.add_argument("--namespace")
+    parser.add_argument("--confirm-live",action="store_true")
     parser.add_argument("--port",type=int,default=8765)
     args=parser.parse_args()
+    store_type=E2BRemoteStore if args.provider=="e2b" else RemoteStore
     if args.role=="api":
         token=os.environ.get("AGENT_DEMO_TOKEN","")
         if not token: parser.error("set AGENT_DEMO_TOKEN")
-        with make_server(args.db,token,args.port,store_factory=RemoteStore) as server:
+        with make_server(args.db,token,args.port,store_factory=store_type) as server:
             try: server.serve_forever()
             except KeyboardInterrupt: pass
     else:
-        if os.path.realpath(args.db)==os.path.realpath(args.provider_db):
-            parser.error("use separate run and provider databases")
-        with closing(RemoteStore(args.db)) as store, closing(FixtureProvider(args.provider_db)) as provider:
-            worker=uuid.uuid4().hex
-            try:
-                while True:
-                    if not step(store,provider,worker): time.sleep(.1)
-            except KeyboardInterrupt: pass
+        if args.provider=="e2b":
+            if not args.confirm_live or not args.sandbox_id or not args.namespace:
+                parser.error("E2B worker requires --confirm-live, --sandbox-id and --namespace")
+            from e2b_operation_provider import E2BOperationProvider
+            provider=E2BOperationProvider(args.sandbox_id,args.namespace)
+            provider.check()
+            with closing(store_type(args.db)) as store:
+                worker=uuid.uuid4().hex
+                try:
+                    while True:
+                        if not step(store,provider,worker,ttl=90): time.sleep(.1)
+                except KeyboardInterrupt: pass
+        else:
+            if os.path.realpath(args.db)==os.path.realpath(args.provider_db):
+                parser.error("use separate run and provider databases")
+            with closing(store_type(args.db)) as store, closing(FixtureProvider(args.provider_db)) as provider:
+                worker=uuid.uuid4().hex
+                try:
+                    while True:
+                        if not step(store,provider,worker): time.sleep(.1)
+                except KeyboardInterrupt: pass
 
 if __name__=="__main__": main()
