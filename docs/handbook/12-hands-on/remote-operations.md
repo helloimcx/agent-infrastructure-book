@@ -60,4 +60,4 @@ python -m unittest discover -s examples -p 'test_remote_agent.py' -v
 
 九项测试覆盖等待释放、响应丢失、故障接管、未知结果停放、取消确认、完成优先、取消 tombstone、供应商身份及模式隔离和真实本机 HTTP 查询/取消。故障窗口通过异常注入，时间通过可控时钟推进；独立进程强制退出另见[上一轮实验](../../labs/adapters.md)。不提供真实 Sandbox、日志 offset、非零退出码、权限隔离、人工对账或跨节点数据库验证。
 
-下一步：为真实供应商实现经验证的执行协议、模型配置版本和 Usage Ledger，再迁移至生产事务数据库。
+后续实践：[E2B 固定探测 Provider](./e2b-provider.md) 将固定探测日志放入已分配环境（尚未 live 实测）；[模型配置与 Usage Ledger](./model-usage.md) 实现独立模型执行模式。通用远端命令、生产事务数据库与跨节点测试仍待完成。
