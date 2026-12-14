@@ -296,6 +296,10 @@ export default defineConfig({
             {
               "text": "12.10 E2B Provider 与操作日志",
               "link": "/handbook/12-hands-on/e2b-provider"
+            },
+            {
+              "text": "12.11 PostgreSQL 与多 Worker 部署",
+              "link": "/handbook/12-hands-on/postgres-reference"
             }
           ]
         }
