@@ -11,3 +11,5 @@
 - [最小 Agent Server](./agent-server.md)：实际本机 HTTP、SSE 游标、SQLite 持久任务、脚本化 Harness。
 
 - [任务审批、取消与终态竞争](./agent-lifecycle.md)：持久审批门禁、取消确认、失败终态及租约清理。
+
+- [模型适配、独立 Worker 与 E2B Smoke](./adapters.md)：HTTP 契约测试及可选真实服务操作。

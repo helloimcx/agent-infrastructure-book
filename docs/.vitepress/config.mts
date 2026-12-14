@@ -280,6 +280,10 @@ export default defineConfig({
             {
               "text": "正文与实验导航",
               "link": "/handbook/12-hands-on/"
+            },
+            {
+              "text": "12.7 模型适配与独立 Worker",
+              "link": "/handbook/12-hands-on/adapters"
             }
           ]
         }

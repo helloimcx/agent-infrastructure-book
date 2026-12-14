@@ -6,6 +6,7 @@ from typing import Callable
 class Call:
     name: str
     arguments: dict
+    call_id: str = ""
 
 @dataclass(frozen=True)
 class Reply:
@@ -56,6 +57,6 @@ class Harness:
                     self.emit("run_failed", reason="tool_error")
                     raise HarnessError("tool failed") from exc
                 self.emit("tool_completed", name=call.name, result=result)
-                messages.append({"role": "tool", "name": call.name, "result": result})
+                messages.append({"role": "tool", "name": call.name, "result": result, "call_id": call.call_id})
         self.emit("run_failed", reason="step_budget")
         raise HarnessError("step budget exhausted")

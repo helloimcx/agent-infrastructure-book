@@ -49,10 +49,10 @@ GET /runs/:id 查询真实持久状态，GET /runs/:id/events 轮询权威事件
 python -m unittest discover -s examples -p 'test_agent_server.py' -v
 ```
 
-六项测试使用实际 loopback HTTP 服务与独立 SQLite 连接，验证任务提交及结果、请求去重和参数冲突、认证与输入边界、SSE 游标重连、到期接管和旧 Worker 拒绝、结果与终态事务回滚。
+七项测试使用实际 loopback HTTP 服务与独立 SQLite 连接，验证任务提交及结果、请求去重和参数冲突、认证与输入边界、SSE 游标重连、到期接管和旧 Worker 拒绝、结果与终态事务回滚。
 
 ## 4. 尚未具备的能力
 
-新增[生命周期实验](./agent-lifecycle.md)，支持提交前审批、取消及失败终态。不支持真实 LLM、远程 Sandbox、任意代码执行、完整 Session、外部动作级审批、跨租户授权、外部副作用账本、定时唤醒、自动续租或高可用。Worker 只执行有界纯计算，固定 TTL 不适用于任意长任务。异常或进程退出依赖租约过期后接管；普通执行异常现在进入 failed，但不包含通用重试预算或数据库故障恢复。HTTP 服务为本机教学使用，没有生产级 TLS、限流、连接池和完整错误映射。不可直接暴露到互联网。
+新增[生命周期实验](./agent-lifecycle.md)，支持提交前审批、取消及失败终态。默认脚本化模式不调用真实 LLM；可选 [Chat Adapter 与独立 Worker](./adapters.md) 已增加。Run 尚不支持远程 Sandbox、任意代码执行、完整 Session、外部动作级审批、跨租户授权、外部副作用账本、定时唤醒、自动续租或高可用。Worker 只执行有界纯计算，固定 TTL 不适用于任意长任务。异常或进程退出依赖租约过期后接管；普通执行异常现在进入 failed，但不包含通用重试预算或数据库故障恢复。HTTP 服务为本机教学使用，没有生产级 TLS、限流、连接池和完整错误映射。不可直接暴露到互联网。
 
-下一步把真实模型适配器、远端 Executor、独立 operation ledger 和任务状态机接入此接口，再逐步迁移至 PostgreSQL 和独立 Worker 进程。参见[Runtime Pool](../handbook/03-agent-runtime/pool.md)、[事件流](../handbook/03-agent-runtime/event-stream.md)与[能力网关](../handbook/08-capabilities-and-protocols/gateways.md)。
+已新增独立 Worker 与模型 HTTP 适配；下一步接入远端 Executor、独立 operation ledger，并迁移至 PostgreSQL。参见[Runtime Pool](../handbook/03-agent-runtime/pool.md)、[事件流](../handbook/03-agent-runtime/event-stream.md)与[能力网关](../handbook/08-capabilities-and-protocols/gateways.md)。
