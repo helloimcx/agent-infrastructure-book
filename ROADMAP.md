@@ -28,7 +28,8 @@
 - [x] 第六篇 Cloud Agent 参考设计正文（未实现完整产品）
 - [x] 第七至十二篇第一版连续正文
 - [x] 第二版第一批：Context Engineering、Tool System、Runtime Pool、事件重连、隔离原理与快照；SQLite 持久领取实验
-- [ ] 第二版第二批：深化执行环境、Cloud Agent、State & Memory、协议、编排、安全与生产工程
+- [x] 第二版第二批：Workspace 版本、远程执行、按需激活、事件投影、长期记忆、能力网关；最小本机 Agent Server 与 HTTP/SSE 测试
+- [ ] 第二版第三批：编排、安全与生产工程深化；真实模型、Sandbox adapter 与生产服务边界
 - [ ] 完整实现 Agent Server 与真实 Sandbox 集成，开展集群故障实验
 - [ ] 全书技术编辑与事实核查、版本发布
 

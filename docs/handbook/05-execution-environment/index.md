@@ -2,6 +2,11 @@
 
 Sandbox 提供隔离边界，执行环境则决定 Agent 在边界内能够怎样工作。对 Coding Agent 而言，代码、依赖、终端与测试进程是工作对象；对 Computer Use Agent 而言，浏览器、桌面与应用状态同样重要。本篇将这些能力组织成可访问、可恢复、可复现的接口。
 
+## 第二版深化章节
+
+- [5.2 Workspace 版本与交付](./workspace-versions.md)
+- [5.3 远程执行与 PTY](./remote-execution.md)
+
 ## 5.1 Workspace：将工作成果从计算实例中分离
 
 最简单的方案是把用户文件写入容器本地目录。一旦容器被删除，工作成果也可能丢失；即使保留容器，跨节点恢复也会受本地磁盘限制。Workspace 应是独立业务资源，拥有租户、版本、保留期和访问授权。Sandbox 只是某一时刻挂载或读取 Workspace 的执行环境。

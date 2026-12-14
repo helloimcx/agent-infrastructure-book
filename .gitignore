@@ -4,3 +4,6 @@ docs/.vitepress/cache/
 __pycache__/
 .env
 .env.*
+
+# Local teaching database
+agent-demo.db*
