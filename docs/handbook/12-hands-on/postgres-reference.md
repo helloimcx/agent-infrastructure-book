@@ -82,3 +82,5 @@ docker compose -f reference/compose.yaml down
 Worker 当前只运行无外部副作用的文本计数。因此过期 cancel_requested 可以清理为 canceled；这个规则不能复制到真实远端命令。没有消息 outbox、持久 checkpoint、模型用量账本和远端 Operation Ledger 的统一实现，也没有 PostgreSQL 主从故障转移、Kubernetes 或 Linux 5.15 集群测试。API 连接为逐请求建立，未加生产级连接池、TLS、限流和故障错误映射。
 
 下一阶段应将 Profile、Usage Ledger、Operation Ledger 和 Workspace 引用迁移到统一事务模型，然后建立受控模型与 Sandbox 的组合执行链路。先保持故障语义正确，再优化并发与吞吐。
+
+后续：[第 12.12 章统一 Cloud Agent](./unified-agent.md) 已实现固定两轮模型与探测的统一事务模型及独立 Compose 入口。通用长任务及真实供应商仍需验证。
