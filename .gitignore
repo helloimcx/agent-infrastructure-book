@@ -7,3 +7,6 @@ __pycache__/
 
 # Local teaching database
 agent-demo.db*
+
+remote-run-demo.db*
+remote-provider-demo.db*

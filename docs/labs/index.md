@@ -13,3 +13,5 @@
 - [任务审批、取消与终态竞争](./agent-lifecycle.md)：持久审批门禁、取消确认、失败终态及租约清理。
 
 - [模型适配、独立 Worker 与 E2B Smoke](./adapters.md)：HTTP 契约测试及可选真实服务操作。
+
+- [远端执行账本](../handbook/12-hands-on/remote-operations.md)：Run API、独立持久供应商替身、命令状态与故障注入。
