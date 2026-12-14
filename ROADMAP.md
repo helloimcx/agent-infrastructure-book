@@ -33,7 +33,10 @@
 - [x] 第二版第四批：Chat Completions HTTP 适配、独立 Worker CLI、E2B 固定命令 smoke（仅 HTTP fixture 与 SDK 替身测试）
 - [x] 本机独立 Worker 子进程强制退出、接管及过期写入验证（注入时钟，纯计算）
 - [x] Run API 接入远端执行账本、独立持久供应商替身及九项故障/HTTP 测试（不执行真实命令）
-- [ ] 真实 Sandbox 执行协议、模型配置版本绑定、Usage Ledger、真实服务验证与跨节点故障演练
+- [x] 单数据库不可变模型 Profile、请求级 Usage Ledger、累计请求准入与已报告 token 阈值（HTTP fixture 验证）
+- [x] 可选 E2B 固定纯探测 Provider、Sandbox-local Journal 与 Run 集成（本机 supervisor 测试；未 live 验证）
+- [ ] 通用远端命令、模型与 Sandbox 联合执行、多 Profile 调度、精确预算与人工用量核对、真实服务验证及跨节点故障演练
+- [ ] PostgreSQL 状态存储与 Docker Compose 部署
 - [ ] 完整实现 Agent Server 与真实 Sandbox 集成，开展集群故障实验
 - [ ] 全书技术编辑与事实核查、版本发布
 
