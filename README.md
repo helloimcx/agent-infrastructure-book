@@ -35,3 +35,7 @@ npm run docs:build
 ## 主书进度
 
 十二篇第一版正文均已写成，见[电子书目录](docs/handbook/index.md)。目前仍属于第一版教学稿，真实集群实验和生产参考实现尚待补齐。项目研究作为正文的证据与延伸阅读。
+
+### PostgreSQL 参考工程
+
+[第 12.11 章](docs/handbook/12-hands-on/postgres-reference.md)介绍 `reference/compose.yaml`、独立 API 与多个 Worker、真实 PostgreSQL 行锁和事务测试。默认只在宿主 loopback 暴露 API，仅运行纯计算，非生产多租户服务。
