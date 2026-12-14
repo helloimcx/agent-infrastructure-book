@@ -53,7 +53,7 @@ class ChatAdapter:
                 raise HarnessError("unsupported role")
         return out
 
-    def __call__(self, history):
+    def __call__(self, history, on_usage=None):
         payload={"model":self.model,"messages":self.messages(history),"tools":TOOLS,
                  "stream":False,"max_tokens":512}
         req=Request(self.url,data=json.dumps(payload).encode(),headers={
@@ -63,7 +63,11 @@ class ChatAdapter:
                 raw=response.read(MAX_RESPONSE+1)
             if len(raw)>MAX_RESPONSE:
                 raise ValueError("response too large")
-            choices=json.loads(raw)["choices"]
+            data=json.loads(raw)
+            # Accounting is independent of whether the model response is usable.
+            if on_usage is not None:
+                on_usage(data.get("id"),data.get("usage"))
+            choices=data["choices"]
             if len(choices)!=1:
                 raise ValueError("expected one choice")
             choice=choices[0]
