@@ -284,6 +284,10 @@ export default defineConfig({
             {
               "text": "12.7 模型适配与独立 Worker",
               "link": "/handbook/12-hands-on/adapters"
+            },
+            {
+              "text": "12.8 远端执行账本",
+              "link": "/handbook/12-hands-on/remote-operations"
             }
           ]
         }
