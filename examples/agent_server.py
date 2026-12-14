@@ -143,8 +143,8 @@ class AgentStore(RuntimeStore):
                 WHERE id=?""", (lease.run_id,))
             self._event(lease.run_id,"succeeded",lease.epoch)
 
-def run_once(path, worker, clock=time.time, ttl=30, model_adapter=None):
-    with closing(AgentStore(path, clock)) as store:
+def run_once(path, worker, clock=time.time, ttl=30, model_adapter=None, store_factory=AgentStore):
+    with closing(store_factory(path, clock)) as store:
         store.reap_canceled()
         lease = store.claim(worker,ttl)
         if lease is None:
