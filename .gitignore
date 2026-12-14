@@ -10,3 +10,6 @@ agent-demo.db*
 
 remote-run-demo.db*
 remote-provider-demo.db*
+
+metered-demo.db*
+e2b-run-demo.db*
