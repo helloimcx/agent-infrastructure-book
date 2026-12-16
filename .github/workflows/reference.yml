@@ -43,3 +43,23 @@ jobs:
         run: docker compose -p agent-unified-ci -f reference/compose.unified.yaml logs --no-color --tail=100
       - if: always()
         run: docker compose -p agent-unified-ci -f reference/compose.unified.yaml down -v
+
+  harness-compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      AGENT_PG_PASSWORD: ci-only-local-password
+      AGENT_DEMO_TOKEN: ci-only-local-token
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose -p agent-harness-ci -f reference/compose.harness.yaml config --quiet
+      - run: docker compose -p agent-harness-ci -f reference/compose.harness.yaml up --build -d --scale worker=2
+      - run: docker compose -p agent-harness-ci -f reference/compose.harness.yaml exec -T api python /app/reference/smoke_harness.py
+      - run: docker compose -p agent-harness-ci -f reference/compose.harness.yaml exec -T api python -m unittest discover -s /app/reference -p 'test_harness.py' -v
+      - if: always()
+        run: docker compose -p agent-harness-ci -f reference/compose.harness.yaml ps -a
+      - if: failure()
+        run: docker compose -p agent-harness-ci -f reference/compose.harness.yaml logs --no-color --tail=100
+      - if: always()
+        run: docker compose -p agent-harness-ci -f reference/compose.harness.yaml down -v
+

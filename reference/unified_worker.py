@@ -47,9 +47,11 @@ class ScriptedModel:
         return "stop",{"role":"assistant","content":"Probe result: "+history[-1]["content"]}
 
 class ChatModel(ChatAdapter):
+    system_instruction = "First call sandbox_probe exactly once with empty arguments, then summarize its actual result. Do not claim other actions."
+
     def complete(self,phase,history,settle):
         payload={"model":self.model,"messages":[{"role":"system","content":
-          "First call sandbox_probe exactly once with empty arguments, then summarize its actual result. Do not claim other actions."}]+history,
+          self.system_instruction}]+history,
           "tools":TOOLS,"stream":False,"max_tokens":512}
         req=Request(self.url,data=json.dumps(payload).encode(),headers={
             "Authorization":"Bearer "+self.key,"Content-Type":"application/json"})
@@ -117,3 +119,4 @@ def step(store,model,provider,worker,ttl=90,after_dispatch=lambda:None):
         # The next valid owner handles cancellation/recovery. Never write stale state.
         pass
     return True
+

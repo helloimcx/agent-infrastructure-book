@@ -304,6 +304,10 @@ export default defineConfig({
             {
               "text": "12.12 统一 Cloud Agent 执行链路",
               "link": "/handbook/12-hands-on/unified-agent"
+            },
+            {
+              "text": "12.13 Durable Agent Harness",
+              "link": "/handbook/12-hands-on/durable-harness"
             }
           ]
         }
@@ -329,3 +333,4 @@ export default defineConfig({
     }
   }
 })
+
