@@ -115,10 +115,10 @@ REGISTRY = {
 }
 
 
-def tool_definitions():
+def tool_definitions(registry=REGISTRY):
     return [{"type": "function", "function": {"name": name, "description": spec.description,
         "parameters": {"type": "object", "properties": spec.properties, "required": list(spec.required),
-                       "additionalProperties": False}}} for name, spec in REGISTRY.items()]
+                       "additionalProperties": False}}} for name, spec in registry.items()]
 
 
 def _unique_pairs(pairs):
@@ -130,22 +130,22 @@ def _unique_pairs(pairs):
     return result
 
 
-def normalize_call(call):
+def normalize_call(call,registry=REGISTRY):
     if not isinstance(call, dict) or call.get("type") != "function":
         raise ValueError("invalid tool call")
     cid, fn = call.get("id"), call.get("function")
     if not valid_text(cid, 256) or not cid or not isinstance(fn, dict):
         raise ValueError("invalid call ID or function")
     name, raw = fn.get("name"), fn.get("arguments")
-    if not isinstance(name, str) or name not in REGISTRY or not isinstance(raw, str) or len(raw.encode("utf-8")) > 16384:
+    if not isinstance(name, str) or name not in registry or not isinstance(raw, str) or len(raw.encode("utf-8")) > 16384:
         raise ValueError("unknown tool or invalid argument envelope")
     args = json.loads(raw, object_pairs_hook=_unique_pairs)
-    REGISTRY[name].validate(args)
+    registry[name].validate(args)
     return {"id": cid, "type": "function", "function": {"name": name, "arguments": canonical(args)}}
 
 
-def binding(call):
-    fn = normalize_call(call)["function"]
+def binding(call,registry=REGISTRY):
+    fn = normalize_call(call,registry)["function"]
     args = json.loads(fn["arguments"])
     return fn["name"], args, digest({"tool": fn["name"], "arguments": args})
 

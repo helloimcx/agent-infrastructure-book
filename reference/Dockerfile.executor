@@ -1,0 +1,7 @@
+FROM python:3.12-slim
+WORKDIR /app
+RUN useradd -m -u 10001 agent && mkdir /spool
+COPY reference/execution_journal.py reference/execution_runner.py reference/calculator_child.py /app/
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+USER 10001:10001
+ENTRYPOINT ["python", "/app/execution_runner.py"]
