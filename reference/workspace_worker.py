@@ -3,11 +3,11 @@ import json
 
 from persistent_runtime import LostLease
 from unified_worker import ChatModel, ScriptedModel, ProtocolError, validate
-from workspace_tools import MAX_BATCH, normalize_call, valid_text, tool_definitions, canonical
+from workspace_tools import MAX_BATCH, normalize_call, valid_text, tool_definitions, canonical, REGISTRY
 from workspace_store import SEED_PATH, SEED_CONTENT, FIXED_CONTENT
 
 
-def validate_batch(reason, message, history):
+def validate_batch(reason, message, history, registry=REGISTRY):
     if not isinstance(message,dict) or message.get("role")!="assistant":
         raise ProtocolError("invalid assistant message")
     content = message.get("content")
@@ -21,7 +21,7 @@ def validate_batch(reason, message, history):
     seen = {c["id"] for msg in history if msg["role"]=="assistant" for c in msg.get("tool_calls",[])}
     result = []
     for call in calls:
-        normalized = normalize_call(call)
+        normalized = normalize_call(call,registry)
         if normalized["id"] in seen:
             raise ProtocolError("duplicate or reused call ID")
         seen.add(normalized["id"])
