@@ -1,0 +1,57 @@
+# Standalone transactional Workspace reference; use a distinct Compose project.
+x-app: &app
+  build:
+    context: ..
+    dockerfile: reference/Dockerfile
+  entrypoint: ["python", "/app/reference/unified_service.py", "--workspace"]
+  environment: &app-env
+    AGENT_PG_DSN: "host=db dbname=agent user=agent connect_timeout=5"
+    PGPASSWORD: "${AGENT_PG_PASSWORD:?set AGENT_PG_PASSWORD}"
+    AGENT_MODEL_MODE: scripted
+    AGENT_PROVIDER_MODE: fixture
+  depends_on:
+    db:
+      condition: service_healthy
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: agent
+      POSTGRES_USER: agent
+      POSTGRES_PASSWORD: "${AGENT_PG_PASSWORD:?set AGENT_PG_PASSWORD}"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agent -d agent"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  init:
+    <<: *app
+    command: ["--role", "init"]
+  api:
+    <<: *app
+    command: ["--role", "api", "--container-bind"]
+    environment:
+      <<: *app-env
+      AGENT_DEMO_TOKEN: "${AGENT_DEMO_TOKEN:?set AGENT_DEMO_TOKEN}"
+    depends_on:
+      db:
+        condition: service_healthy
+      init:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:${AGENT_WORKSPACE_PORT:-8768}:8765"
+    restart: on-failure
+  worker:
+    <<: *app
+    command: ["--role", "worker"]
+    depends_on:
+      db:
+        condition: service_healthy
+      init:
+        condition: service_completed_successfully
+    restart: on-failure
+volumes:
+  pgdata:
+

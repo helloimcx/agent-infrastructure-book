@@ -9,6 +9,7 @@
 - [12.11 PostgreSQL 与多 Worker 部署](./postgres-reference.md)
 - [12.12 统一 Cloud Agent：持久模型循环与远端执行](./unified-agent.md)
 - [12.13 Durable Agent Harness：多轮与多操作批次](./durable-harness.md)
+- [12.14 Durable Workspace：版本化文件与工具注册表](./durable-workspace.md)
 
 ## 12.1 最小 Harness：先验证软件契约
 
