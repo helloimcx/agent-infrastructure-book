@@ -54,15 +54,18 @@ class HarnessStore(UnifiedStore):
     def task(self, rid):
         with self.db.transaction():
             self.db.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
-            task = PgStore.task(self, rid)
-            if task is None:
-                return None
-            phase, version = self.db.execute("SELECT phase,profile_version FROM checkpoints WHERE run_id=%s", (rid,)).fetchone()
-            ops = self.db.execute("""SELECT operation_id,round_no,position,call_id,state,execution_id,output
-                FROM harness_operations WHERE run_id=%s ORDER BY round_no,position""", (rid,)).fetchall()
-            task.update(phase=phase, model_profile=version, usage=self.usage(rid), operations=[
-                dict(zip(("operation_id","round","position","call_id","state","execution_id","output"), op)) for op in ops])
-            return task
+            return self._task_projection(rid)
+
+    def _task_projection(self, rid):
+        task = PgStore.task(self, rid)
+        if task is None:
+            return None
+        phase, version = self.db.execute("SELECT phase,profile_version FROM checkpoints WHERE run_id=%s", (rid,)).fetchone()
+        ops = self.db.execute("""SELECT operation_id,round_no,position,call_id,state,execution_id,output
+            FROM harness_operations WHERE run_id=%s ORDER BY round_no,position""", (rid,)).fetchall()
+        task.update(phase=phase, model_profile=version, usage=self.usage(rid), operations=[
+            dict(zip(("operation_id","round","position","call_id","state","execution_id","output"), op)) for op in ops])
+        return task
 
     def model_committed(self, lease, req, phase, history, message):
         with self.db.transaction():
@@ -86,9 +89,7 @@ class HarnessStore(UnifiedStore):
             next_phase = "done" if exhausted or not calls else "tool"
             if next_phase == "tool":
                 for position, call in enumerate(calls):
-                    self.db.execute("""INSERT INTO harness_operations(operation_id,run_id,round_no,position,call_id,digest,provider,state)
-                        VALUES(%s,%s,%s,%s,%s,%s,%s,'planned')""",
-                        (f"{lease.run_id}:{round_no}:{position}",lease.run_id,round_no,position,call["id"],DIGEST,self.provider_identity))
+                    self._plan_operation(lease,round_no,position,call)
             self.db.execute("UPDATE checkpoints SET phase=%s,history=%s,available_at=clock_timestamp() WHERE run_id=%s",
                             (next_phase,Jsonb(history+[message]),lease.run_id))
             self._event(lease.run_id,"model_committed",lease.epoch)
@@ -99,6 +100,11 @@ class HarnessStore(UnifiedStore):
                 self._finish(lease.run_id,lease.epoch,"succeeded",message["content"])
             else:
                 self._release(lease,"queued")
+
+    def _plan_operation(self, lease, round_no, position, call):
+        self.db.execute("""INSERT INTO harness_operations(operation_id,run_id,round_no,position,call_id,digest,provider,state)
+            VALUES(%s,%s,%s,%s,%s,%s,%s,'planned')""",
+            (f"{lease.run_id}:{round_no}:{position}",lease.run_id,round_no,position,call["id"],DIGEST,self.provider_identity))
 
     def _release(self, lease, state):
         self.db.execute("UPDATE runs SET state=%s,worker=NULL,expiry=NULL WHERE id=%s", (state,lease.run_id))

@@ -63,3 +63,22 @@ jobs:
       - if: always()
         run: docker compose -p agent-harness-ci -f reference/compose.harness.yaml down -v
 
+  workspace-compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      AGENT_PG_PASSWORD: ci-only-local-password
+      AGENT_DEMO_TOKEN: ci-only-local-token
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose -p agent-workspace-ci -f reference/compose.workspace.yaml config --quiet
+      - run: docker compose -p agent-workspace-ci -f reference/compose.workspace.yaml up --build -d --scale worker=2
+      - run: docker compose -p agent-workspace-ci -f reference/compose.workspace.yaml exec -T api python /app/reference/smoke_workspace.py
+      - run: docker compose -p agent-workspace-ci -f reference/compose.workspace.yaml exec -T api python -m unittest discover -s /app/reference -p 'test_workspace*.py' -v
+      - if: always()
+        run: docker compose -p agent-workspace-ci -f reference/compose.workspace.yaml ps -a
+      - if: failure()
+        run: docker compose -p agent-workspace-ci -f reference/compose.workspace.yaml logs --no-color --tail=100
+      - if: always()
+        run: docker compose -p agent-workspace-ci -f reference/compose.workspace.yaml down -v
+

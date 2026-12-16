@@ -308,6 +308,10 @@ export default defineConfig({
             {
               "text": "12.13 Durable Agent Harness",
               "link": "/handbook/12-hands-on/durable-harness"
+            },
+            {
+              "text": "12.14 Durable Workspace 与工具注册表",
+              "link": "/handbook/12-hands-on/durable-workspace"
             }
           ]
         }

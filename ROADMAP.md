@@ -39,7 +39,8 @@
 - [x] PostgreSQL Run/Event Store、独立 API/Worker、Compose 启动配置及真实数据库 CI 测试（纯计算参考服务）
 - [x] 统一 PostgreSQL Profile、Usage Ledger、Operation Ledger、Checkpoint 与有限两轮模型/固定探测循环；默认 Compose 使用替身，真实 E2B 与模型可选入口尚待联网验证
 - [x] 有界持久多轮 Harness、独立 Operation 账本、批次屏障与跨 Worker 接管；固定探测替身、独立 Compose 与 PostgreSQL CI 测试
-- [ ] 多类型工具注册表、人工核对、Workspace 与实际代码任务执行；多 Profile 和租户隔离
+- [x] Run 级事务型文本 Workspace、版本化读写/CAS、严格工具注册表、Python 语法检查及停放任务人工终止入口；独立 Compose、故障注入与 PostgreSQL CI 测试
+- [ ] Workspace 对象存储/真实 Sandbox 物化与回收、受控代码执行及测试、人工核对后安全恢复；多 Profile 和租户隔离
 - [ ] 完整实现 Agent Server 与真实 Sandbox 集成，开展集群故障实验
 - [ ] 全书技术编辑与事实核查、版本发布
 
