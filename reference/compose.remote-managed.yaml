@@ -1,0 +1,142 @@
+# Runtime/control and Provider have no common volume. HTTP only on an explicit lab network.
+x-app: &app
+  build:
+    context: ..
+    dockerfile: reference/Dockerfile
+  entrypoint: ["python", "/app/reference/remote_managed_service.py"]
+  environment: &app-env
+    AGENT_PG_DSN: "host=db dbname=agent user=agent connect_timeout=5"
+    PGPASSWORD: "${AGENT_PG_PASSWORD:?set AGENT_PG_PASSWORD}"
+  networks: [runtime]
+x-runner: &runner
+  build:
+    context: ..
+    dockerfile: reference/Dockerfile.managed
+  network_mode: none
+  read_only: true
+  security_opt: ["no-new-privileges:true"]
+  volumes: ["spool:/spool"]
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: agent
+      POSTGRES_USER: agent
+      POSTGRES_PASSWORD: "${AGENT_PG_PASSWORD:?set AGENT_PG_PASSWORD}"
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    networks: [runtime]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agent -d agent"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  spool-init:
+    <<: *runner
+    volumes: ["spool:/spool", "cas:/cas"]
+    user: "0:0"
+    cap_drop: ["ALL"]
+    cap_add: ["CHOWN", "FOWNER"]
+    entrypoint: ["sh", "-c", "chmod 0700 /spool /cas && chown 10001:10001 /spool /cas"]
+  executor:
+    <<: *runner
+    user: "10001:10001"
+    cap_drop: ["ALL"]
+    init: true
+    tmpfs: ["/tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777"]
+    pids_limit: 32
+    mem_limit: 128m
+    cpus: 0.5
+    depends_on:
+      spool-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "/app/managed_driver.py", "--check"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    restart: on-failure
+  provider:
+    build:
+      context: ..
+      dockerfile: reference/Dockerfile.remote-provider
+    command: ["--bind", "0.0.0.0", "--allow-insecure-http"]
+    environment:
+      AGENT_PROVIDER_CONTROL_TOKEN: "${AGENT_PROVIDER_CONTROL_TOKEN:?set control token}"
+      AGENT_PROVIDER_WORKER_TOKEN: "${AGENT_PROVIDER_WORKER_TOKEN:?set worker token}"
+    volumes: ["spool:/spool"]
+    networks: [provider_link]
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    pids_limit: 64
+    mem_limit: 192m
+    depends_on:
+      executor:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8780/healthz',timeout=2).close()"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    restart: on-failure
+  init:
+    <<: *app
+    command: ["--role", "init", "--allow-insecure-http"]
+    environment:
+      <<: *app-env
+      AGENT_PROVIDER_URL: "http://provider:8780"
+      AGENT_PROVIDER_TOKEN: "${AGENT_PROVIDER_CONTROL_TOKEN:?set control token}"
+    networks: [runtime,provider_link]
+    depends_on:
+      db:
+        condition: service_healthy
+      provider:
+        condition: service_healthy
+  api:
+    <<: *app
+    command: ["--role", "api"]
+    environment:
+      <<: *app-env
+      AGENT_DEMO_TOKEN: "${AGENT_DEMO_TOKEN:?set AGENT_DEMO_TOKEN}"
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    ports: ["127.0.0.1:${AGENT_REMOTE_PORT:-8772}:8765"]
+    restart: on-failure
+  worker:
+    <<: *app
+    command: ["--role", "worker", "--allow-insecure-http"]
+    environment:
+      <<: *app-env
+      AGENT_PROVIDER_URL: "http://provider:8780"
+      AGENT_PROVIDER_TOKEN: "${AGENT_PROVIDER_WORKER_TOKEN:?set worker token}"
+    volumes: ["cas:/cas"]
+    networks: [runtime,provider_link]
+    depends_on:
+      init:
+        condition: service_completed_successfully
+      provider:
+        condition: service_healthy
+    restart: on-failure
+  control:
+    <<: *app
+    command: ["--role", "control", "--allow-insecure-http"]
+    environment:
+      <<: *app-env
+      AGENT_PROVIDER_URL: "http://provider:8780"
+      AGENT_PROVIDER_TOKEN: "${AGENT_PROVIDER_CONTROL_TOKEN:?set control token}"
+    networks: [runtime,provider_link]
+    depends_on:
+      init:
+        condition: service_completed_successfully
+      provider:
+        condition: service_healthy
+    restart: on-failure
+networks:
+  runtime: {}
+  provider_link:
+    internal: true
+volumes:
+  pgdata:
+  spool:
+  cas:

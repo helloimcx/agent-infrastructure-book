@@ -1,0 +1,7 @@
+FROM python:3.12-slim
+WORKDIR /app
+RUN useradd -m -u 10001 agent && mkdir /spool
+COPY reference/execution_journal.py reference/execution_runner.py reference/calculator_child.py reference/workspace_tools.py reference/project_manifest.py reference/project_journal.py reference/project_runner.py reference/project_child.py reference/manifest_cas.py reference/manifest_diff.py reference/sandbox_pool.py reference/managed_driver.py reference/remote_sandbox.py reference/sandbox_http_service.py /app/
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+USER 10001:10001
+ENTRYPOINT ["python", "/app/sandbox_http_service.py"]

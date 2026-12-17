@@ -44,7 +44,8 @@
 - [x] 有界多文件 Workspace manifest、独立真实组合测试、版本化固定产物回收、可选 E2B 固定 RPC/Chat Completions 入口（本机替身验证；未 live）
 - [x] 单机 Sandbox 生命周期状态机、一次性资源租约与回收、本地内容寻址清单、显式更新与报告 head CAS、跨进程故障注入（固定套件；未接入 Agent Server、未验证真实云）
 - [x] PostgreSQL Run 绑定 Sandbox Control Plane、异步资源意图与 claim fencing、独立 Control 副本、单机 Provider registry、可选 S3 CAS（SDK fixture；真实 PostgreSQL/Compose CI）
-- [ ] 独立远端 Provider 服务、真实对象存储验证、通用项目受控命令、真实云 Sandbox 生命周期及 LLM live 验证、跨节点故障演练与人工核对后安全恢复；多 Profile 和租户隔离
+- [x] 独立网络 Provider 服务、角色凭据及身份绑定、HTTP/TLS 受控 manifest RPC、有限断线恢复、真实进程重启及 PostgreSQL/Compose 无共享执行卷实验
+- [ ] 多节点资源路由、真实供应商及对象存储验证、通用项目受控命令、真实云 Sandbox 生命周期及 LLM live 验证、跨主机故障演练与人工核对后安全恢复；多 Profile 和租户隔离
 - [ ] 完整实现 Agent Server 与真实 Sandbox 集成，开展集群故障实验
 - [ ] 全书技术编辑与事实核查、版本发布
 

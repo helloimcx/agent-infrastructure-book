@@ -14,6 +14,7 @@
 - [12.16 Workspace Manifest 与多文件执行、产物回收](./project-manifest.md)
 - [12.17 Sandbox 生命周期：资源租约、内容寻址与提交协议](./sandbox-lifecycle.md)
 - [12.18 PostgreSQL Sandbox Control Plane：资源意图与跨进程接管](./managed-control-plane.md)
+- [12.19 Remote Sandbox Service：网络边界、可恢复 RPC 与身份校验](./remote-sandbox-service.md)
 
 ## 12.1 最小 Harness：先验证软件契约
 

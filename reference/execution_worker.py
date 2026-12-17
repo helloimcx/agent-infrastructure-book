@@ -69,9 +69,14 @@ def step(store,model,journal,worker,ttl=90,after_submit=lambda:None,model_valida
                 after_submit()
             else:
                 obs=journal.lookup(oid)
-        except Exception:
+        except Exception as first_error:
             try: obs=journal.lookup(oid)
-            except Exception: obs=None
+            except Exception as lookup_error:
+                # Only stores with a durable, bounded transport recovery policy
+                # may defer an ambiguous receipt. Defaults still park.
+                if hasattr(store,"defer_provider_error") and store.defer_provider_error(lease,oid,first_error,lookup_error):
+                    return True
+                obs=None
         store.observe_execution(lease,oid,sha,payload,obs)
     except LostLease:
         pass
