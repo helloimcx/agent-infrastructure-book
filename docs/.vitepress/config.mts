@@ -332,6 +332,10 @@ export default defineConfig({
             {
               "text": "12.19 Remote Sandbox Service",
               "link": "/handbook/12-hands-on/remote-sandbox-service"
+            },
+            {
+              "text": "12.20 Multi-node Sandbox Scheduler",
+              "link": "/handbook/12-hands-on/multi-node-scheduler"
             }
           ]
         }

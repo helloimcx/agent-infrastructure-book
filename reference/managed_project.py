@@ -37,6 +37,9 @@ class ManagedProjectStore(ProjectStore):
                 raise ValueError("managed pool mismatch")
         except BaseException: self.close();raise
 
+    def reserve_resource(self,run_id):
+        return reserve(self.db,run_id)
+
     def prepare_next(self,lease,state):
         with self.db.transaction():
             self._owned(lease,state)
@@ -49,8 +52,8 @@ class ManagedProjectStore(ProjectStore):
                     self.validate_args(row[3]);payload,error=self.make_snapshot(lease,row[0],row[3])
                 except (ValueError,TypeError): return super().prepare_next(lease,state)
                 if error is None:
-                    resource=reserve(self.db,lease.run_id)
-                    if resource is None or resource[1]=="provisioning":
+                    resource=self.reserve_resource(lease.run_id)
+                    if resource is None or resource[1] in ("provisioning","waiting_node"):
                         self.db.execute("UPDATE checkpoints SET available_at=clock_timestamp()+interval '1 second' WHERE run_id=%s",(lease.run_id,))
                         self._event(lease.run_id,"sandbox_waiting",lease.epoch)
                         self._release(lease,"waiting_remote")
