@@ -37,10 +37,10 @@ class BoundedServer(ThreadingHTTPServer):
         finally: self.slots.release()
 
 
-def make_provider_server(root,control_token,worker_token,host="127.0.0.1",port=8780,after_effect=lambda method,result:False,tls_context=None):
+def make_provider_server(root,control_token,worker_token,host="127.0.0.1",port=8780,after_effect=lambda method,result:False,tls_context=None,registry_factory=DriverRegistry,request_validator=validate_request):
     credentials={"control":token_arg(control_token).encode(),"worker":token_arg(worker_token).encode()}
     if credentials["control"]==credentials["worker"]: raise ValueError("role tokens must differ")
-    with closing(DriverRegistry(root)) as driver: identity=driver.identity
+    with closing(registry_factory(root)) as driver: identity=driver.identity
 
     class Handler(BaseHTTPRequestHandler):
         def setup(self):
@@ -56,7 +56,7 @@ def make_provider_server(root,control_token,worker_token,host="127.0.0.1",port=8
         def do_GET(self):
             if self.path=="/healthz":
                 try:
-                    with closing(DriverRegistry(root)) as d:
+                    with closing(registry_factory(root)) as d:
                         if d.identity!=identity: raise ValueError("identity changed")
                     self._send(200,{"ok":True})
                 except (OSError,ValueError,sqlite3.Error): self._send(503,{"error":"unavailable"})
@@ -76,8 +76,8 @@ def make_provider_server(root,control_token,worker_token,host="127.0.0.1",port=8
                 if not 0<length<=MAX_REQUEST: self._send(413,{"error":"request_limit"});return
                 data=self.rfile.read(length)
                 if len(data)!=length: raise ValueError("truncated request")
-                req=decode(data);validate_request(req,roles[0],identity);a=req["args"];method=req["method"]
-                with closing(DriverRegistry(root)) as d:
+                req=decode(data);request_validator(req,roles[0],identity);a=req["args"];method=req["method"]
+                with closing(registry_factory(root)) as d:
                     if d.identity!=identity: raise ProviderRejected("provider replaced")
                     if method=="identity": result=identity
                     elif method=="lifecycle": result=d.lifecycle(a["resource_id"],a["run_id"],a["epoch"],a["action"],a["identity"])
