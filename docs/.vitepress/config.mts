@@ -324,6 +324,10 @@ export default defineConfig({
             {
               "text": "12.17 Sandbox 生命周期与 CAS",
               "link": "/handbook/12-hands-on/sandbox-lifecycle"
+            },
+            {
+              "text": "12.18 PostgreSQL Sandbox Control Plane",
+              "link": "/handbook/12-hands-on/managed-control-plane"
             }
           ]
         }

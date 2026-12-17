@@ -36,6 +36,9 @@ def step(store,model,journal,worker,ttl=90,after_submit=lambda:None,model_valida
     if lease is None:
         return False
     try:
+        # A managed provider binds each claim to its Run and fencing epoch.
+        if hasattr(journal,"for_lease"):
+            journal=journal.for_lease(lease)
         state,phase,history=store.checkpoint(lease)
         if state=="running" and phase in ("first_model","final_model"):
             req=store.reserve(lease)
