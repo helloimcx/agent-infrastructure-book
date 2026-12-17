@@ -13,6 +13,7 @@
 - [12.15 Real Sandbox Execution：版本绑定的真实测试](./real-execution.md)
 - [12.16 Workspace Manifest 与多文件执行、产物回收](./project-manifest.md)
 - [12.17 Sandbox 生命周期：资源租约、内容寻址与提交协议](./sandbox-lifecycle.md)
+- [12.18 PostgreSQL Sandbox Control Plane：资源意图与跨进程接管](./managed-control-plane.md)
 
 ## 12.1 最小 Harness：先验证软件契约
 

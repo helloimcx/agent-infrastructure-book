@@ -1,0 +1,100 @@
+# PostgreSQL managed lifecycle; single-host shared-volume driver, isolated fixed executor.
+x-app: &app
+  build:
+    context: ..
+    dockerfile: reference/Dockerfile
+  entrypoint: ["python", "/app/reference/managed_service.py"]
+  environment: &app-env
+    AGENT_PG_DSN: "host=db dbname=agent user=agent connect_timeout=5"
+    PGPASSWORD: "${AGENT_PG_PASSWORD:?set AGENT_PG_PASSWORD}"
+x-runner: &runner
+  build:
+    context: ..
+    dockerfile: reference/Dockerfile.managed
+  network_mode: none
+  read_only: true
+  security_opt: ["no-new-privileges:true"]
+  volumes: ["spool:/spool"]
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: agent
+      POSTGRES_USER: agent
+      POSTGRES_PASSWORD: "${AGENT_PG_PASSWORD:?set AGENT_PG_PASSWORD}"
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agent -d agent"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  spool-init:
+    <<: *runner
+    volumes: ["spool:/spool", "cas:/cas"]
+    user: "0:0"
+    cap_drop: ["ALL"]
+    cap_add: ["CHOWN", "FOWNER"]
+    entrypoint: ["sh", "-c", "chmod 0700 /spool /cas && chown 10001:10001 /spool /cas"]
+  executor:
+    <<: *runner
+    user: "10001:10001"
+    cap_drop: ["ALL"]
+    init: true
+    tmpfs: ["/tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777"]
+    pids_limit: 32
+    mem_limit: 128m
+    cpus: 0.5
+    depends_on:
+      spool-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "/app/managed_driver.py", "--check"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    restart: on-failure
+  init:
+    <<: *app
+    command: ["--role", "init"]
+    volumes: ["spool:/spool"]
+    depends_on:
+      db:
+        condition: service_healthy
+      executor:
+        condition: service_healthy
+  api:
+    <<: *app
+    command: ["--role", "api"]
+    environment:
+      <<: *app-env
+      AGENT_DEMO_TOKEN: "${AGENT_DEMO_TOKEN:?set AGENT_DEMO_TOKEN}"
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    ports: ["127.0.0.1:${AGENT_MANAGED_PORT:-8771}:8765"]
+    restart: on-failure
+  worker:
+    <<: *app
+    command: ["--role", "worker"]
+    volumes: ["spool:/spool", "cas:/cas"]
+    depends_on:
+      init:
+        condition: service_completed_successfully
+      executor:
+        condition: service_healthy
+    restart: on-failure
+  control:
+    <<: *app
+    command: ["--role", "control"]
+    volumes: ["spool:/spool"]
+    depends_on:
+      init:
+        condition: service_completed_successfully
+      executor:
+        condition: service_healthy
+    restart: on-failure
+volumes:
+  pgdata:
+  spool:
+  cas:
+
