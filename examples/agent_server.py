@@ -185,7 +185,14 @@ def worker_loop(path, stop, model_adapter=None):
         if not run_once(path,worker,ttl=90 if model_adapter else 30,model_adapter=model_adapter):
             stop.wait(.1)
 
-def make_server(path, token, port=8765, store_factory=AgentStore, bind_host="127.0.0.1"):
+def unique_json_pairs(pairs):
+    obj={}
+    for k,v in pairs:
+        if k in obj:raise ValueError("duplicate JSON key")
+        obj[k]=v
+    return obj
+
+def make_server(path, token, port=8765, store_factory=AgentStore, bind_host="127.0.0.1", submit_handler=None, max_run_body=MAX_BODY):
     if not isinstance(token,str) or not token or not token.isascii():
         raise ValueError("non-empty ASCII demo token required")
     with closing(store_factory(path)):
@@ -254,9 +261,9 @@ def make_server(path, token, port=8765, store_factory=AgentStore, bind_host="127
             key = self.headers.get("Idempotency-Key","")
             try:
                 size = int(self.headers.get("Content-Length","0"))
-                if not 0 < size <= MAX_BODY or not 0 < len(key) <= 128:
+                if not 0 < size <= max_run_body or not 0 < len(key) <= 128:
                     raise ValueError("invalid length or key")
-                data = json.loads(self.rfile.read(size))
+                data = json.loads(self.rfile.read(size), object_pairs_hook=unique_json_pairs)
                 goal = data["goal"]
                 gated = data.get("require_approval",False)
                 if type(gated) is not bool:
@@ -268,10 +275,12 @@ def make_server(path, token, port=8765, store_factory=AgentStore, bind_host="127
                 return
             try:
                 with closing(store_factory(path)) as store:
-                    run_id,created = store.submit_task(key,goal,gated)
+                    run_id,created = (submit_handler(store,key,goal,gated,data) if submit_handler else store.submit_task(key,goal,gated))
                     self.send_json(202 if created else 200,store.task(run_id))
             except Conflict:
                 self.send_json(409,{"error":"idempotency conflict"})
+            except (ValueError,KeyError,TypeError,UnicodeError):
+                self.send_json(400,{"error":"invalid project submission"})
 
         def do_GET(self):
             if not self.authorized():
@@ -351,3 +360,4 @@ def main():
 
 if __name__=="__main__":
     main()
+

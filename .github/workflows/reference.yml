@@ -378,3 +378,80 @@ jobs:
               fi
             done
           fi
+
+  llm-project-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s reference -p 'test_llm_project_contract.py' -v
+
+  llm-command-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      AGENT_PG_PASSWORD: ci-only-local-password
+      AGENT_DEMO_TOKEN: ci-only-local-token
+      AGENT_NODE_A_CONTROL_TOKEN: ci-command-a-control-token-1234
+      AGENT_NODE_A_WORKER_TOKEN: ci-command-a-worker-token-12345
+      AGENT_NODE_B_CONTROL_TOKEN: ci-command-b-control-token-1234
+      AGENT_NODE_B_WORKER_TOKEN: ci-command-b-worker-token-12345
+      AGENT_MODEL_BASE_URL: http://127.0.0.1:8791/v1
+      AGENT_MODEL_NAME: local-fixture
+      AGENT_MODEL_API_KEY: ci-model-token
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build immutable command image
+        run: |
+          docker build -t agent-llm-command-ci -f reference/Dockerfile.command .
+          echo "AGENT_COMMAND_IMAGE_ID=$(docker image inspect --format '{{.Id}}' agent-llm-command-ci)" >> "$GITHUB_ENV"
+          echo "LAB_ROOT=$RUNNER_TEMP/agent-llm-command" >> "$GITHUB_ENV"
+      - name: Start independent command Providers and local model HTTP fixture
+        run: |
+          python reference/command_cluster_lab.py --root "$LAB_ROOT" --node a --action start
+          python reference/command_cluster_lab.py --root "$LAB_ROOT" --node b --action start
+          nohup python reference/llm_http_fixture.py > "$LAB_ROOT/model.log" 2>&1 < /dev/null &
+          echo $! > "$LAB_ROOT/model.pid"
+      - name: Start Runtime, API and Control replicas
+        run: |
+          dc() { docker compose -p agent-llm-ci -f reference/compose.command-cluster.yaml -f reference/compose.llm-command-cluster.yaml "$@"; }
+          dc config --quiet
+          dc up --build -d --scale worker=2 --scale control=2 --scale monitor=2
+      - name: Verify model credential is exclusive to Runtime Worker containers
+        run: |
+          dc() { docker compose -p agent-llm-ci -f reference/compose.command-cluster.yaml -f reference/compose.llm-command-cluster.yaml "$@"; }
+          for role in api worker control monitor init db cas-init; do
+            docker inspect $(dc ps -a -q "$role") | python -c 'import json,sys; cs=json.load(sys.stdin); assert cs; expected=sys.argv[1]=="worker"; assert all(any(e.startswith("AGENT_MODEL_API_KEY=") for e in c["Config"]["Env"])==expected for c in cs)' "$role"
+          done
+      - name: User project import, HTTP tool calls, real Docker verification, stale and false completion
+        run: |
+          dc() { docker compose -p agent-llm-ci -f reference/compose.command-cluster.yaml -f reference/compose.llm-command-cluster.yaml "$@"; }
+          dc exec -T api python /app/reference/smoke_llm_command_cluster.py
+          for n in a b; do
+            id=$(python -c 'import sqlite3,sys; c=sqlite3.connect(sys.argv[1]); print(c.execute("select identity from config").fetchone()[0])' "$LAB_ROOT/$n/commands.sqlite3")
+            test -z "$(docker ps -aq --filter "label=agent.command.provider=$id")"
+          done
+      - if: failure()
+        run: |
+          docker compose -p agent-llm-ci -f reference/compose.command-cluster.yaml -f reference/compose.llm-command-cluster.yaml logs --no-color --tail=100
+          tail -n 100 "$LAB_ROOT"/*.log || true
+      - if: always()
+        run: |
+          docker compose -p agent-llm-ci -f reference/compose.command-cluster.yaml -f reference/compose.llm-command-cluster.yaml down -v || true
+          if [ -n "$LAB_ROOT" ]; then
+            if [ -f "$LAB_ROOT/model.pid" ]; then kill "$(cat "$LAB_ROOT/model.pid")" || true; fi
+            for n in a b; do
+              python reference/command_cluster_lab.py --root "$LAB_ROOT" --node "$n" --action stop || true
+              if [ -f "$LAB_ROOT/$n/commands.sqlite3" ]; then
+                id=$(python -c 'import sqlite3,sys; c=sqlite3.connect(sys.argv[1]); print(c.execute("select identity from config").fetchone()[0])' "$LAB_ROOT/$n/commands.sqlite3")
+                ids=$(docker ps -aq --filter "label=agent.command.provider=$id")
+                if [ -n "$ids" ]; then docker rm -f $ids; fi
+              fi
+            done
+          fi
