@@ -150,7 +150,8 @@ def binding(call,registry=REGISTRY):
     return fn["name"], args, digest({"tool": fn["name"], "arguments": args})
 
 
-def dispatch(name, args, context):
-    spec = REGISTRY[name]
+def dispatch(name, args, context, registry=REGISTRY):
+    spec = registry[name]
     spec.validate(args)
     return spec.execute(context, args)
+

@@ -42,8 +42,12 @@ def make_result(payload, status, log="", exit_code=None):
 
 
 class Journal:
+    filename = "journal.sqlite3"
+    validate = staticmethod(validate_payload)
+    make = staticmethod(make_result)
+
     def __init__(self, directory, initialize=False):
-        path = Path(directory) / "journal.sqlite3"
+        path = Path(directory) / self.filename
         if not initialize and not path.is_file():
             raise ValueError("executor journal unavailable")
         self.db = sqlite3.connect(str(path), timeout=5, isolation_level=None)
@@ -79,7 +83,7 @@ class Journal:
             raise
 
     def _check(self, oid, sha, payload):
-        validate_payload(payload)
+        self.validate(payload)
         if not isinstance(oid,str) or not re.fullmatch(r"[A-Za-z0-9:_-]{1,160}",oid) or sha!=digest(payload):
             raise ValueError("invalid operation binding")
 
@@ -90,7 +94,7 @@ class Journal:
         if row is None:
             return None
         payload = json.loads(row["payload"])
-        result = json.loads(row["result"]) if row["result"] else make_result(payload,row["state"],row["log"])
+        result = json.loads(row["result"]) if row["result"] else self.make(payload,row["state"],row["log"])
         return {"operation_id":row["operation_id"],"digest":row["digest"],"execution_id":row["execution_id"],
                 "state":row["state"],"result":result}
 
@@ -115,12 +119,12 @@ class Journal:
             if row is None:
                 self.db.execute("""INSERT INTO jobs(operation_id,digest,payload,execution_id,state,result)
                     VALUES(?,?,?,?,'canceled',?)""",(oid,sha,canonical(payload),uuid.uuid4().hex,
-                    canonical(make_result(payload,"canceled"))))
+                    canonical(self.make(payload,"canceled"))))
             elif row["digest"]!=sha or row["payload"]!=canonical(payload):
                 raise ValueError("operation identity conflict")
             elif row["state"]=="pending":
                 self.db.execute("UPDATE jobs SET state='canceled',result=? WHERE operation_id=?",
-                                (canonical(make_result(payload,"canceled")),oid))
+                                (canonical(self.make(payload,"canceled")),oid))
             elif row["state"]=="running":
                 self.db.execute("UPDATE jobs SET cancel_requested=1 WHERE operation_id=?",(oid,))
             return self.lookup(oid)
@@ -153,3 +157,4 @@ class Journal:
             state="canceled" if result["status"]=="canceled" else "completed"
             self.db.execute("UPDATE jobs SET state=?,result=?,log=? WHERE operation_id=?",
                             (state,canonical(result),result["log"][:MAX_LOG],oid))
+

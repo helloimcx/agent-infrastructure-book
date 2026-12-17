@@ -41,9 +41,11 @@
 - [x] 有界持久多轮 Harness、独立 Operation 账本、批次屏障与跨 Worker 接管；固定探测替身、独立 Compose 与 PostgreSQL CI 测试
 - [x] Run 级事务型文本 Workspace、版本化读写/CAS、严格工具注册表、Python 语法检查及停放任务人工终止入口；独立 Compose、故障注入与 PostgreSQL CI 测试
 - [x] 独立无网络容器执行固定 Python 算术测试：版本快照物化、真实失败到通过、SQLite 执行账本、取消/未知结果保护和 PostgreSQL CI
-- [ ] 通用 Workspace 文件树/对象存储与远端 Sandbox 物化回收、任意项目受控测试、执行器进程/集群故障演练、人工核对后安全恢复；多 Profile 和租户隔离
+- [x] 有界多文件 Workspace manifest、独立真实组合测试、版本化固定产物回收、可选 E2B 固定 RPC/Chat Completions 入口（本机替身验证；未 live）
+- [ ] 对象存储清单、通用项目受控命令、真实远端 Sandbox 生命周期及 LLM live 验证、任意文件差分回收、集群故障演练与人工核对后安全恢复；多 Profile 和租户隔离
 - [ ] 完整实现 Agent Server 与真实 Sandbox 集成，开展集群故障实验
 - [ ] 全书技术编辑与事实核查、版本发布
 
 项目研究与技术雷达为上述写作提供证据，不替代正文。
+
 
