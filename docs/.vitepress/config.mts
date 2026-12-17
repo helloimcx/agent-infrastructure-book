@@ -328,6 +328,10 @@ export default defineConfig({
             {
               "text": "12.18 PostgreSQL Sandbox Control Plane",
               "link": "/handbook/12-hands-on/managed-control-plane"
+            },
+            {
+              "text": "12.19 Remote Sandbox Service",
+              "link": "/handbook/12-hands-on/remote-sandbox-service"
             }
           ]
         }

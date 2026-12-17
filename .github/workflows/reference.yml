@@ -164,3 +164,48 @@ jobs:
         run: docker compose -p agent-managed-ci -f reference/compose.managed.yaml logs --no-color --tail=120
       - if: always()
         run: docker compose -p agent-managed-ci -f reference/compose.managed.yaml down -v
+
+  remote-transport-local:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s reference -p 'test_remote_sandbox.py' -v
+
+  remote-managed-compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      AGENT_PG_PASSWORD: ci-only-local-password
+      AGENT_DEMO_TOKEN: ci-only-local-token
+      AGENT_PROVIDER_CONTROL_TOKEN: ci-control-token-not-secret-1234
+      AGENT_PROVIDER_WORKER_TOKEN: ci-worker-token-not-secret-12345
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose -p agent-remote-ci -f reference/compose.remote-managed.yaml config --quiet
+      - run: docker compose -p agent-remote-ci -f reference/compose.remote-managed.yaml up --build -d --scale worker=2 --scale control=2
+      - name: Verify network, mount and credential boundaries
+        run: |
+          for role in api worker control; do
+            ids=$(docker compose -p agent-remote-ci -f reference/compose.remote-managed.yaml ps -q "$role")
+            docker inspect $ids | python -c 'import json,sys; cs=json.load(sys.stdin); assert cs; assert all(not any(m["Destination"]=="/spool" or m["Type"]=="bind" for m in c["Mounts"]) for c in cs); assert all(not any(e.startswith(("AGENT_PROVIDER_CONTROL_TOKEN=","AGENT_PROVIDER_WORKER_TOKEN=")) for e in c["Config"]["Env"]) for c in cs)'
+          done
+          cid=$(docker compose -p agent-remote-ci -f reference/compose.remote-managed.yaml ps -q provider)
+          docker inspect "$cid" | python -c 'import json,sys; c=json.load(sys.stdin)[0]; assert len(c["NetworkSettings"]["Networks"])==1 and any(n.endswith("provider_link") for n in c["NetworkSettings"]["Networks"]); assert not c["HostConfig"]["PortBindings"]; assert not any(e.startswith(("PGPASSWORD=","AGENT_PG_DSN=","AGENT_DEMO_TOKEN=","AGENT_MODEL_API_KEY=","AWS_")) for e in c["Config"]["Env"]); assert not any(m["Destination"]=="/cas" for m in c["Mounts"])'
+          cid=$(docker compose -p agent-remote-ci -f reference/compose.remote-managed.yaml ps -q executor)
+          docker inspect "$cid" | python -c 'import json,sys; c=json.load(sys.stdin)[0]; h=c["HostConfig"]; assert h["NetworkMode"]=="none" and h["ReadonlyRootfs"] and "ALL" in h["CapDrop"]; assert h["PidsLimit"]>0 and h["Memory"]>0 and c["Config"]["User"]=="10001:10001"; assert not any(e.startswith(("PGPASSWORD=","AGENT_PG_DSN=","AGENT_DEMO_TOKEN=","AGENT_PROVIDER_","AGENT_MODEL_API_KEY=","AWS_")) for e in c["Config"]["Env"]); assert not any(m["Type"]=="bind" or m["Destination"]=="/cas" for m in c["Mounts"]); print("remote provider isolation configuration verified")'
+      - run: docker compose -p agent-remote-ci -f reference/compose.remote-managed.yaml exec -T api python /app/reference/smoke_managed.py
+      - name: Restart provider service and run smoke again
+        run: |
+          docker compose -p agent-remote-ci -f reference/compose.remote-managed.yaml restart provider
+          docker compose -p agent-remote-ci -f reference/compose.remote-managed.yaml exec -T api python /app/reference/smoke_managed.py
+      - run: docker compose -p agent-remote-ci -f reference/compose.remote-managed.yaml exec -T api python -m unittest discover -s /app/reference -p 'test_remote_managed.py' -v
+      - if: always()
+        run: docker compose -p agent-remote-ci -f reference/compose.remote-managed.yaml ps -a
+      - if: failure()
+        run: docker compose -p agent-remote-ci -f reference/compose.remote-managed.yaml logs --no-color --tail=120
+      - if: always()
+        run: docker compose -p agent-remote-ci -f reference/compose.remote-managed.yaml down -v
