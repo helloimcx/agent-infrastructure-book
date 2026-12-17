@@ -209,3 +209,61 @@ jobs:
         run: docker compose -p agent-remote-ci -f reference/compose.remote-managed.yaml logs --no-color --tail=120
       - if: always()
         run: docker compose -p agent-remote-ci -f reference/compose.remote-managed.yaml down -v
+
+  cluster-nodes-local:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s reference -p 'test_cluster_nodes.py' -v
+
+  cluster-compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      AGENT_PG_PASSWORD: ci-only-local-password
+      AGENT_DEMO_TOKEN: ci-only-local-token
+      AGENT_NODE_A_CONTROL_TOKEN: ci-node-a-control-token-1234
+      AGENT_NODE_A_WORKER_TOKEN: ci-node-a-worker-token-12345
+      AGENT_NODE_B_CONTROL_TOKEN: ci-node-b-control-token-1234
+      AGENT_NODE_B_WORKER_TOKEN: ci-node-b-worker-token-12345
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose -p agent-cluster-ci -f reference/compose.cluster.yaml config --quiet
+      - run: docker compose -p agent-cluster-ci -f reference/compose.cluster.yaml up --build -d --scale worker=2 --scale control=2 --scale monitor=2
+      - name: Verify node isolation and runtime boundaries
+        run: |
+          dc() { docker compose -p agent-cluster-ci -f reference/compose.cluster.yaml "$@"; }
+          docker inspect $(dc ps -q provider-a) $(dc ps -q provider-b) | python -c 'import json,sys; a,b=json.load(sys.stdin); assert all(len(c["NetworkSettings"]["Networks"])==1 and not c["HostConfig"]["PortBindings"] for c in (a,b)); assert set(a["NetworkSettings"]["Networks"]).isdisjoint(b["NetworkSettings"]["Networks"]); va,vb=([m["Name"] for m in c["Mounts"] if m["Destination"]=="/spool"] for c in (a,b)); assert len(va)==len(vb)==1 and va!=vb; assert all(not any(e.startswith(("PGPASSWORD=","AGENT_PG_DSN=","AGENT_DEMO_TOKEN=","AGENT_MODEL_API_KEY=","AWS_")) for e in c["Config"]["Env"]) and not any(m["Destination"]=="/cas" for m in c["Mounts"]) for c in (a,b)); print("independent Provider networks and spool volumes verified")'
+          docker inspect $(dc ps -q executor-a) $(dc ps -q executor-b) | python -c 'import json,sys; cs=json.load(sys.stdin); assert len(cs)==2; assert all(c["HostConfig"]["NetworkMode"]=="none" and c["HostConfig"]["ReadonlyRootfs"] and "ALL" in c["HostConfig"]["CapDrop"] and c["Config"]["User"]=="10001:10001" and not any(e.startswith(("PGPASSWORD=","AGENT_PROVIDER_","AGENT_CLUSTER_","AWS_","AGENT_MODEL_API_KEY=")) for e in c["Config"]["Env"]) and not any(m["Type"]=="bind" or m["Destination"]=="/cas" for m in c["Mounts"]) for c in cs)'
+          for role in api worker control monitor; do
+            docker inspect $(dc ps -q "$role") | python -c 'import json,sys; cs=json.load(sys.stdin); assert cs and all(not any(m["Destination"]=="/spool" or m["Type"]=="bind" for m in c["Mounts"]) for c in cs)'
+          done
+      - name: Healthy placement, isolated node outage and original node return
+        run: |
+          dc() { docker compose -p agent-cluster-ci -f reference/compose.cluster.yaml "$@"; }
+          wait_health() {
+            for attempt in $(seq 1 40); do
+              if dc exec -T api python /app/reference/cluster_service.py --role status | python -c 'import json,sys; n={x["node_id"]:x["health"] for x in json.load(sys.stdin)}; print(n); assert n=={"node-a":sys.argv[1],"node-b":"healthy"}' "$1"; then return 0; fi
+              sleep 1
+            done
+            return 1
+          }
+          wait_health healthy
+          dc exec -T api python /app/reference/smoke_cluster.py
+          dc stop provider-a
+          wait_health unavailable
+          dc exec -T -e AGENT_EXPECT_NODE=node-b api python /app/reference/smoke_cluster.py
+          dc start provider-a
+          wait_health healthy
+          dc exec -T api python /app/reference/smoke_cluster.py
+      - run: docker compose -p agent-cluster-ci -f reference/compose.cluster.yaml exec -T api python -m unittest discover -s /app/reference -p 'test_cluster_control.py' -v
+      - if: always()
+        run: docker compose -p agent-cluster-ci -f reference/compose.cluster.yaml ps -a
+      - if: failure()
+        run: docker compose -p agent-cluster-ci -f reference/compose.cluster.yaml logs --no-color --tail=120
+      - if: always()
+        run: docker compose -p agent-cluster-ci -f reference/compose.cluster.yaml down -v

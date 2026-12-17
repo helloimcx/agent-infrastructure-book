@@ -1,0 +1,170 @@
+# Two logical provider nodes, separate networks and volumes; both on one Compose host.
+x-app: &app
+  build:
+    context: ..
+    dockerfile: reference/Dockerfile
+  entrypoint: ["python", "/app/reference/cluster_service.py"]
+  environment: &app-env
+    AGENT_PG_DSN: "host=db dbname=agent user=agent connect_timeout=5"
+    PGPASSWORD: "${AGENT_PG_PASSWORD:?set AGENT_PG_PASSWORD}"
+  networks: [runtime]
+x-cluster: &cluster-env
+  <<: *app-env
+  AGENT_CLUSTER_ID: "${AGENT_CLUSTER_ID:-11111111111111111111111111111111}"
+  AGENT_CLUSTER_NODES: '[{"node_id":"node-a","url":"http://provider-a:8780","capacity":1},{"node_id":"node-b","url":"http://provider-b:8780","capacity":1}]'
+x-control: &control-env
+  <<: *cluster-env
+  AGENT_CLUSTER_TOKENS: "{\"node-a\":\"${AGENT_NODE_A_CONTROL_TOKEN:?set node A control token}\",\"node-b\":\"${AGENT_NODE_B_CONTROL_TOKEN:?set node B control token}\"}"
+x-worker: &worker-env
+  <<: *cluster-env
+  AGENT_CLUSTER_TOKENS: "{\"node-a\":\"${AGENT_NODE_A_WORKER_TOKEN:?set node A worker token}\",\"node-b\":\"${AGENT_NODE_B_WORKER_TOKEN:?set node B worker token}\"}"
+x-runner: &runner
+  build:
+    context: ..
+    dockerfile: reference/Dockerfile.managed
+  network_mode: none
+  read_only: true
+  security_opt: ["no-new-privileges:true"]
+x-executor: &executor
+  <<: *runner
+  user: "10001:10001"
+  cap_drop: ["ALL"]
+  init: true
+  tmpfs: ["/tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777"]
+  pids_limit: 32
+  mem_limit: 128m
+  cpus: 0.5
+  depends_on:
+    spool-init:
+      condition: service_completed_successfully
+  healthcheck:
+    test: ["CMD", "python", "/app/managed_driver.py", "--check"]
+    interval: 2s
+    timeout: 3s
+    retries: 30
+  restart: on-failure
+x-provider: &provider
+  build:
+    context: ..
+    dockerfile: reference/Dockerfile.remote-provider
+  command: ["--bind", "0.0.0.0", "--allow-insecure-http"]
+  read_only: true
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: ["ALL"]
+  pids_limit: 64
+  mem_limit: 192m
+  healthcheck:
+    test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8780/healthz',timeout=2).close()"]
+    interval: 2s
+    timeout: 3s
+    retries: 30
+  restart: on-failure
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: agent
+      POSTGRES_USER: agent
+      POSTGRES_PASSWORD: "${AGENT_PG_PASSWORD:?set AGENT_PG_PASSWORD}"
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    networks: [runtime]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agent -d agent"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  spool-init:
+    <<: *runner
+    volumes: ["spool-a:/spool-a", "spool-b:/spool-b", "cas:/cas"]
+    user: "0:0"
+    cap_drop: ["ALL"]
+    cap_add: ["CHOWN", "FOWNER"]
+    entrypoint: ["sh", "-c", "chmod 0700 /spool-a /spool-b /cas && chown 10001:10001 /spool-a /spool-b /cas"]
+  executor-a:
+    <<: *executor
+    volumes: ["spool-a:/spool"]
+  executor-b:
+    <<: *executor
+    volumes: ["spool-b:/spool"]
+  provider-a:
+    <<: *provider
+    environment:
+      AGENT_PROVIDER_CONTROL_TOKEN: "${AGENT_NODE_A_CONTROL_TOKEN:?set node A control token}"
+      AGENT_PROVIDER_WORKER_TOKEN: "${AGENT_NODE_A_WORKER_TOKEN:?set node A worker token}"
+    volumes: ["spool-a:/spool"]
+    networks: [node_a_link]
+    depends_on:
+      executor-a:
+        condition: service_healthy
+  provider-b:
+    <<: *provider
+    environment:
+      AGENT_PROVIDER_CONTROL_TOKEN: "${AGENT_NODE_B_CONTROL_TOKEN:?set node B control token}"
+      AGENT_PROVIDER_WORKER_TOKEN: "${AGENT_NODE_B_WORKER_TOKEN:?set node B worker token}"
+    volumes: ["spool-b:/spool"]
+    networks: [node_b_link]
+    depends_on:
+      executor-b:
+        condition: service_healthy
+  init:
+    <<: *app
+    command: ["--role", "init", "--allow-insecure-http"]
+    environment: *control-env
+    networks: [runtime,node_a_link,node_b_link]
+    depends_on:
+      db:
+        condition: service_healthy
+      provider-a:
+        condition: service_healthy
+      provider-b:
+        condition: service_healthy
+  api:
+    <<: *app
+    command: ["--role", "api"]
+    environment:
+      <<: *app-env
+      AGENT_DEMO_TOKEN: "${AGENT_DEMO_TOKEN:?set AGENT_DEMO_TOKEN}"
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    ports: ["127.0.0.1:${AGENT_CLUSTER_PORT:-8773}:8765"]
+    restart: on-failure
+  worker:
+    <<: *app
+    command: ["--role", "worker", "--allow-insecure-http"]
+    environment: *worker-env
+    volumes: ["cas:/cas"]
+    networks: [runtime,node_a_link,node_b_link]
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    restart: on-failure
+  control:
+    <<: *app
+    command: ["--role", "control", "--allow-insecure-http"]
+    environment: *control-env
+    networks: [runtime,node_a_link,node_b_link]
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    restart: on-failure
+  monitor:
+    <<: *app
+    command: ["--role", "monitor", "--allow-insecure-http"]
+    environment: *worker-env
+    networks: [runtime,node_a_link,node_b_link]
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    restart: on-failure
+networks:
+  runtime: {}
+  node_a_link:
+    internal: true
+  node_b_link:
+    internal: true
+volumes:
+  pgdata:
+  spool-a:
+  spool-b:
+  cas:
