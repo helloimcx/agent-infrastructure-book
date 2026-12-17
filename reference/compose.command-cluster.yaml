@@ -1,0 +1,92 @@
+# Linux-only lab: host command providers bind 127.0.0.1 on two distinct ports.
+# Runtime containers use host networking, but never mount the Docker socket or provider root.
+x-app: &app
+  build:
+    context: ..
+    dockerfile: reference/Dockerfile
+  entrypoint: ["python","/app/reference/command_cluster_service.py"]
+  network_mode: host
+  environment: &app-env
+    AGENT_PG_DSN: "host=127.0.0.1 port=${AGENT_COMMAND_PG_PORT:-55433} dbname=agent user=agent connect_timeout=5"
+    PGPASSWORD: "${AGENT_PG_PASSWORD:?set password}"
+x-cluster: &cluster-env
+  <<: *app-env
+  AGENT_CLUSTER_ID: "${AGENT_CLUSTER_ID:-22222222222222222222222222222222}"
+  AGENT_COMMAND_IMAGE_ID: "${AGENT_COMMAND_IMAGE_ID:?build trusted command image}"
+  AGENT_CLUSTER_NODES: '[{"node_id":"node-a","url":"http://127.0.0.1:8781","capacity":1},{"node_id":"node-b","url":"http://127.0.0.1:8782","capacity":1}]'
+x-control: &control-env
+  <<: *cluster-env
+  AGENT_CLUSTER_TOKENS: "{\"node-a\":\"${AGENT_NODE_A_CONTROL_TOKEN:?set node A control token}\",\"node-b\":\"${AGENT_NODE_B_CONTROL_TOKEN:?set node B control token}\"}"
+x-worker: &worker-env
+  <<: *cluster-env
+  AGENT_CLUSTER_TOKENS: "{\"node-a\":\"${AGENT_NODE_A_WORKER_TOKEN:?set node A worker token}\",\"node-b\":\"${AGENT_NODE_B_WORKER_TOKEN:?set node B worker token}\"}"
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: agent
+      POSTGRES_USER: agent
+      POSTGRES_PASSWORD: "${AGENT_PG_PASSWORD:?set password}"
+    ports: ["127.0.0.1:${AGENT_COMMAND_PG_PORT:-55433}:5432"]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U agent -d agent"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  cas-init:
+    <<: *app
+    network_mode: none
+    environment: {}
+    user: "0:0"
+    cap_drop: ["ALL"]
+    cap_add: ["CHOWN","FOWNER"]
+    entrypoint: ["sh","-c","chmod 0700 /cas && chown 10001:10001 /cas"]
+    volumes: ["cas:/cas"]
+  init:
+    <<: *app
+    environment: *control-env
+    command: ["--role","init","--allow-insecure-http"]
+    depends_on:
+      db:
+        condition: service_healthy
+  api:
+    <<: *app
+    command: ["--role","api"]
+    environment:
+      <<: *app-env
+      AGENT_DEMO_TOKEN: "${AGENT_DEMO_TOKEN:?set API token}"
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    restart: on-failure
+  worker:
+    <<: *app
+    environment: *worker-env
+    command: ["--role","worker","--allow-insecure-http"]
+    volumes: ["cas:/cas"]
+    depends_on:
+      init:
+        condition: service_completed_successfully
+      cas-init:
+        condition: service_completed_successfully
+    restart: on-failure
+  control:
+    <<: *app
+    environment: *control-env
+    command: ["--role","control","--allow-insecure-http"]
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    restart: on-failure
+  monitor:
+    <<: *app
+    environment: *worker-env
+    command: ["--role","monitor","--allow-insecure-http"]
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    restart: on-failure
+volumes:
+  pgdata:
+  cas:

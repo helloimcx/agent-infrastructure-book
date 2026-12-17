@@ -294,3 +294,87 @@ jobs:
         run: python -m unittest discover -s reference -p 'test_docker_commands.py' -v
       - if: always()
         run: docker ps -a --filter label=agent.command.provider
+
+  command-cluster-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s reference -p 'test_command_cluster_contract.py' -v
+
+  command-cluster-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      AGENT_PG_PASSWORD: ci-only-local-password
+      AGENT_DEMO_TOKEN: ci-only-local-token
+      AGENT_NODE_A_CONTROL_TOKEN: ci-command-a-control-token-1234
+      AGENT_NODE_A_WORKER_TOKEN: ci-command-a-worker-token-12345
+      AGENT_NODE_B_CONTROL_TOKEN: ci-command-b-control-token-1234
+      AGENT_NODE_B_WORKER_TOKEN: ci-command-b-worker-token-12345
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build pinned local command image
+        run: |
+          docker build -t agent-command-cluster-ci -f reference/Dockerfile.command .
+          echo "AGENT_COMMAND_IMAGE_ID=$(docker image inspect --format '{{.Id}}' agent-command-cluster-ci)" >> "$GITHUB_ENV"
+          echo "LAB_ROOT=$RUNNER_TEMP/agent-command-cluster" >> "$GITHUB_ENV"
+      - name: Start two separate host command Providers
+        run: |
+          python reference/command_cluster_lab.py --root "$LAB_ROOT" --node a --action start
+          python reference/command_cluster_lab.py --root "$LAB_ROOT" --node b --action start
+      - run: docker compose -p agent-command-ci -f reference/compose.command-cluster.yaml config --quiet
+      - run: docker compose -p agent-command-ci -f reference/compose.command-cluster.yaml up --build -d --scale worker=2 --scale control=2 --scale monitor=2
+      - name: Verify Runtime containers have no Docker socket or provider mounts
+        run: |
+          dc() { docker compose -p agent-command-ci -f reference/compose.command-cluster.yaml "$@"; }
+          for role in api worker control monitor; do
+            docker inspect $(dc ps -q "$role") | python -c 'import json,sys; cs=json.load(sys.stdin); assert cs; assert all(not c["HostConfig"]["Privileged"] and c["Config"]["User"]=="10001:10001" and all(m["Destination"]=="/cas" and m["Type"]=="volume" for m in c["Mounts"]) and not any(e.startswith(("DOCKER_HOST=","DOCKER_CONFIG=","AGENT_PROVIDER_CONTROL_TOKEN=","AGENT_PROVIDER_WORKER_TOKEN=")) for e in c["Config"]["Env"]) for c in cs)'
+          done
+      - name: End-to-end commands on two nodes; supervisor outage and rejoin
+        run: |
+          dc() { docker compose -p agent-command-ci -f reference/compose.command-cluster.yaml "$@"; }
+          health() {
+            for i in $(seq 1 45); do
+              if dc exec -T api python /app/reference/command_cluster_service.py --role status | python -c 'import json,sys; n={x["node_id"]:x["health"] for x in json.load(sys.stdin)}; print(n); assert n=={"node-a":sys.argv[1],"node-b":"healthy"}' "$1"; then return 0; fi
+              sleep 1
+            done
+            return 1
+          }
+          health healthy
+          dc exec -T api python /app/reference/smoke_command_cluster.py
+          python reference/command_cluster_lab.py --root "$LAB_ROOT" --node a --action stop-supervisor
+          health unavailable
+          dc exec -T -e AGENT_EXPECT_NODE=node-b api python /app/reference/smoke_command_cluster.py
+          python reference/command_cluster_lab.py --root "$LAB_ROOT" --node a --action start-supervisor
+          health healthy
+          dc exec -T api python /app/reference/smoke_command_cluster.py
+          for n in a b; do
+            id=$(python -c 'import sqlite3,sys; c=sqlite3.connect(sys.argv[1]); print(c.execute("select identity from config").fetchone()[0])' "$LAB_ROOT/$n/commands.sqlite3")
+            test -z "$(docker ps -aq --filter "label=agent.command.provider=$id")"
+          done
+          echo "All real command containers removed"
+      - run: docker compose -p agent-command-ci -f reference/compose.command-cluster.yaml exec -T api python -m unittest discover -s /app/reference -p 'test_command_cluster_pg.py' -v
+      - if: failure()
+        run: |
+          docker compose -p agent-command-ci -f reference/compose.command-cluster.yaml logs --no-color --tail=100
+          tail -n 100 "$LAB_ROOT"/*.log || true
+      - if: always()
+        run: |
+          docker compose -p agent-command-ci -f reference/compose.command-cluster.yaml down -v || true
+          if [ -n "$LAB_ROOT" ]; then
+            for n in a b; do
+              python reference/command_cluster_lab.py --root "$LAB_ROOT" --node "$n" --action stop || true
+              if [ -f "$LAB_ROOT/$n/commands.sqlite3" ]; then
+                id=$(python -c 'import sqlite3,sys; c=sqlite3.connect(sys.argv[1]); print(c.execute("select identity from config").fetchone()[0])' "$LAB_ROOT/$n/commands.sqlite3")
+                ids=$(docker ps -aq --filter "label=agent.command.provider=$id")
+                if [ -n "$ids" ]; then docker rm -f $ids; fi
+              fi
+            done
+          fi

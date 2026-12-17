@@ -127,10 +127,10 @@ class ClusterControl(ControlStore):
             FROM sandbox_nodes n LEFT JOIN sandbox_resources s USING(node_id) GROUP BY n.node_id ORDER BY n.node_id""").fetchall()]
 
 
-def probe_one(control,tokens,worker,allow_http=False,after_probe=lambda:None):
+def probe_one(control,tokens,worker,allow_http=False,after_probe=lambda:None,probe_fn=probe):
     claim=control.claim_probe(worker)
     if claim is None: return False
-    health=probe(claim.binding,tokens[claim.binding.node_id],allow_http)
+    health=probe_fn(claim.binding,tokens[claim.binding.node_id],allow_http)
     after_probe()
     try: control.confirm_probe(claim,health)
     except LostLease: pass

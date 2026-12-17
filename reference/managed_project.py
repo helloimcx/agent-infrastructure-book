@@ -46,7 +46,7 @@ class ManagedProjectStore(ProjectStore):
             row=self.db.execute("""SELECT o.operation_id,o.state,i.tool_name,i.arguments FROM harness_operations o
                 LEFT JOIN workspace_intents i USING(operation_id) WHERE o.run_id=%s AND o.state IN ('planned','dispatching','running')
                 ORDER BY CASE o.state WHEN 'dispatching' THEN 0 WHEN 'running' THEN 1 ELSE 2 END,o.round_no,o.position LIMIT 1""",(lease.run_id,)).fetchone()
-            if state=="running" and row and row[1]=="planned" and row[2]==TEST_TOOL:
+            if state=="running" and row and row[1]=="planned" and row[2]==self.test_tool:
                 # Validate precondition before allocating. Parent remains authoritative.
                 try:
                     self.validate_args(row[3]);payload,error=self.make_snapshot(lease,row[0],row[3])

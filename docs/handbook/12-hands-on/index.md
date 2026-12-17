@@ -17,6 +17,7 @@
 - [12.19 Remote Sandbox Service：网络边界、可恢复 RPC 与身份校验](./remote-sandbox-service.md)
 - [12.20 Multi-node Sandbox Scheduler：容量准入、健康探测与固定路由](./multi-node-scheduler.md)
 - [12.21 Production-oriented Sandbox Provider：受控命令与容器回收](./production-command-provider.md)
+- [12.22 Unified Cloud Coding Agent：从任务接收到容器回收](./unified-command-cluster.md)
 
 ## 12.1 最小 Harness：先验证软件契约
 

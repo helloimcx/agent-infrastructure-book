@@ -28,6 +28,7 @@ def payload(command="python-check",source="x=1\n",timeout=10):
 class FakeBackend:
     image="sha256:"+"e"*64
     def __init__(self):self.objects={};self.creates=0;self.starts=0;self.fault=None;self.log_fault=False;self.kills=0
+    def health(self):return True
     def create(self,name,labels,workspace,command):
         self.creates+=1
         if self.fault=="before-create":self.fault=None;raise EngineUnavailable("lost create")
