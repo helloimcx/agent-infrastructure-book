@@ -97,9 +97,12 @@ class HarnessStore(UnifiedStore):
                 self._event(lease.run_id,"batch_budget_exhausted",lease.epoch)
                 self._finish(lease.run_id,lease.epoch,"failed")
             elif next_phase == "done":
-                self._finish(lease.run_id,lease.epoch,"succeeded",message["content"])
+                self.finish_model_answer(lease,message)
             else:
                 self._release(lease,"queued")
+
+    def finish_model_answer(self,lease,message):
+        self._finish(lease.run_id,lease.epoch,"succeeded",message["content"])
 
     def _plan_operation(self, lease, round_no, position, call):
         self.db.execute("""INSERT INTO harness_operations(operation_id,run_id,round_no,position,call_id,digest,provider,state)
@@ -195,3 +198,4 @@ class HarnessStore(UnifiedStore):
 
     def finish_cancel(self, lease):
         raise RuntimeError("use prepare to reconcile the entire batch")
+

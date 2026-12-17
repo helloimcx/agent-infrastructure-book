@@ -344,6 +344,10 @@ export default defineConfig({
             {
               "text": "12.22 Unified Cloud Coding Agent",
               "link": "/handbook/12-hands-on/unified-command-cluster"
+            },
+            {
+              "text": "12.23 LLM-driven project delivery",
+              "link": "/handbook/12-hands-on/llm-command-agent"
             }
           ]
         }

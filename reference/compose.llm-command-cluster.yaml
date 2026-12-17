@@ -1,0 +1,22 @@
+# Use after compose.command-cluster.yaml; dedicated project/volume required.
+services:
+  init:
+    entrypoint: ["python","/app/reference/llm_command_service.py"]
+    environment:
+      AGENT_MODEL_BASE_URL: "${AGENT_MODEL_BASE_URL:?set model base URL}"
+      AGENT_MODEL_NAME: "${AGENT_MODEL_NAME:?set model name}"
+      AGENT_MODEL_MAX_CALLS: "${AGENT_MODEL_MAX_CALLS:-12}"
+      AGENT_MODEL_TOKEN_THRESHOLD: "${AGENT_MODEL_TOKEN_THRESHOLD:-20000}"
+      AGENT_MODEL_MAX_COMPLETION_TOKENS: "${AGENT_MODEL_MAX_COMPLETION_TOKENS:-1024}"
+      AGENT_MODEL_MAX_CONTEXT_BYTES: "${AGENT_MODEL_MAX_CONTEXT_BYTES:-131072}"
+  api:
+    entrypoint: ["python","/app/reference/llm_command_service.py"]
+  worker:
+    entrypoint: ["python","/app/reference/llm_command_service.py"]
+    environment:
+      AGENT_MODEL_API_KEY: "${AGENT_MODEL_API_KEY:?set worker model credential}"
+      AGENT_CONFIRM_LIVE: "${AGENT_CONFIRM_LIVE:-0}"
+  control:
+    entrypoint: ["python","/app/reference/llm_command_service.py"]
+  monitor:
+    entrypoint: ["python","/app/reference/llm_command_service.py"]
