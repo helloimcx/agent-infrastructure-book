@@ -316,6 +316,10 @@ export default defineConfig({
             {
               "text": "12.15 Real Sandbox Execution",
               "link": "/handbook/12-hands-on/real-execution"
+            },
+            {
+              "text": "12.16 Workspace Manifest 与 Provider",
+              "link": "/handbook/12-hands-on/project-manifest"
             }
           ]
         }
@@ -341,4 +345,5 @@ export default defineConfig({
     }
   }
 })
+
 

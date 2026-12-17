@@ -86,6 +86,9 @@ class WorkspaceContext:
 
 
 class WorkspaceStore(HarnessStore):
+    local_registry = REGISTRY
+    context_type = WorkspaceContext
+
     def __init__(self, dsn, profile, schema="agent_workspace"):
         check_profile(profile, schema)
         super().__init__(dsn, profile, schema)
@@ -122,7 +125,7 @@ class WorkspaceStore(HarnessStore):
         return task
 
     def _plan_operation(self, lease, round_no, position, call):
-        name, args, sha = binding(call)
+        name, args, sha = binding(call,self.local_registry)
         oid = f"{lease.run_id}:{round_no}:{position}"
         self.db.execute("""INSERT INTO harness_operations(operation_id,run_id,round_no,position,call_id,digest,provider,state)
             VALUES(%s,%s,%s,%s,%s,%s,%s,'planned')""",
@@ -155,14 +158,14 @@ class WorkspaceStore(HarnessStore):
                 return
             oid, sha, identity, name, args = row
             try:
-                if identity != self.provider_identity or name not in REGISTRY or sha != digest({"tool":name,"arguments":args}):
+                if identity != self.provider_identity or name not in self.local_registry or sha != digest({"tool":name,"arguments":args}):
                     raise ValueError("binding mismatch")
-                REGISTRY[name].validate(args)
+                self.local_registry[name].validate(args)
             except (ValueError, TypeError, UnicodeError):
                 self.db.execute("UPDATE harness_operations SET state='unknown' WHERE operation_id=%s",(oid,))
                 self.park(lease,"workspace_invalid_binding",state)
                 return
-            result = dispatch(name,args,WorkspaceContext(self.db,lease.run_id,oid))
+            result = dispatch(name,args,self.context_type(self.db,lease.run_id,oid),self.local_registry)
             after_effect()  # deterministic crash injection before committing the effect
             output = canonical(result)
             self.db.execute("""UPDATE harness_operations SET state='completed',execution_id=%s,output=%s
@@ -197,3 +200,4 @@ class WorkspaceStore(HarnessStore):
             self._event(rid,"workspace_operator_abort",epoch)
             self._finish(rid,epoch,"canceled")
             return True
+

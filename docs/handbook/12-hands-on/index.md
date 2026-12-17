@@ -11,6 +11,7 @@
 - [12.13 Durable Agent Harness：多轮与多操作批次](./durable-harness.md)
 - [12.14 Durable Workspace：版本化文件与工具注册表](./durable-workspace.md)
 - [12.15 Real Sandbox Execution：版本绑定的真实测试](./real-execution.md)
+- [12.16 Workspace Manifest 与多文件执行、产物回收](./project-manifest.md)
 
 ## 12.1 最小 Harness：先验证软件契约
 
@@ -98,4 +99,5 @@ API 接受 Run 时在事务中写入 runs 和 outbox，并以租户范围内的 
 本篇完成第一版实践路线与本地可运行示例；完整生产 Agent Server、真实 Sandbox 集成与生产级演练仍需实施。这里没有将示例包装成已上线的系统。
 
 [上一篇：生产工程](../11-production-engineering/) · [返回全书目录](../)
+
 

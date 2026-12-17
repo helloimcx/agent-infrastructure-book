@@ -25,10 +25,12 @@ class ExecutionScriptedModel(WorkspaceScriptedModel):
         return _answer("Demo could not verify the repair; inspect the recorded execution results.")
 
 
-def step(store,model,journal,worker,ttl=90,after_submit=lambda:None):
-    if "calculator:"+journal.identity!=store.profile.provider_ref:
+def step(store,model,journal,worker,ttl=90,after_submit=lambda:None,model_validator=None):
+    if store.provider_binding(journal)!=store.profile.provider_ref:
         raise ValueError("executor journal identity mismatch")
-    if not isinstance(model,ExecutionScriptedModel):
+    if model_validator is not None:
+        model_validator(store,model)
+    elif not isinstance(model,ExecutionScriptedModel):
         raise ValueError("scripted execution model required")
     lease=store.claim(worker,ttl)
     if lease is None:
@@ -41,9 +43,9 @@ def step(store,model,journal,worker,ttl=90,after_submit=lambda:None):
                 return True
             try:
                 reason,msg=model.complete(phase,history,lambda rid,usage:store.settle(req,rid,usage))
-                message=validate_batch(reason,msg,history,EXEC_REGISTRY)
+                message=validate_batch(reason,msg,history,store.registry)
                 calls=message.get("tool_calls",[])
-                if any(c["function"]["name"]==TEST_TOOL for c in calls) and len(calls)!=1:
+                if any(c["function"]["name"]==store.test_tool for c in calls) and len(calls)!=1:
                     raise ProtocolError("external test must be a standalone batch")
             except Exception:
                 store.settle(req,None,None)
@@ -71,3 +73,4 @@ def step(store,model,journal,worker,ttl=90,after_submit=lambda:None):
     except LostLease:
         pass
     return True
+

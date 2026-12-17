@@ -59,6 +59,27 @@ def initialize_execution(dsn,profile,schema="agent_execution"):
 
 
 class ExecutionStore(WorkspaceStore):
+    test_tool = TEST_TOOL
+    registry = EXEC_REGISTRY
+    validate_args = staticmethod(test_args)
+
+    def provider_binding(self, provider):
+        return "calculator:"+provider.identity
+
+    def snapshot_projection(self, payload):
+        return {k:payload[k] for k in ("path","version","sha256","suite")}
+
+    def make_snapshot(self, lease, oid, args):
+        current=WorkspaceContext(self.db,lease.run_id,oid).read(PATH)
+        if current is None or current["version"]!=args["expected_version"]:
+            return None, {"ok":False,"status":"version_conflict","current_version":current["version"] if current else 0,"path":PATH}
+        return {"path":PATH,"suite":SUITE,**current}, None
+
+    def validate_snapshot(self, payload, args):
+        validate_payload(payload)
+        if payload["version"]!=args["expected_version"]:
+            raise ValueError("snapshot version mismatch")
+
     def __init__(self,dsn,profile,schema="agent_execution"):
         check_profile(profile,schema)
         super().__init__(dsn,profile,schema)
@@ -72,7 +93,7 @@ class ExecutionStore(WorkspaceStore):
         task=super()._task_projection(rid)
         if task is None:
             return None
-        snapshots={oid:{"digest":sha,**{k:payload[k] for k in ("path","version","sha256","suite")}}
+        snapshots={oid:{"digest":sha,**self.snapshot_projection(payload)}
                    for oid,sha,payload in self.db.execute("""SELECT e.operation_id,e.digest,e.payload FROM execution_inputs e
                         JOIN harness_operations o USING(operation_id) WHERE o.run_id=%s""",(rid,)).fetchall()}
         for op in task["operations"]:
@@ -81,9 +102,9 @@ class ExecutionStore(WorkspaceStore):
         return task
 
     def _plan_operation(self,lease,round_no,position,call):
-        if call["function"]["name"]!=TEST_TOOL:
+        if call["function"]["name"]!=self.test_tool:
             return super()._plan_operation(lease,round_no,position,call)
-        name,args,sha=binding(call,EXEC_REGISTRY)
+        name,args,sha=binding(call,self.registry)
         oid=f"{lease.run_id}:{round_no}:{position}"
         self.db.execute("""INSERT INTO harness_operations(operation_id,run_id,round_no,position,call_id,digest,provider,state)
             VALUES(%s,%s,%s,%s,%s,%s,%s,'planned')""",
@@ -107,12 +128,12 @@ class ExecutionStore(WorkspaceStore):
                 WHERE o.run_id=%s AND o.state IN ('planned','dispatching','running')
                 ORDER BY CASE o.state WHEN 'dispatching' THEN 0 WHEN 'running' THEN 1 ELSE 2 END,o.round_no,o.position LIMIT 1""",
                 (lease.run_id,)).fetchone()
-            if row is None or row[4]!=TEST_TOOL:
+            if row is None or row[4]!=self.test_tool:
                 super().execute_local(lease,state)
                 return None
             oid,intent_sha,identity,opstate,name,args=row
             try:
-                test_args(args)
+                self.validate_args(args)
                 if identity!=self.profile.provider_ref or intent_sha!=digest({"tool":name,"arguments":args}):
                     raise ValueError("intent binding")
             except (ValueError,TypeError):
@@ -120,13 +141,11 @@ class ExecutionStore(WorkspaceStore):
                 self.park(lease,"execution_invalid_intent",state)
                 return None
             if opstate=="planned":
-                current=WorkspaceContext(self.db,lease.run_id,oid).read(PATH)
-                if current is None or current["version"]!=args["expected_version"]:
-                    self._complete_local_test_error(lease,oid,{"ok":False,"status":"version_conflict",
-                        "current_version":current["version"] if current else 0,"path":PATH})
+                payload,error=self.make_snapshot(lease,oid,args)
+                if error is not None:
+                    self._complete_local_test_error(lease,oid,error)
                     return None
-                payload={"path":PATH,"suite":SUITE,**current}
-                validate_payload(payload)
+                self.validate_snapshot(payload,args)
                 sha=digest(payload)
                 self.db.execute("INSERT INTO execution_inputs VALUES(%s,%s,%s)",(oid,sha,Jsonb(payload)))
                 self.db.execute("UPDATE harness_operations SET state='dispatching' WHERE operation_id=%s",(oid,))
@@ -137,8 +156,8 @@ class ExecutionStore(WorkspaceStore):
                     if saved is None:
                         raise ValueError("missing snapshot")
                     sha,payload=saved
-                    validate_payload(payload)
-                    if sha!=digest(payload) or payload["version"]!=args["expected_version"]:
+                    self.validate_snapshot(payload,args)
+                    if sha!=digest(payload):
                         raise ValueError("snapshot binding")
                 except (ValueError,TypeError):
                     self.db.execute("UPDATE harness_operations SET state='unknown' WHERE operation_id=%s",(oid,))
@@ -181,7 +200,8 @@ class ExecutionStore(WorkspaceStore):
             self.db.execute("SELECT id FROM runs WHERE id=%s FOR UPDATE",(rid,))
             active=self.db.execute("""SELECT 1 FROM harness_operations o JOIN workspace_intents i USING(operation_id)
                 WHERE o.run_id=%s AND i.tool_name=%s AND o.state IN ('dispatching','running','unknown') LIMIT 1""",
-                (rid,TEST_TOOL)).fetchone()
+                (rid,self.test_tool)).fetchone()
             if active:
                 raise ValueError("external outcome uncertain; operator abort requires confirmed external result")
             return super().abort_parked(rid,epoch,reason)
+
