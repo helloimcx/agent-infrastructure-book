@@ -94,6 +94,8 @@ class NoRedirect(HTTPRedirectHandler):
 
 
 class RemoteDriver:
+    request_validator=staticmethod(validate_request)
+
     def __init__(self,url,token,role,expected_identity=None,allow_http=False,timeout=10,ssl_context=None):
         p=urlsplit(url)
         if p.scheme not in ("http","https") or not p.hostname or p.username or p.password or p.path not in ("","/") or p.query or p.fragment or (p.scheme=="http" and not allow_http):
@@ -108,7 +110,7 @@ class RemoteDriver:
 
     def _rpc(self,method,args):
         req={"version":1,"request_id":uuid.uuid4().hex,"provider_id":self.identity,"method":method,"args":args}
-        validate_request(req,self.role,self.identity)
+        self.request_validator(req,self.role,self.identity)
         body=canonical(req).encode("utf-8")
         if len(body)>MAX_REQUEST: raise ValueError("request too large")
         r=Request(self.url,data=body,headers={"Content-Type":"application/json","Authorization":"Bearer "+self.token},method="POST")

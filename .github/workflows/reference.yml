@@ -267,3 +267,30 @@ jobs:
         run: docker compose -p agent-cluster-ci -f reference/compose.cluster.yaml logs --no-color --tail=120
       - if: always()
         run: docker compose -p agent-cluster-ci -f reference/compose.cluster.yaml down -v
+
+  command-provider-local:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s reference -p 'test_command_registry.py' -v
+
+  docker-command-provider:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build trusted command image and record immutable image ID
+        run: |
+          docker build -t agent-command-ci -f reference/Dockerfile.command .
+          echo "AGENT_COMMAND_IMAGE_ID=$(docker image inspect --format '{{.Id}}' agent-command-ci)" >> "$GITHUB_ENV"
+      - name: Actual Docker process, HTTP cursor, recovery and lifecycle
+        run: python -m unittest discover -s reference -p 'test_docker_commands.py' -v
+      - if: always()
+        run: docker ps -a --filter label=agent.command.provider

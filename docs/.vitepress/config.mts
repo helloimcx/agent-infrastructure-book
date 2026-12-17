@@ -336,6 +336,10 @@ export default defineConfig({
             {
               "text": "12.20 Multi-node Sandbox Scheduler",
               "link": "/handbook/12-hands-on/multi-node-scheduler"
+            },
+            {
+              "text": "12.21 Production-oriented Sandbox Provider",
+              "link": "/handbook/12-hands-on/production-command-provider"
             }
           ]
         }
