@@ -320,6 +320,10 @@ export default defineConfig({
             {
               "text": "12.16 Workspace Manifest 与 Provider",
               "link": "/handbook/12-hands-on/project-manifest"
+            },
+            {
+              "text": "12.17 Sandbox 生命周期与 CAS",
+              "link": "/handbook/12-hands-on/sandbox-lifecycle"
             }
           ]
         }
