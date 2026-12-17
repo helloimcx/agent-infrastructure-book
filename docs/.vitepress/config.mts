@@ -340,6 +340,10 @@ export default defineConfig({
             {
               "text": "12.21 Production-oriented Sandbox Provider",
               "link": "/handbook/12-hands-on/production-command-provider"
+            },
+            {
+              "text": "12.22 Unified Cloud Coding Agent",
+              "link": "/handbook/12-hands-on/unified-command-cluster"
             }
           ]
         }

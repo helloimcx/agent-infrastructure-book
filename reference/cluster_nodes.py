@@ -68,6 +68,8 @@ class NodeRouter:
     Binding lookup is trusted DB metadata; endpoints and credentials are pinned to
     operator-configured inventory. Never try another endpoint on RPC failure.
     """
+    driver_class=RemoteDriver
+
     def __init__(self,cluster_id,bindings,tokens,role,route,allow_http=False):
         self.identity=id_arg(cluster_id)
         self.bindings={b.node_id:b for b in bindings}
@@ -82,7 +84,7 @@ class NodeRouter:
         if not binding or binding.provider_id!=provider_id: raise ProviderRejected("unrecognized resource node binding")
         if status=="quarantined": raise ProviderRejected("node identity/authentication quarantined")
         if node not in self.clients:
-            self.clients[node]=RemoteDriver(binding.url,self.tokens[node],self.role,binding.provider_id,allow_http=self.allow_http,timeout=3)
+            self.clients[node]=self.driver_class(binding.url,self.tokens[node],self.role,binding.provider_id,allow_http=self.allow_http,timeout=3)
         return self.clients[node]
 
     def lifecycle(self,rid,run_id,epoch,action,expected=None): return self._client(rid,run_id).lifecycle(rid,run_id,epoch,action,expected)

@@ -38,6 +38,7 @@ class CommandRegistry:
                 with self.tx():
                     self.db.execute("CREATE TABLE IF NOT EXISTS config(id INTEGER PRIMARY KEY CHECK(id=1),identity TEXT NOT NULL,image TEXT NOT NULL,capacity INTEGER NOT NULL)")
                     self.db.execute("INSERT OR IGNORE INTO config VALUES(1,?,?,?)",(uuid.uuid4().hex,backend.image,capacity))
+                    self.db.execute("CREATE TABLE IF NOT EXISTS supervisor_status(id INTEGER PRIMARY KEY CHECK(id=1),seen REAL NOT NULL)")
                     self.db.execute("""CREATE TABLE IF NOT EXISTS resources(rid TEXT PRIMARY KEY,run_id TEXT NOT NULL UNIQUE,identity TEXT NOT NULL UNIQUE,
                         state TEXT NOT NULL CHECK(state IN ('ready','draining','destroyed')),lifecycle_epoch INTEGER NOT NULL,run_epoch INTEGER NOT NULL DEFAULT 0)""")
                     self.db.execute("""CREATE TABLE IF NOT EXISTS commands(oid TEXT PRIMARY KEY,rid TEXT NOT NULL REFERENCES resources(rid),
@@ -49,6 +50,13 @@ class CommandRegistry:
             if not cfg or (cfg["image"],cfg["capacity"])!=(backend.image,capacity): raise ValueError("registry/image/capacity mismatch")
             self.identity=id_arg(cfg["identity"])
         except BaseException:self.close();raise
+
+    def capabilities(self):
+        row=self.db.execute("SELECT seen FROM supervisor_status WHERE id=1").fetchone()
+        # Sample of the active supervisor and daemon/image reachability, not a
+        # promise that a future execution or RPC will succeed.
+        ready=bool(row and 0<=self.clock()-row[0]<=8)
+        return {"contract":"project-command-v1","provider_id":self.identity,"image_id":self.backend.image,"capacity":self.capacity,"ready":ready}
 
     def close(self):self.db.close()
     @contextmanager
@@ -226,4 +234,11 @@ class CommandRegistry:
                 except EngineUnavailable:pass  # Durable intent; inspect again, no blind replay.
                 except LeaseLost:self._update(row["oid"],state="unknown")
                 except (OSError,ValueError,UnicodeError):self._update(row["oid"],state="unknown")
+            last=self.db.execute("SELECT seen FROM supervisor_status WHERE id=1").fetchone()
+            if not last or self.clock()-last[0]>=1 or self.clock()<last[0]:
+                try:
+                    if not self.backend.health():raise EngineUnavailable("image unavailable")
+                    self.db.execute("INSERT INTO supervisor_status VALUES(1,?) ON CONFLICT(id) DO UPDATE SET seen=excluded.seen",(self.clock(),))
+                except EngineUnavailable:
+                    self.db.execute("DELETE FROM supervisor_status WHERE id=1")
             return len(rows)

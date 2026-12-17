@@ -33,6 +33,9 @@ class DockerBackend:
             raise EngineUnavailable("Docker RPC failed")
         return r
 
+    def health(self):
+        return self._run("image","inspect","--format","{{.Id}}",self.image).stdout.decode().strip()==self.image
+
     def create(self,name,labels,workspace,command):
         if not NAME.fullmatch(name) or command not in COMMANDS: raise ValueError("invalid container request")
         workspace=Path(workspace).resolve()

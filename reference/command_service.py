@@ -11,13 +11,20 @@ from contextlib import closing
 
 from command_contract import validate_command_request,MAX_LOG
 from command_registry import CommandRegistry,TERMINAL,ACTIVE
-from docker_backend import DockerBackend,CID
+from docker_backend import DockerBackend,CID,IMAGE
 from remote_sandbox import RemoteDriver,ProtocolViolation,id_arg
 from sandbox_http_service import make_provider_server
 
 
 class CommandRemoteDriver(RemoteDriver):
     request_validator=staticmethod(validate_command_request)
+
+    def capabilities(self):
+        c=self._rpc("capabilities",{})
+        try:
+            if set(c)!={"contract","provider_id","image_id","capacity","ready"} or c["contract"]!="project-command-v1" or c["provider_id"]!=self.identity or not IMAGE.fullmatch(c["image_id"]) or type(c["capacity"]) is not int or not 1<=c["capacity"]<=16 or type(c["ready"]) is not bool:raise ValueError("invalid capability")
+        except (ValueError,KeyError,TypeError):raise ProtocolViolation("invalid command provider capability") from None
+        return c
 
     def invoke(self,rid,run_id,identity,epoch,action,oid,*args):
         receipt=super().invoke(rid,run_id,identity,epoch,action,oid,*args)

@@ -47,7 +47,8 @@
 - [x] 独立网络 Provider 服务、角色凭据及身份绑定、HTTP/TLS 受控 manifest RPC、有限断线恢复、真实进程重启及 PostgreSQL/Compose 无共享执行卷实验
 - [x] 多逻辑节点 Sandbox Scheduler：静态认证注册、PostgreSQL 容量准入、健康探测租约、固定资源路由及离线回收保护（独立网络与卷；不等于跨物理主机验证）
 - [x] 独立 Docker Engine 命令 Provider：不可变镜像身份、每操作独立容器、受控 Python 命令、持久创建/启动意图、字节游标、真实容器 CI（未集成 PostgreSQL Run/Profile 或跨物理节点）
-- [ ] 将命令 Profile 接入 PostgreSQL Scheduler 与 Workspace、真实云供应商及对象存储验证、真实云 Sandbox 生命周期及 LLM live 验证、跨主机故障演练与人工核对后安全恢复；多 Profile 和租户隔离
+- [x] Unified Command Cluster：独立命令 Profile、认证镜像/容量与 Supervisor 健康探测、PostgreSQL Scheduler、Workspace 快照与命令 CAS、真实 Docker 测试及事务型日志/报告回收（scripted Harness，同一宿主机两节点）
+- [ ] 真实 LLM 与用户项目/产物授权、真实云供应商及对象存储验证、真实云 Sandbox 生命周期及 LLM live 验证、跨主机故障演练与人工核对后安全恢复；多 Profile 和租户隔离
 - [ ] 完整实现 Agent Server 与真实 Sandbox 集成，开展集群故障实验
 - [ ] 全书技术编辑与事实核查、版本发布
 

@@ -29,6 +29,9 @@ def validate_command_request(req,role,provider_id):
     # validate the distinct command payload separately, not as the old suite.
     if not isinstance(req,dict): raise ValueError("invalid RPC")
     method=req.get("method")
+    if method=="capabilities":
+        if req.get("provider_id")!=provider_id:raise ValueError("provider identity mismatch")
+        return validate_request(dict(req,method="identity"),role,provider_id)
     if method not in ("submit","cancel"):
         return validate_request(req,role,provider_id)
     a=req.get("args")

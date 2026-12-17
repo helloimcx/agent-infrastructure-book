@@ -80,6 +80,7 @@ def make_provider_server(root,control_token,worker_token,host="127.0.0.1",port=8
                 with closing(registry_factory(root)) as d:
                     if d.identity!=identity: raise ProviderRejected("provider replaced")
                     if method=="identity": result=identity
+                    elif method=="capabilities": result=d.capabilities()
                     elif method=="lifecycle": result=d.lifecycle(a["resource_id"],a["run_id"],a["epoch"],a["action"],a["identity"])
                     else:
                         args=() if method=="lookup" else (a["digest"],a["payload"])
