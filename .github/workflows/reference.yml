@@ -455,3 +455,94 @@ jobs:
               fi
             done
           fi
+
+  tenant-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s reference -p 'test_tenant_contract.py' -v
+
+  tenant-cluster-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      AGENT_PG_PASSWORD: ci-only-local-password
+      AGENT_NODE_A_CONTROL_TOKEN: ci-tenant-a-control-token-1234
+      AGENT_NODE_A_WORKER_TOKEN: ci-tenant-a-worker-token-12345
+      AGENT_NODE_B_CONTROL_TOKEN: ci-tenant-b-control-token-1234
+      AGENT_NODE_B_WORKER_TOKEN: ci-tenant-b-worker-token-12345
+      AGENT_MODEL_A_BASE_URL: http://127.0.0.1:8791/v1
+      AGENT_MODEL_B_BASE_URL: http://127.0.0.1:8792/v1
+      AGENT_MODEL_A_NAME: fixture-alpha
+      AGENT_MODEL_B_NAME: fixture-beta
+      AGENT_MODEL_A_KEY: ci-model-alpha-token
+      AGENT_MODEL_B_KEY: ci-model-beta-token
+      AGENT_TENANT_A_MAX_OUTSTANDING: '1'
+      AGENT_TENANT_B_MAX_OUTSTANDING: '2'
+      AGENT_TENANT_A_MAX_MODEL_REQUESTS: '6'
+      AGENT_TENANT_B_MAX_MODEL_REQUESTS: '7'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build immutable image and synthetic scope grants
+        run: |
+          docker build -t agent-tenant-command-ci -f reference/Dockerfile.command .
+          echo "AGENT_COMMAND_IMAGE_ID=$(docker image inspect --format '{{.Id}}' agent-tenant-command-ci)" >> "$GITHUB_ENV"
+          echo "LAB_ROOT=$RUNNER_TEMP/agent-tenant-command" >> "$GITHUB_ENV"
+          echo "AGENT_TENANT_GRANTS=$(python reference/tenant_fixture_grants.py)" >> "$GITHUB_ENV"
+      - name: Start two independent Providers and model protocol fixtures
+        run: |
+          python reference/command_cluster_lab.py --root "$LAB_ROOT" --node a --action start
+          python reference/command_cluster_lab.py --root "$LAB_ROOT" --node b --action start
+          AGENT_FIXTURE_TOKEN="$AGENT_MODEL_A_KEY" AGENT_FIXTURE_MODEL="$AGENT_MODEL_A_NAME" nohup python reference/llm_http_fixture.py --port 8791 > "$LAB_ROOT/model-a.log" 2>&1 < /dev/null &
+          echo $! > "$LAB_ROOT/model-a.pid"
+          AGENT_FIXTURE_TOKEN="$AGENT_MODEL_B_KEY" AGENT_FIXTURE_MODEL="$AGENT_MODEL_B_NAME" nohup python reference/llm_http_fixture.py --port 8792 > "$LAB_ROOT/model-b.log" 2>&1 < /dev/null &
+          echo $! > "$LAB_ROOT/model-b.pid"
+      - name: Start shared gateway and two independent cell pools
+        run: |
+          dc() { docker compose -p agent-tenant-ci -f reference/compose.tenant-cluster.yaml "$@"; }
+          dc config --quiet
+          dc up --build -d --scale worker-a=2 --scale worker-b=2
+      - name: Verify cell credential and CAS mount boundaries
+        run: |
+          dc() { docker compose -p agent-tenant-ci -f reference/compose.tenant-cluster.yaml "$@"; }
+          docker inspect $(dc ps -a -q) | python -c 'import json,os,sys; cs=json.load(sys.stdin); workers={}; roles={}; keys={os.environ["AGENT_MODEL_A_KEY"],os.environ["AGENT_MODEL_B_KEY"]}; assert cs
+          for c in cs:
+              role=c["Config"]["Labels"]["com.docker.compose.service"]; env=dict(e.split("=",1) for e in c["Config"]["Env"] if "=" in e); roles[role]=env
+              if role in ("worker-a","worker-b"):
+                  tenant="alpha" if role=="worker-a" else "beta"; expected=os.environ["AGENT_MODEL_A_KEY" if role=="worker-a" else "AGENT_MODEL_B_KEY"]; assert env["AGENT_TENANT"]==tenant and env["AGENT_MODEL_API_KEY"]==expected and len([k for k in keys if k in env.values()])==1
+                  mounts=[m["Name"] for m in c["Mounts"] if m["Destination"]=="/cas"]; assert len(mounts)==1 and all(m["Type"]=="volume" for m in c["Mounts"]); workers.setdefault(role,set()).update(mounts)
+              else: assert "AGENT_MODEL_API_KEY" not in env and not keys.intersection(env.values())
+          assert set(workers)=={"worker-a","worker-b"} and all(len(v)==1 for v in workers.values()) and workers["worker-a"].isdisjoint(workers["worker-b"]); assert "AGENT_CLUSTER_TOKENS" not in roles["gateway"]; print("Distinct model credentials, CAS volumes and gateway capabilities verified")'
+      - name: Concurrent quota admission, scope isolation and real Docker delivery in both cells
+        run: |
+          python reference/smoke_tenant_cluster.py
+          docker compose -p agent-tenant-ci -f reference/compose.tenant-cluster.yaml exec -T gateway python -m unittest discover -s /app/reference -p 'test_tenant_pg.py' -v
+          for n in a b; do
+            id=$(python -c 'import sqlite3,sys; c=sqlite3.connect(sys.argv[1]); print(c.execute("select identity from config").fetchone()[0])' "$LAB_ROOT/$n/commands.sqlite3")
+            test -z "$(docker ps -aq --filter "label=agent.command.provider=$id")"
+          done
+      - if: failure()
+        run: |
+          docker compose -p agent-tenant-ci -f reference/compose.tenant-cluster.yaml logs --no-color --tail=100
+          tail -n 100 "$LAB_ROOT"/*.log || true
+      - if: always()
+        run: |
+          docker compose -p agent-tenant-ci -f reference/compose.tenant-cluster.yaml down -v || true
+          if [ -n "$LAB_ROOT" ]; then
+            for n in a b; do
+              if [ -f "$LAB_ROOT/model-$n.pid" ]; then kill "$(cat "$LAB_ROOT/model-$n.pid")" || true; fi
+              python reference/command_cluster_lab.py --root "$LAB_ROOT" --node "$n" --action stop || true
+              if [ -f "$LAB_ROOT/$n/commands.sqlite3" ]; then
+                id=$(python -c 'import sqlite3,sys; c=sqlite3.connect(sys.argv[1]); print(c.execute("select identity from config").fetchone()[0])' "$LAB_ROOT/$n/commands.sqlite3")
+                ids=$(docker ps -aq --filter "label=agent.command.provider=$id")
+                if [ -n "$ids" ]; then docker rm -f $ids; fi
+              fi
+            done
+          fi

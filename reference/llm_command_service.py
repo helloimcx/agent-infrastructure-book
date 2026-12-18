@@ -31,6 +31,7 @@ def main():
     p.add_argument("--allow-insecure-http",action="store_true");p.add_argument("--bind",default="127.0.0.1")
     a=p.parse_args()
     dsn=os.environ["AGENT_PG_DSN"];schema=os.getenv("AGENT_LLM_CLUSTER_SCHEMA","agent_llm_command_cluster")
+    if schema.startswith("agent_tenant_"):raise ValueError("use tenant_command_service for tenant schemas")
     with ExitStack() as stack:
         if a.role=="api":
             profile=read_profile(dsn,schema)
