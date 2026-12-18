@@ -1,0 +1,63 @@
+# Third override: fresh isolated lab, after tenant and secure tenant Compose.
+services:
+  init-a:
+    entrypoint: ["python","/app/reference/lifecycle_tenant_service.py"]
+    environment:
+      AGENT_GC_DB_PASSWORD: "${AGENT_GC_A_DB_PASSWORD:?set collector role password}"
+  init-b:
+    entrypoint: ["python","/app/reference/lifecycle_tenant_service.py"]
+    environment:
+      AGENT_GC_DB_PASSWORD: "${AGENT_GC_B_DB_PASSWORD:?set collector role password}"
+  gateway:
+    entrypoint: ["python","/app/reference/lifecycle_tenant_service.py"]
+  broker:
+    entrypoint: ["python","/app/reference/lifecycle_artifacts.py"]
+    environment:
+      AGENT_ARTIFACT_RETENTION: "${AGENT_ARTIFACT_RETENTION:-86400}"
+  object-gc-init:
+    image: "${AGENT_ARTIFACT_STORE_IMAGE:?build local image}"
+    pull_policy: never
+    network_mode: host
+    entrypoint: ["/bin/sh","-ec"]
+    environment:
+      ROOT_USER: "${AGENT_S3_ROOT_USER:?set bootstrap user}"
+      ROOT_PASSWORD: "${AGENT_S3_ROOT_PASSWORD:?set bootstrap password}"
+      A_ACCESS: "${AGENT_GC_A_ACCESS:?set collector key}"
+      A_SECRET: "${AGENT_GC_A_SECRET:?set collector secret}"
+      B_ACCESS: "${AGENT_GC_B_ACCESS:?set collector key}"
+      B_SECRET: "${AGENT_GC_B_SECRET:?set collector secret}"
+    command:
+      - |
+        mc alias set local http://127.0.0.1:9009 "$$ROOT_USER" "$$ROOT_PASSWORD" >/dev/null
+        for t in alpha beta; do
+          if [ "$$t" = alpha ]; then access="$$A_ACCESS"; secret="$$A_SECRET"; else access="$$B_ACCESS"; secret="$$B_SECRET"; fi
+          printf '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Action":["s3:DeleteObject"],"Resource":["arn:aws:s3:::agent-artifacts/deliveries/%s/lifecycle/*"]}]}' "$$t" > /tmp/gc-policy.json
+          mc admin user add local "$$access" "$$secret" >/dev/null
+          mc admin policy create local "lifecycle-gc-$$t" /tmp/gc-policy.json >/dev/null
+          mc admin policy attach local "lifecycle-gc-$$t" --user "$$access" >/dev/null
+        done
+    depends_on:
+      object-init:
+        condition: service_completed_successfully
+  gc:
+    profiles: ["maintenance"]
+    build:
+      context: ..
+      dockerfile: reference/Dockerfile
+    network_mode: host
+    entrypoint: ["python","/app/reference/lifecycle_artifacts.py"]
+    command: ["gc"]
+    environment:
+      AGENT_PG_DSN: "host=127.0.0.1 port=${AGENT_TENANT_PG_PORT:-55433} dbname=agent connect_timeout=5"
+      AGENT_GC_DB_PASSWORDS: '{"alpha":"${AGENT_GC_A_DB_PASSWORD:?set collector role password}","beta":"${AGENT_GC_B_DB_PASSWORD:?set collector role password}"}'
+      AGENT_GC_S3_CREDENTIALS: '{"alpha":{"access_key":"${AGENT_GC_A_ACCESS:?set collector key}","secret_key":"${AGENT_GC_A_SECRET:?set collector secret}"},"beta":{"access_key":"${AGENT_GC_B_ACCESS:?set collector key}","secret_key":"${AGENT_GC_B_SECRET:?set collector secret}"}}'
+      AGENT_ARTIFACT_S3_ENDPOINT: http://127.0.0.1:9009
+      AGENT_ALLOW_LOCAL_S3_HTTP: "1"
+      AGENT_ARTIFACT_BUCKET: agent-artifacts
+    depends_on:
+      init-a:
+        condition: service_completed_successfully
+      init-b:
+        condition: service_completed_successfully
+      object-gc-init:
+        condition: service_completed_successfully

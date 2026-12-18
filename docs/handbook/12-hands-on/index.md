@@ -21,6 +21,7 @@
 - [12.23 LLM 驱动的项目交付与证据门禁](./llm-command-agent.md)
 - [12.24 多租户 Cloud Agent：Cell 调度与授权](./multi-tenant-command-agent.md)
 - [12.25 安全与制品基础设施：数据库角色、RLS 与交付票据](./secure-artifact-infrastructure.md)
+- [12.26 生产生命周期：可恢复发布、保留与安全回收](./production-lifecycle.md)
 
 ## 12.1 最小 Harness：先验证软件契约
 

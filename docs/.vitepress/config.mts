@@ -356,6 +356,10 @@ export default defineConfig({
             {
               "text": "12.25 Security & Artifact Infrastructure",
               "link": "/handbook/12-hands-on/secure-artifact-infrastructure"
+            },
+            {
+              "text": "12.26 Production Lifecycle",
+              "link": "/handbook/12-hands-on/production-lifecycle"
             }
           ]
         }

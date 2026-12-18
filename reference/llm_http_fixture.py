@@ -34,6 +34,13 @@ def reply(data):
         if rounds==0:return batch(call("workspace_write",path=TEST,expected_version=1,content=""))
         assert results[-1]["error"]=="read_only_project_path";return answer()
     if rounds==0:return batch(call("workspace_manifest"),call("workspace_read",path=SOURCE),call("workspace_read",path=TEST))
+    if goal=="validate restored multiplier":
+        if rounds==1:
+            assert results[-2]["content"]==FIXED and results[-1]["content"]==TEST_CONTENT
+            assert results[-2]["version"]==1
+            return command(results[-3]["manifest_id"])
+        assert rounds==2 and results[-1]["status"]=="passed"
+        return answer()
     if rounds==1:
         assert results[-2]["content"]==BROKEN and results[-1]["content"]==TEST_CONTENT
         return command(results[-3]["manifest_id"])
