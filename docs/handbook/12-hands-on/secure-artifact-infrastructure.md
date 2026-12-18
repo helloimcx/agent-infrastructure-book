@@ -88,12 +88,15 @@ S3 principal 的 IAM 策略只允许所在租户前缀 GetObject/PutObject，私
 ```bash
 export AGENT_ARTIFACT_SIGNING_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')"
 export AGENT_ARTIFACT_TTL=10  # CI 为过期测试缩短有效期
+python reference/fetch_artifact_store.py --output /tmp/agent-artifact-binaries
+docker build -t agent-artifact-store-lab -f reference/Dockerfile.artifact-store /tmp/agent-artifact-binaries
+export AGENT_ARTIFACT_STORE_IMAGE=agent-artifact-store-lab
 docker compose -p agent-secure -f reference/compose.tenant-cluster.yaml \
   -f reference/compose.secure-tenant-cluster.yaml up --build -d --scale worker-a=2 --scale worker-b=2
 python reference/smoke_secure_tenant_cluster.py
 ```
 
-实验镜像：PostgreSQL 16、MinIO `RELEASE.2025-04-22T22-12-26Z`、mc `RELEASE.2025-04-16T18-13-26Z`、boto3 1.37.38。这些是固定实验版本，不是生产安全版本推荐。MinIO 的发布标签与客户端政策命令可参见 [Server release](https://github.com/minio/minio/releases/tag/RELEASE.2025-04-22T22-12-26Z)、[Client release](https://github.com/minio/mc/releases/tag/RELEASE.2025-04-16T18-13-26Z)、[Policy CLI](https://docs.min.io/aistor/reference/cli/admin/mc-admin-policy/)（访问日期 2026-12-18）。
+实验镜像：PostgreSQL 16、MinIO `RELEASE.2025-09-07T16-13-09Z`、mc `RELEASE.2025-08-13T08-35-41Z`、boto3 1.37.38。这些是固定实验版本，不是生产安全版本推荐。公开镜像仓库拉取失败时不使用来源不明的镜像：实验下载官方 GitHub Release 的 Linux amd64 asset，校验发布的 SHA-256 和字节长度后构建本地镜像。MinIO 的发布标签与客户端政策命令可参见 [Server release](https://github.com/minio/minio/releases/tag/RELEASE.2025-09-07T16-13-09Z)、[Client release](https://github.com/minio/mc/releases/tag/RELEASE.2025-08-13T08-35-41Z)、[Policy CLI](https://docs.min.io/aistor/reference/cli/admin/mc-admin-policy/)（访问日期 2026-12-18）。
 
 CI 断言：两个真实 Docker 交付在受限 PG 登录下成功；直接 SQL 跨 schema 读写、SET ROLE、读全局目录、篡改 owner/配额/Profile、删除交付及在业务 schema 创建表全部失败；共享 Catalog 无过滤查询只能看见本租户，跨租户 INSERT 拒绝；真实 S3 跨前缀 GET/PUT、删除及桶列表请求返回 403；两个租户各自发布、重复发布和摘要校验成功；跨 scope、过期和篡改票据拒绝；合成的损坏对象不能被覆盖为有效交付。所有命令容器确认回收。
 

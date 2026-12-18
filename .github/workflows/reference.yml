@@ -609,6 +609,12 @@ jobs:
           echo $! > "$LAB_ROOT/model-a.pid"
           AGENT_FIXTURE_TOKEN="$AGENT_MODEL_B_KEY" AGENT_FIXTURE_MODEL="$AGENT_MODEL_B_NAME" nohup python reference/llm_http_fixture.py --port 8792 > "$LAB_ROOT/model-b.log" 2>&1 < /dev/null &
           echo $! > "$LAB_ROOT/model-b.pid"
+      - name: Fetch and verify official release binaries; build local object store image
+        run: |
+          python reference/fetch_artifact_store.py --output "$LAB_ROOT/object-bin"
+          docker build -t agent-artifact-store-ci -f reference/Dockerfile.artifact-store "$LAB_ROOT/object-bin"
+          docker image inspect --format '{{.Id}}' agent-artifact-store-ci
+          echo "AGENT_ARTIFACT_STORE_IMAGE=agent-artifact-store-ci" >> "$GITHUB_ENV"
       - name: Secure DB bootstrap, private MinIO namespace and independent broker
         run: |
           dc() { docker compose -p agent-secure-ci -f reference/compose.tenant-cluster.yaml -f reference/compose.secure-tenant-cluster.yaml "$@"; }
