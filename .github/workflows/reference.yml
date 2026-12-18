@@ -546,3 +546,120 @@ jobs:
               fi
             done
           fi
+
+  artifact-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s reference -p 'test_artifact_contract.py' -v
+
+  secure-tenant-artifact-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      AGENT_PG_PASSWORD: ci-only-admin-db-password
+      AGENT_NODE_A_CONTROL_TOKEN: ci-tenant-a-control-token-1234
+      AGENT_NODE_A_WORKER_TOKEN: ci-tenant-a-worker-token-12345
+      AGENT_NODE_B_CONTROL_TOKEN: ci-tenant-b-control-token-1234
+      AGENT_NODE_B_WORKER_TOKEN: ci-tenant-b-worker-token-12345
+      AGENT_MODEL_A_BASE_URL: http://127.0.0.1:8791/v1
+      AGENT_MODEL_B_BASE_URL: http://127.0.0.1:8792/v1
+      AGENT_MODEL_A_NAME: fixture-alpha
+      AGENT_MODEL_B_NAME: fixture-beta
+      AGENT_MODEL_A_KEY: ci-model-alpha-token
+      AGENT_MODEL_B_KEY: ci-model-beta-token
+      AGENT_TENANT_A_MAX_OUTSTANDING: '1'
+      AGENT_TENANT_B_MAX_OUTSTANDING: '2'
+      AGENT_TENANT_A_MAX_MODEL_REQUESTS: '6'
+      AGENT_TENANT_B_MAX_MODEL_REQUESTS: '7'
+      AGENT_RUNTIME_A_DB_PASSWORD: ci-only-runtime-alpha-password
+      AGENT_RUNTIME_B_DB_PASSWORD: ci-only-runtime-beta-password
+      AGENT_ARTIFACT_A_DB_PASSWORD: ci-only-artifact-alpha-password
+      AGENT_ARTIFACT_B_DB_PASSWORD: ci-only-artifact-beta-password
+      AGENT_S3_ROOT_USER: ci-s3-root-user
+      AGENT_S3_ROOT_PASSWORD: ci-only-minio-root-password
+      AGENT_S3_A_ACCESS: ci-artifact-alpha
+      AGENT_S3_A_SECRET: ci-only-minio-alpha-secret
+      AGENT_S3_B_ACCESS: ci-artifact-beta
+      AGENT_S3_B_SECRET: ci-only-minio-beta-secret
+      AGENT_ARTIFACT_TTL: '10'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build immutable image and prepare synthetic credentials
+        run: |
+          docker build -t agent-secure-command-ci -f reference/Dockerfile.command .
+          echo "AGENT_COMMAND_IMAGE_ID=$(docker image inspect --format '{{.Id}}' agent-secure-command-ci)" >> "$GITHUB_ENV"
+          echo "LAB_ROOT=$RUNNER_TEMP/agent-secure-command" >> "$GITHUB_ENV"
+          echo "AGENT_TENANT_GRANTS=$(python reference/tenant_fixture_grants.py)" >> "$GITHUB_ENV"
+          signing=$(python -c 'import secrets; print(secrets.token_urlsafe(32))')
+          echo "::add-mask::$signing"
+          echo "AGENT_ARTIFACT_SIGNING_KEY=$signing" >> "$GITHUB_ENV"
+      - name: Start two independent command Providers and local model protocols
+        run: |
+          python reference/command_cluster_lab.py --root "$LAB_ROOT" --node a --action start
+          python reference/command_cluster_lab.py --root "$LAB_ROOT" --node b --action start
+          AGENT_FIXTURE_TOKEN="$AGENT_MODEL_A_KEY" AGENT_FIXTURE_MODEL="$AGENT_MODEL_A_NAME" nohup python reference/llm_http_fixture.py --port 8791 > "$LAB_ROOT/model-a.log" 2>&1 < /dev/null &
+          echo $! > "$LAB_ROOT/model-a.pid"
+          AGENT_FIXTURE_TOKEN="$AGENT_MODEL_B_KEY" AGENT_FIXTURE_MODEL="$AGENT_MODEL_B_NAME" nohup python reference/llm_http_fixture.py --port 8792 > "$LAB_ROOT/model-b.log" 2>&1 < /dev/null &
+          echo $! > "$LAB_ROOT/model-b.pid"
+      - name: Fetch and verify official release binaries; build local object store image
+        run: |
+          python reference/fetch_artifact_store.py --output "$LAB_ROOT/object-bin"
+          docker build -t agent-artifact-store-ci -f reference/Dockerfile.artifact-store "$LAB_ROOT/object-bin"
+          docker image inspect --format '{{.Id}}' agent-artifact-store-ci
+          echo "AGENT_ARTIFACT_STORE_IMAGE=agent-artifact-store-ci" >> "$GITHUB_ENV"
+      - name: Secure DB bootstrap, private MinIO namespace and independent broker
+        run: |
+          dc() { docker compose -p agent-secure-ci -f reference/compose.tenant-cluster.yaml -f reference/compose.secure-tenant-cluster.yaml "$@"; }
+          dc config --quiet
+          dc up --build -d --scale worker-a=2 --scale worker-b=2
+      - name: Assert long-lived service identities and secret injection boundaries
+        run: |
+          dc() { docker compose -p agent-secure-ci -f reference/compose.tenant-cluster.yaml -f reference/compose.secure-tenant-cluster.yaml "$@"; }
+          docker inspect $(dc ps -a -q) | python -c 'import json,os,sys; cs=json.load(sys.stdin); roles=set()
+          for c in cs:
+              role=c["Config"]["Labels"]["com.docker.compose.service"]; roles.add(role); env=dict(e.split("=",1) for e in c["Config"]["Env"] if "=" in e)
+              if role.startswith(("worker-","control-","monitor-")):
+                  n=role[-1].upper(); tenant="alpha" if n=="A" else "beta"; assert "user=agent_runtime_"+tenant in env["AGENT_PG_DSN"] and env["PGPASSWORD"]==os.environ["AGENT_RUNTIME_"+n+"_DB_PASSWORD"]; assert all(not k.startswith(("AGENT_ARTIFACT_","AGENT_S3_","MINIO_","AWS_")) for k in env)
+                  assert ("AGENT_MODEL_API_KEY" in env)==role.startswith("worker-")
+              if role in ("gateway","broker"): assert not env.get("PGPASSWORD") and "user=agent " not in env["AGENT_PG_DSN"] and "AGENT_MODEL_API_KEY" not in env and "AGENT_CLUSTER_TOKENS" not in env
+              if role=="gateway": assert "AGENT_ARTIFACT_S3_CREDENTIALS" not in env and "AGENT_ARTIFACT_DB_PASSWORDS" not in env
+              if role=="broker": assert "AGENT_ARTIFACT_S3_CREDENTIALS" in env and "AGENT_ARTIFACT_DB_PASSWORDS" in env and not any(k.startswith(("MINIO_ROOT","AGENT_S3_ROOT","AGENT_RUNTIME_DB")) for k in env)
+          assert {"gateway","broker","worker-a","worker-b","object-store","object-init"}.issubset(roles); print("Restricted DB logins and exclusive broker storage credentials verified")'
+      - name: Real Docker delivery, authorized S3 publication, expired and cross-scope tickets
+        run: |
+          python reference/smoke_secure_tenant_cluster.py
+          dc() { docker compose -p agent-secure-ci -f reference/compose.tenant-cluster.yaml -f reference/compose.secure-tenant-cluster.yaml "$@"; }
+          for n in a b; do
+            dc exec -T "worker-$n" python -m unittest discover -s /app/reference -p 'test_secure_db.py' -v
+          done
+          dc exec -T broker python -m unittest discover -s /app/reference -p 'test_artifact_storage.py' -v
+          for n in a b; do
+            id=$(python -c 'import sqlite3,sys; c=sqlite3.connect(sys.argv[1]); print(c.execute("select identity from config").fetchone()[0])' "$LAB_ROOT/$n/commands.sqlite3")
+            test -z "$(docker ps -aq --filter "label=agent.command.provider=$id")"
+          done
+      - if: failure()
+        run: |
+          docker compose -p agent-secure-ci -f reference/compose.tenant-cluster.yaml -f reference/compose.secure-tenant-cluster.yaml logs --no-color --tail=100
+          tail -n 100 "$LAB_ROOT"/*.log || true
+      - if: always()
+        run: |
+          docker compose -p agent-secure-ci -f reference/compose.tenant-cluster.yaml -f reference/compose.secure-tenant-cluster.yaml down -v || true
+          if [ -n "$LAB_ROOT" ]; then
+            for n in a b; do
+              if [ -f "$LAB_ROOT/model-$n.pid" ]; then kill "$(cat "$LAB_ROOT/model-$n.pid")" || true; fi
+              python reference/command_cluster_lab.py --root "$LAB_ROOT" --node "$n" --action stop || true
+              if [ -f "$LAB_ROOT/$n/commands.sqlite3" ]; then
+                id=$(python -c 'import sqlite3,sys; c=sqlite3.connect(sys.argv[1]); print(c.execute("select identity from config").fetchone()[0])' "$LAB_ROOT/$n/commands.sqlite3")
+                ids=$(docker ps -aq --filter "label=agent.command.provider=$id")
+                if [ -n "$ids" ]; then docker rm -f $ids; fi
+              fi
+            done
+          fi

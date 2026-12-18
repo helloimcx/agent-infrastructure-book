@@ -91,6 +91,7 @@ def main():
         pair=list(pool.map(lambda r:wait("beta",r[1]["run_id"],"failed"),replies))
     assert sorted(t["usage"]["reserved_calls"] for t in pair)==[0,1],pair
     print("Alpha quota exhausted independently; beta last model request admitted exactly once across two Runs",flush=True)
+    return a,b
 
 
 if __name__=="__main__":main()

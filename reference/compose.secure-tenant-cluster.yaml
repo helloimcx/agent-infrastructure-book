@@ -1,0 +1,110 @@
+# Apply after compose.tenant-cluster.yaml on a NEW, dedicated database/volumes.
+# Only init roles use PG admin; every long-lived runtime/broker has restricted logins.
+x-db-a: &db-a
+  AGENT_PG_DSN: "host=127.0.0.1 port=${AGENT_TENANT_PG_PORT:-55433} dbname=agent user=agent_runtime_alpha connect_timeout=5"
+  PGPASSWORD: "${AGENT_RUNTIME_A_DB_PASSWORD:?set role password}"
+x-db-b: &db-b
+  AGENT_PG_DSN: "host=127.0.0.1 port=${AGENT_TENANT_PG_PORT:-55433} dbname=agent user=agent_runtime_beta connect_timeout=5"
+  PGPASSWORD: "${AGENT_RUNTIME_B_DB_PASSWORD:?set role password}"
+services:
+  init-a:
+    entrypoint: ["python","/app/reference/secure_tenant_service.py"]
+    environment:
+      AGENT_SECURITY_BOOTSTRAP: "1"
+      AGENT_RUNTIME_DB_PASSWORD: "${AGENT_RUNTIME_A_DB_PASSWORD:?set role password}"
+      AGENT_ARTIFACT_DB_PASSWORD: "${AGENT_ARTIFACT_A_DB_PASSWORD:?set broker role password}"
+  init-b:
+    entrypoint: ["python","/app/reference/secure_tenant_service.py"]
+    environment:
+      AGENT_SECURITY_BOOTSTRAP: "1"
+      AGENT_RUNTIME_DB_PASSWORD: "${AGENT_RUNTIME_B_DB_PASSWORD:?set role password}"
+      AGENT_ARTIFACT_DB_PASSWORD: "${AGENT_ARTIFACT_B_DB_PASSWORD:?set broker role password}"
+  gateway:
+    entrypoint: ["python","/app/reference/secure_tenant_service.py"]
+    environment:
+      AGENT_PG_DSN: "host=127.0.0.1 port=${AGENT_TENANT_PG_PORT:-55433} dbname=agent connect_timeout=5"
+      PGPASSWORD: ""
+      AGENT_RUNTIME_DB_PASSWORDS: '{"alpha":"${AGENT_RUNTIME_A_DB_PASSWORD:?set role password}","beta":"${AGENT_RUNTIME_B_DB_PASSWORD:?set role password}"}'
+  worker-a:
+    entrypoint: ["python","/app/reference/secure_tenant_service.py"]
+    environment: *db-a
+  control-a:
+    entrypoint: ["python","/app/reference/secure_tenant_service.py"]
+    environment: *db-a
+  monitor-a:
+    entrypoint: ["python","/app/reference/secure_tenant_service.py"]
+    environment: *db-a
+  worker-b:
+    entrypoint: ["python","/app/reference/secure_tenant_service.py"]
+    environment: *db-b
+  control-b:
+    entrypoint: ["python","/app/reference/secure_tenant_service.py"]
+    environment: *db-b
+  monitor-b:
+    entrypoint: ["python","/app/reference/secure_tenant_service.py"]
+    environment: *db-b
+  object-store:
+    image: "${AGENT_ARTIFACT_STORE_IMAGE:?build verified local MinIO image}"
+    pull_policy: never
+    command: ["server","/data","--address",":9000","--console-address",":9001"]
+    environment:
+      MINIO_ROOT_USER: "${AGENT_S3_ROOT_USER:?set local bootstrap user}"
+      MINIO_ROOT_PASSWORD: "${AGENT_S3_ROOT_PASSWORD:?set local bootstrap password}"
+    ports: ["127.0.0.1:9009:9000"]
+    volumes: ["artifact-data:/data"]
+  object-init:
+    image: "${AGENT_ARTIFACT_STORE_IMAGE:?build verified local MinIO image}"
+    pull_policy: never
+    network_mode: host
+    entrypoint: ["/bin/sh","-ec"]
+    environment:
+      ROOT_USER: "${AGENT_S3_ROOT_USER:?set local bootstrap user}"
+      ROOT_PASSWORD: "${AGENT_S3_ROOT_PASSWORD:?set local bootstrap password}"
+      A_ACCESS: "${AGENT_S3_A_ACCESS:?set alpha access key}"
+      A_SECRET: "${AGENT_S3_A_SECRET:?set alpha secret key}"
+      B_ACCESS: "${AGENT_S3_B_ACCESS:?set beta access key}"
+      B_SECRET: "${AGENT_S3_B_SECRET:?set beta secret key}"
+    command:
+      - |
+        for i in $$(seq 1 45); do
+          if mc alias set local http://127.0.0.1:9009 "$$ROOT_USER" "$$ROOT_PASSWORD" >/dev/null 2>&1 && mc ls local >/dev/null 2>&1; then break; fi
+          sleep 1
+        done
+        mc mb --ignore-existing local/agent-artifacts
+        mc anonymous set none local/agent-artifacts
+        for t in alpha beta; do
+          if [ "$$t" = alpha ]; then access="$$A_ACCESS"; secret="$$A_SECRET"; else access="$$B_ACCESS"; secret="$$B_SECRET"; fi
+          printf '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Action":["s3:GetObject","s3:PutObject"],"Resource":["arn:aws:s3:::agent-artifacts/deliveries/%s/*"]}]}' "$$t" > /tmp/tenant-policy.json
+          mc admin user add local "$$access" "$$secret" >/dev/null
+          mc admin policy create local "artifact-$$t" /tmp/tenant-policy.json >/dev/null
+          mc admin policy attach local "artifact-$$t" --user "$$access" >/dev/null
+        done
+    depends_on:
+      object-store:
+        condition: service_started
+  broker:
+    build:
+      context: ..
+      dockerfile: reference/Dockerfile
+    network_mode: host
+    entrypoint: ["python","/app/reference/artifact_broker.py"]
+    environment:
+      AGENT_PG_DSN: "host=127.0.0.1 port=${AGENT_TENANT_PG_PORT:-55433} dbname=agent connect_timeout=5"
+      AGENT_TENANT_GRANTS: "${AGENT_TENANT_GRANTS:?set hashed scope grants}"
+      AGENT_ARTIFACT_DB_PASSWORDS: '{"alpha":"${AGENT_ARTIFACT_A_DB_PASSWORD:?set broker role password}","beta":"${AGENT_ARTIFACT_B_DB_PASSWORD:?set broker role password}"}'
+      AGENT_ARTIFACT_S3_CREDENTIALS: '{"alpha":{"access_key":"${AGENT_S3_A_ACCESS:?set alpha access key}","secret_key":"${AGENT_S3_A_SECRET:?set alpha secret key}"},"beta":{"access_key":"${AGENT_S3_B_ACCESS:?set beta access key}","secret_key":"${AGENT_S3_B_SECRET:?set beta secret key}"}}'
+      AGENT_ARTIFACT_S3_ENDPOINT: http://127.0.0.1:9009
+      AGENT_ALLOW_LOCAL_S3_HTTP: "1"
+      AGENT_ARTIFACT_BUCKET: agent-artifacts
+      AGENT_ARTIFACT_SIGNING_KEY: "${AGENT_ARTIFACT_SIGNING_KEY:?set base64url signing key}"
+      AGENT_ARTIFACT_TTL: "${AGENT_ARTIFACT_TTL:-60}"
+    depends_on:
+      init-a:
+        condition: service_completed_successfully
+      init-b:
+        condition: service_completed_successfully
+      object-init:
+        condition: service_completed_successfully
+    restart: on-failure
+volumes:
+  artifact-data:
