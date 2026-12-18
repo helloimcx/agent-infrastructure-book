@@ -352,6 +352,10 @@ export default defineConfig({
             {
               "text": "12.24 Multi-tenant Cloud Agent",
               "link": "/handbook/12-hands-on/multi-tenant-command-agent"
+            },
+            {
+              "text": "12.25 Security & Artifact Infrastructure",
+              "link": "/handbook/12-hands-on/secure-artifact-infrastructure"
             }
           ]
         }

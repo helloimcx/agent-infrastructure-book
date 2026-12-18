@@ -45,13 +45,13 @@ def gateway(dsn,bind,port):
                      authenticate=grants.authenticate,scoped_store_factory=factory) as server:server.serve_forever()
 
 
-def main():
+def main(load=load_cell,initialize=initialize_tenant,serve_gateway=gateway):
     p=argparse.ArgumentParser();p.add_argument("--role",required=True,choices=("init","gateway","worker","control","monitor","status"));p.add_argument("--allow-insecure-http",action="store_true");p.add_argument("--bind",default="127.0.0.1");p.add_argument("--port",type=int,default=8765)
     a=p.parse_args();dsn=os.environ["AGENT_PG_DSN"]
-    if a.role=="gateway":gateway(dsn,a.bind,a.port);return
+    if a.role=="gateway":serve_gateway(dsn,a.bind,a.port);return
     tenant=identifier(os.environ["AGENT_TENANT"])
     if a.role=="status":
-        cell,_,_=load_cell(dsn,tenant)
+        cell,_,_=load(dsn,tenant)
         with closing(ClusterControl(dsn,cell.schema,cell.cluster_id)) as control:print(json.dumps(control.nodes(),indent=2))
         return
     nodes=specs(json.loads(os.environ["AGENT_CLUSTER_NODES"]),a.allow_insecure_http)
@@ -62,8 +62,8 @@ def main():
             max_calls=int(os.getenv("AGENT_MODEL_MAX_CALLS","12")),token_threshold=int(os.getenv("AGENT_MODEL_TOKEN_THRESHOLD","20000")),
             max_completion_tokens=int(os.getenv("AGENT_MODEL_MAX_COMPLETION_TOKENS","1024")),max_context_bytes=int(os.getenv("AGENT_MODEL_MAX_CONTEXT_BYTES","131072")))
         cell=Cell(tenant,os.environ["AGENT_CLUSTER_ID"],profile.version,int(os.environ["AGENT_TENANT_MAX_OUTSTANDING"]),int(os.environ["AGENT_TENANT_MAX_MODEL_REQUESTS"]))
-        initialize_tenant(dsn,cell,profile,discover_commands(nodes,tokens,profile.image_id,a.allow_insecure_http));return
-    cell,bindings,profile=load_cell(dsn,tenant)
+        initialize(dsn,cell,profile,discover_commands(nodes,tokens,profile.image_id,a.allow_insecure_http));return
+    cell,bindings,profile=load(dsn,tenant)
     if (cell.cluster_id,profile.image_id)!=(os.environ["AGENT_CLUSTER_ID"],os.environ["AGENT_COMMAND_IMAGE_ID"]) or [NodeSpec(b.node_id,b.url,b.capacity) for b in bindings]!=nodes:raise ValueError("cell inventory mismatch")
     with ExitStack() as stack:
         control=stack.enter_context(closing(ClusterControl(dsn,cell.schema,cell.cluster_id)))
