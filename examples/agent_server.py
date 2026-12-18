@@ -17,6 +17,10 @@ from persistent_runtime import LostLease, RuntimeStore
 MAX_BODY = 16384
 MAX_GOAL = 4096
 
+class QuotaExceeded(ValueError):
+    pass
+
+
 class Conflict(ValueError):
     pass
 
@@ -192,11 +196,13 @@ def unique_json_pairs(pairs):
         obj[k]=v
     return obj
 
-def make_server(path, token, port=8765, store_factory=AgentStore, bind_host="127.0.0.1", submit_handler=None, max_run_body=MAX_BODY):
-    if not isinstance(token,str) or not token or not token.isascii():
-        raise ValueError("non-empty ASCII demo token required")
-    with closing(store_factory(path)):
-        pass
+def make_server(path, token, port=8765, store_factory=AgentStore, bind_host="127.0.0.1", submit_handler=None, max_run_body=MAX_BODY, authenticate=None, scoped_store_factory=None):
+    if (authenticate is None)!=(scoped_store_factory is None):raise ValueError("scoped auth and store must be paired")
+    if authenticate is None:
+        if not isinstance(token,str) or not token or not token.isascii():
+            raise ValueError("non-empty ASCII demo token required")
+        with closing(store_factory(path)):
+            pass
 
     class Handler(BaseHTTPRequestHandler):
         def setup(self):
@@ -223,17 +229,23 @@ def make_server(path, token, port=8765, store_factory=AgentStore, bind_host="127
 
         def authorized(self):
             value = self.headers.get("Authorization","")
-            if hmac.compare_digest(value.encode("utf-8"),("Bearer "+token).encode("utf-8")):
+            if authenticate is not None:
+                self.principal=authenticate(value)
+                if self.principal is not None:return True
+            elif hmac.compare_digest(value.encode("utf-8"),("Bearer "+token).encode("utf-8")):
                 return True
             self.send_json(401,{"error":"unauthorized"})
             return False
+
+        def request_store(self):
+            return scoped_store_factory(self.principal) if authenticate is not None else store_factory(path)
 
         def do_POST(self):
             if not self.authorized():
                 return
             path_parts = urlsplit(self.path).path.strip("/").split("/")
             if len(path_parts)==3 and path_parts[0]=="runs" and path_parts[2] in ("approve","cancel"):
-                with closing(store_factory(path)) as store:
+                with closing(self.request_store()) as store:
                     run_id,action = path_parts[1:]
                     if store.task(run_id) is None:
                         self.send_json(404,{"error":"not found"})
@@ -274,9 +286,11 @@ def make_server(path, token, port=8765, store_factory=AgentStore, bind_host="127
                 self.send_json(400,{"error":"invalid goal, length or idempotency key"})
                 return
             try:
-                with closing(store_factory(path)) as store:
+                with closing(self.request_store()) as store:
                     run_id,created = (submit_handler(store,key,goal,gated,data) if submit_handler else store.submit_task(key,goal,gated))
                     self.send_json(202 if created else 200,store.task(run_id))
+            except QuotaExceeded:
+                self.send_json(429,{"error":"tenant outstanding run quota exhausted"})
             except Conflict:
                 self.send_json(409,{"error":"idempotency conflict"})
             except (ValueError,KeyError,TypeError,UnicodeError):
@@ -291,7 +305,7 @@ def make_server(path, token, port=8765, store_factory=AgentStore, bind_host="127
                 self.send_json(404,{"error":"not found"})
                 return
             run_id = parts[1]
-            with closing(store_factory(path)) as store:
+            with closing(self.request_store()) as store:
                 task = store.task(run_id)
                 if task is None:
                     self.send_json(404,{"error":"not found"})

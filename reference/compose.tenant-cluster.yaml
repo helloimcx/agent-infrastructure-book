@@ -1,0 +1,168 @@
+# Linux-only reference lab: two fixed cells; never use a shared provider across cells.
+x-app: &app
+  build:
+    context: ..
+    dockerfile: reference/Dockerfile
+  entrypoint: ["python","/app/reference/tenant_command_service.py"]
+  network_mode: host
+  environment: &app-env
+    AGENT_PG_DSN: "host=127.0.0.1 port=${AGENT_TENANT_PG_PORT:-55433} dbname=agent user=agent connect_timeout=5"
+    PGPASSWORD: "${AGENT_PG_PASSWORD:?set password}"
+x-a: &cell-a
+  <<: *app-env
+  AGENT_TENANT: "alpha"
+  AGENT_CLUSTER_ID: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  AGENT_COMMAND_IMAGE_ID: "${AGENT_COMMAND_IMAGE_ID:?build trusted image}"
+  AGENT_CLUSTER_NODES: '[{"node_id":"node-a","url":"http://127.0.0.1:8781","capacity":1}]'
+x-control-a: &control-a
+  <<: *cell-a
+  AGENT_CLUSTER_TOKENS: '{"node-a":"${AGENT_NODE_A_CONTROL_TOKEN:?set control token}"}'
+x-worker-a: &worker-a
+  <<: *cell-a
+  AGENT_CLUSTER_TOKENS: '{"node-a":"${AGENT_NODE_A_WORKER_TOKEN:?set worker token}"}'
+x-b: &cell-b
+  <<: *app-env
+  AGENT_TENANT: "beta"
+  AGENT_CLUSTER_ID: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  AGENT_COMMAND_IMAGE_ID: "${AGENT_COMMAND_IMAGE_ID:?build trusted image}"
+  AGENT_CLUSTER_NODES: '[{"node_id":"node-b","url":"http://127.0.0.1:8782","capacity":1}]'
+x-control-b: &control-b
+  <<: *cell-b
+  AGENT_CLUSTER_TOKENS: '{"node-b":"${AGENT_NODE_B_CONTROL_TOKEN:?set control token}"}'
+x-worker-b: &worker-b
+  <<: *cell-b
+  AGENT_CLUSTER_TOKENS: '{"node-b":"${AGENT_NODE_B_WORKER_TOKEN:?set worker token}"}'
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: agent
+      POSTGRES_USER: agent
+      POSTGRES_PASSWORD: "${AGENT_PG_PASSWORD:?set password}"
+    ports: ["127.0.0.1:${AGENT_TENANT_PG_PORT:-55433}:5432"]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U agent -d agent"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  gateway:
+    <<: *app
+    command: ["--role","gateway"]
+    environment:
+      <<: *app-env
+      AGENT_TENANT_GRANTS: "${AGENT_TENANT_GRANTS:?set hashed scope grants}"
+    depends_on:
+      init-a:
+        condition: service_completed_successfully
+      init-b:
+        condition: service_completed_successfully
+    restart: on-failure
+  init-a:
+    <<: *app
+    command: ["--role","init","--allow-insecure-http"]
+    environment:
+      <<: *control-a
+      AGENT_MODEL_BASE_URL: "${AGENT_MODEL_A_BASE_URL:?set model URL}"
+      AGENT_MODEL_NAME: "${AGENT_MODEL_A_NAME:?set model name}"
+      AGENT_TENANT_MAX_OUTSTANDING: "${AGENT_TENANT_A_MAX_OUTSTANDING:-1}"
+      AGENT_TENANT_MAX_MODEL_REQUESTS: "${AGENT_TENANT_A_MAX_MODEL_REQUESTS:-6}"
+    depends_on:
+      db:
+        condition: service_healthy
+  cas-init-a:
+    <<: *app
+    network_mode: none
+    environment: {}
+    user: "0:0"
+    cap_drop: ["ALL"]
+    cap_add: ["CHOWN","FOWNER"]
+    entrypoint: ["sh","-c","chmod 0700 /cas && chown 10001:10001 /cas"]
+    volumes: ["cas-a:/cas"]
+  worker-a:
+    <<: *app
+    command: ["--role","worker","--allow-insecure-http"]
+    environment:
+      <<: *worker-a
+      AGENT_MODEL_API_KEY: "${AGENT_MODEL_A_KEY:?set worker credential}"
+      AGENT_CONFIRM_LIVE: "${AGENT_CONFIRM_LIVE:-0}"
+      AGENT_MANAGED_CAS: /cas
+    volumes: ["cas-a:/cas"]
+    depends_on:
+      init-a:
+        condition: service_completed_successfully
+      cas-init-a:
+        condition: service_completed_successfully
+    restart: on-failure
+  control-a:
+    <<: *app
+    command: ["--role","control","--allow-insecure-http"]
+    environment: *control-a
+    depends_on:
+      init-a:
+        condition: service_completed_successfully
+    restart: on-failure
+  monitor-a:
+    <<: *app
+    command: ["--role","monitor","--allow-insecure-http"]
+    environment: *worker-a
+    depends_on:
+      init-a:
+        condition: service_completed_successfully
+    restart: on-failure
+  init-b:
+    <<: *app
+    command: ["--role","init","--allow-insecure-http"]
+    environment:
+      <<: *control-b
+      AGENT_MODEL_BASE_URL: "${AGENT_MODEL_B_BASE_URL:?set model URL}"
+      AGENT_MODEL_NAME: "${AGENT_MODEL_B_NAME:?set model name}"
+      AGENT_TENANT_MAX_OUTSTANDING: "${AGENT_TENANT_B_MAX_OUTSTANDING:-1}"
+      AGENT_TENANT_MAX_MODEL_REQUESTS: "${AGENT_TENANT_B_MAX_MODEL_REQUESTS:-20}"
+    depends_on:
+      db:
+        condition: service_healthy
+  cas-init-b:
+    <<: *app
+    network_mode: none
+    environment: {}
+    user: "0:0"
+    cap_drop: ["ALL"]
+    cap_add: ["CHOWN","FOWNER"]
+    entrypoint: ["sh","-c","chmod 0700 /cas && chown 10001:10001 /cas"]
+    volumes: ["cas-b:/cas"]
+  worker-b:
+    <<: *app
+    command: ["--role","worker","--allow-insecure-http"]
+    environment:
+      <<: *worker-b
+      AGENT_MODEL_API_KEY: "${AGENT_MODEL_B_KEY:?set worker credential}"
+      AGENT_CONFIRM_LIVE: "${AGENT_CONFIRM_LIVE:-0}"
+      AGENT_MANAGED_CAS: /cas
+    volumes: ["cas-b:/cas"]
+    depends_on:
+      init-b:
+        condition: service_completed_successfully
+      cas-init-b:
+        condition: service_completed_successfully
+    restart: on-failure
+  control-b:
+    <<: *app
+    command: ["--role","control","--allow-insecure-http"]
+    environment: *control-b
+    depends_on:
+      init-b:
+        condition: service_completed_successfully
+    restart: on-failure
+  monitor-b:
+    <<: *app
+    command: ["--role","monitor","--allow-insecure-http"]
+    environment: *worker-b
+    depends_on:
+      init-b:
+        condition: service_completed_successfully
+    restart: on-failure
+volumes:
+  pgdata:
+  cas-a:
+  cas-b:

@@ -19,6 +19,7 @@
 - [12.21 Production-oriented Sandbox Provider：受控命令与容器回收](./production-command-provider.md)
 - [12.22 Unified Cloud Coding Agent：从任务接收到容器回收](./unified-command-cluster.md)
 - [12.23 LLM 驱动的项目交付与证据门禁](./llm-command-agent.md)
+- [12.24 多租户 Cloud Agent：Cell 调度与授权](./multi-tenant-command-agent.md)
 
 ## 12.1 最小 Harness：先验证软件契约
 

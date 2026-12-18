@@ -348,6 +348,10 @@ export default defineConfig({
             {
               "text": "12.23 LLM-driven project delivery",
               "link": "/handbook/12-hands-on/llm-command-agent"
+            },
+            {
+              "text": "12.24 Multi-tenant Cloud Agent",
+              "link": "/handbook/12-hands-on/multi-tenant-command-agent"
             }
           ]
         }

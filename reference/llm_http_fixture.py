@@ -1,4 +1,5 @@
 """Local deterministic HTTP protocol fixture, NOT a real language model."""
+import argparse
 import json
 import os
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
@@ -21,7 +22,7 @@ def reply(data):
     goal=history[0]["content"];rounds=sum(m["role"]=="assistant" for m in history)
     results=[json.loads(m["content"]) for m in history if m["role"]=="tool"]
     assert {t["function"]["name"] for t in data["tools"]}=={"workspace_manifest","workspace_read","workspace_write","workspace_check_python","workspace_run_command"}
-    assert data["stream"] is False and data["model"]=="local-fixture"
+    assert data["stream"] is False and data["model"]==os.getenv("AGENT_FIXTURE_MODEL","local-fixture")
     def call(name,**args):
         return {"id":f"r{rounds}-{name}"+("-"+args["path"] if "path" in args else ""),
                 "type":"function","function":{"name":name,"arguments":json.dumps(args)}}
@@ -58,7 +59,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(401);return
         try:
             n=int(self.headers["Content-Length"]);assert 0<n<=262144
-            raw=self.rfile.read(n);assert b"ci-model-token" not in raw
+            raw=self.rfile.read(n);assert os.getenv("AGENT_FIXTURE_TOKEN","ci-model-token").encode("ascii") not in raw
             data=json.loads(raw);reason,msg=reply(data)
             response={"id":"fixture-response","choices":[{"finish_reason":reason,"message":msg}],
                       "usage":{"prompt_tokens":23,"completion_tokens":7,"total_tokens":30}}
@@ -70,4 +71,5 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__=="__main__":
-    with ThreadingHTTPServer(("127.0.0.1",8791),Handler) as s:s.serve_forever()
+    p=argparse.ArgumentParser();p.add_argument("--port",type=int,default=8791);a=p.parse_args()
+    with ThreadingHTTPServer(("127.0.0.1",a.port),Handler) as s:s.serve_forever()
