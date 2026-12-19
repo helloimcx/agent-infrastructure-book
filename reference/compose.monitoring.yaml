@@ -1,0 +1,19 @@
+# Optional lab-only dashboards. Both endpoints are bound to loopback.
+services:
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    network_mode: host
+    command: ["--config.file=/etc/prometheus/prometheus.yml","--storage.tsdb.path=/prometheus","--storage.tsdb.retention.time=7d","--web.listen-address=127.0.0.1:9090"]
+    volumes: ["./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro","./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro","metrics-data:/prometheus"]
+  grafana:
+    image: grafana/grafana:11.3.0
+    network_mode: host
+    environment:
+      GF_SERVER_HTTP_ADDR: "127.0.0.1"
+      GF_SECURITY_ADMIN_PASSWORD: "${AGENT_GRAFANA_PASSWORD:?set lab dashboard admin password}"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+    volumes: ["./monitoring/provisioning:/etc/grafana/provisioning:ro","./monitoring/dashboards:/var/lib/grafana/dashboards:ro","grafana-data:/var/lib/grafana"]
+volumes:
+  metrics-data:
+  grafana-data:

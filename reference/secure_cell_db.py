@@ -12,7 +12,7 @@ CATALOG="agent_artifacts"
 
 
 def role_for(tenant,kind):
-    if kind not in ("runtime","artifact","gc","model","identity"):raise ValueError("invalid role kind")
+    if kind not in ("runtime","artifact","gc","model","identity","observer","reconciler","recovery"):raise ValueError("invalid role kind")
     return "agent_"+kind+"_"+identifier(tenant)
 
 

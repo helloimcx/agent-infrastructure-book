@@ -53,6 +53,7 @@
 - [x] Secure Artifact Cell：独立 PG 非所有者角色、共享制品 Catalog RLS、真实 MinIO 前缀 ACL、条件发布与摘要回读、短期 scope-bound 票据（专用双 Cell lab；静态凭据、非 STS）
 - [x] Production Lifecycle 参考实现：持久发布/退役意图、票据保护窗口、独立 GC 身份、精确 key 回收与 tombstone、授权交付恢复为新 Run（真实 CI 结果以 workflow 为准；非 VM checkpoint）
 - [x] Secret & Identity 参考实现：Cell 级 Model Broker、无供应商 key Worker、单次 reservation capability、代际撤销与审计、隔离 PG 角色（本地 HTTP fixture，非真实 workload attestation/STS/KMS；CI 结果以 workflow 为准）
+- [x] Observability & Reconciliation 参考实现：Cell 级 metadata exporter、有限 Prometheus 标签、关联时间线、持久案件和证据 revision、人工终止模型不确定 Run 与仅查询原命令回执（CI 结果以 workflow 为准；非 OTLP/真实账单对账）
 - [ ] 真实 LLM live 验证与细粒度数据库身份、Secret/STS/KMS 与制品生命周期、真实云供应商及对象存储验证、真实云 Sandbox 生命周期及 LLM live 验证、跨主机故障演练与人工核对后安全恢复；多 Profile 和租户隔离
 - [ ] 完整实现 Agent Server 与真实 Sandbox 集成，开展集群故障实验
 - [ ] 全书技术编辑与事实核查、版本发布
