@@ -1,0 +1,106 @@
+# Fourth override: only each independent model broker gets its supplier key.
+services:
+  init-a:
+    entrypoint: ["python","/app/reference/identity_tenant_service.py"]
+    environment:
+      AGENT_MODEL_DB_PASSWORD: "${AGENT_MODEL_A_DB_PASSWORD:?set model db role password}"
+      AGENT_IDENTITY_DB_PASSWORD: "${AGENT_IDENTITY_A_DB_PASSWORD:?set identity db role password}"
+  init-b:
+    entrypoint: ["python","/app/reference/identity_tenant_service.py"]
+    environment:
+      AGENT_MODEL_DB_PASSWORD: "${AGENT_MODEL_B_DB_PASSWORD:?set model db role password}"
+      AGENT_IDENTITY_DB_PASSWORD: "${AGENT_IDENTITY_B_DB_PASSWORD:?set identity db role password}"
+  worker-a:
+    entrypoint: ["python","/app/reference/identity_tenant_service.py"]
+    environment:
+      AGENT_MODEL_API_KEY: ""
+      AGENT_MODEL_BROKER_URL: http://127.0.0.1:8767
+      AGENT_WORKLOAD_BOOTSTRAP: "${AGENT_WORKLOAD_A_BOOTSTRAP:?set workload credential}"
+    depends_on:
+      model-broker-a:
+        condition: service_healthy
+  worker-b:
+    entrypoint: ["python","/app/reference/identity_tenant_service.py"]
+    environment:
+      AGENT_MODEL_API_KEY: ""
+      AGENT_MODEL_BROKER_URL: http://127.0.0.1:8768
+      AGENT_WORKLOAD_BOOTSTRAP: "${AGENT_WORKLOAD_B_BOOTSTRAP:?set workload credential}"
+    depends_on:
+      model-broker-b:
+        condition: service_healthy
+  model-broker-a:
+    build:
+      context: ..
+      dockerfile: reference/Dockerfile
+    network_mode: host
+    entrypoint: ["python","/app/reference/model_secret_broker.py"]
+    command: ["--port","8767"]
+    environment:
+      AGENT_PG_DSN: "host=127.0.0.1 port=${AGENT_TENANT_PG_PORT:-55433} dbname=agent user=agent_model_alpha connect_timeout=5"
+      PGPASSWORD: "${AGENT_MODEL_A_DB_PASSWORD:?set model db role password}"
+      AGENT_TENANT: alpha
+      AGENT_MODEL_API_KEY: "${AGENT_MODEL_A_KEY:?set upstream credential}"
+      AGENT_WORKLOAD_BOOTSTRAP_HASH: "${AGENT_WORKLOAD_A_BOOTSTRAP_HASH:?set hashed workload credential}"
+      AGENT_WORKLOAD_TTL: "${AGENT_WORKLOAD_TTL:-30}"
+      AGENT_CONFIRM_LIVE: "${AGENT_CONFIRM_LIVE:-0}"
+    depends_on:
+      init-a:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD","python","-c","from urllib.request import urlopen; assert urlopen('http://127.0.0.1:8767/health',timeout=2).status==200"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+    restart: on-failure
+  model-broker-b:
+    build:
+      context: ..
+      dockerfile: reference/Dockerfile
+    network_mode: host
+    entrypoint: ["python","/app/reference/model_secret_broker.py"]
+    command: ["--port","8768"]
+    environment:
+      AGENT_PG_DSN: "host=127.0.0.1 port=${AGENT_TENANT_PG_PORT:-55433} dbname=agent user=agent_model_beta connect_timeout=5"
+      PGPASSWORD: "${AGENT_MODEL_B_DB_PASSWORD:?set model db role password}"
+      AGENT_TENANT: beta
+      AGENT_MODEL_API_KEY: "${AGENT_MODEL_B_KEY:?set upstream credential}"
+      AGENT_WORKLOAD_BOOTSTRAP_HASH: "${AGENT_WORKLOAD_B_BOOTSTRAP_HASH:?set hashed workload credential}"
+      AGENT_WORKLOAD_TTL: "${AGENT_WORKLOAD_TTL:-30}"
+      AGENT_CONFIRM_LIVE: "${AGENT_CONFIRM_LIVE:-0}"
+    depends_on:
+      init-b:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD","python","-c","from urllib.request import urlopen; assert urlopen('http://127.0.0.1:8768/health',timeout=2).status==200"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+    restart: on-failure
+  identity-a:
+    profiles: ["maintenance"]
+    build:
+      context: ..
+      dockerfile: reference/Dockerfile
+    network_mode: host
+    entrypoint: ["python","/app/reference/identity_operator.py"]
+    environment:
+      AGENT_PG_DSN: "host=127.0.0.1 port=${AGENT_TENANT_PG_PORT:-55433} dbname=agent user=agent_identity_alpha connect_timeout=5"
+      PGPASSWORD: "${AGENT_IDENTITY_A_DB_PASSWORD:?set identity db role password}"
+      AGENT_TENANT: alpha
+    depends_on:
+      init-a:
+        condition: service_completed_successfully
+  identity-b:
+    profiles: ["maintenance"]
+    build:
+      context: ..
+      dockerfile: reference/Dockerfile
+    network_mode: host
+    entrypoint: ["python","/app/reference/identity_operator.py"]
+    environment:
+      AGENT_PG_DSN: "host=127.0.0.1 port=${AGENT_TENANT_PG_PORT:-55433} dbname=agent user=agent_identity_beta connect_timeout=5"
+      PGPASSWORD: "${AGENT_IDENTITY_B_DB_PASSWORD:?set identity db role password}"
+      AGENT_TENANT: beta
+    depends_on:
+      init-b:
+        condition: service_completed_successfully

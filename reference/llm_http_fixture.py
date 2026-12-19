@@ -29,6 +29,8 @@ def reply(data):
     def batch(*calls):return "tool_calls",{"role":"assistant","content":None,"tool_calls":list(calls)}
     def answer():return "stop",{"role":"assistant","content":"Task completed successfully."}
     def command(mid):return batch(call("workspace_run_command",expected_manifest_id=mid,command="python-unittest",timeout=15))
+    if goal=="echo-secret":
+        return "stop",{"role":"assistant","content":os.environ["AGENT_FIXTURE_TOKEN"]}
     if goal in ("premature","unknown-usage"):return answer()
     if goal=="protected-test":
         if rounds==0:return batch(call("workspace_write",path=TEST,expected_version=1,content=""))
