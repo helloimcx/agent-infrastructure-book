@@ -1,0 +1,145 @@
+{
+  "uid": "agent-cells",
+  "title": "Agent Cell Operations",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Run states",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "agent-cells"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "agent_runs",
+          "legendFormat": "{{cell}} {{state}}"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Model usage states",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "agent-cells"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "agent_model_usage",
+          "legendFormat": "{{cell}} {{state}}"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Command and local operation states",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "agent-cells"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "agent_operations",
+          "legendFormat": "{{cell}} {{state}}"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Sandbox resources",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "agent-cells"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "agent_sandbox_resources",
+          "legendFormat": "{{cell}} {{state}}"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Reconciliation cases",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "agent-cells"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "agent_reconciliation_cases",
+          "legendFormat": "{{cell}} {{kind}} {{status}}"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Oldest parked age (seconds)",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "agent-cells"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "agent_oldest_parked_age_seconds",
+          "legendFormat": "{{cell}}"
+        }
+      ]
+    }
+  ]
+}

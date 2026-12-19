@@ -1,0 +1,18 @@
+groups:
+  - name: cell-health
+    rules:
+      - alert: ObserverUnavailable
+        expr: up{job="agent-cells"} == 0
+        for: 30s
+        labels: {severity: warning}
+        annotations: {summary: "Cell metrics unavailable; check observer and PostgreSQL"}
+      - alert: ParkedRun
+        expr: agent_oldest_parked_age_seconds > 60
+        for: 30s
+        labels: {severity: warning}
+        annotations: {summary: "Parked Run needs operator review; do not replay effects"}
+      - alert: NodeUnavailable
+        expr: sum by(cell) (agent_sandbox_nodes{health=~"unavailable|quarantined"}) > 0
+        for: 30s
+        labels: {severity: warning}
+        annotations: {summary: "Sandbox node unavailable or quarantined"}

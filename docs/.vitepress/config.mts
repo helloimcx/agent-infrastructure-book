@@ -364,6 +364,10 @@ export default defineConfig({
             {
               "text": "12.27 Secret & Identity Infrastructure",
               "link": "/handbook/12-hands-on/secret-identity-infrastructure"
+            },
+            {
+              "text": "12.28 Observability & Reconciliation Infrastructure",
+              "link": "/handbook/12-hands-on/observability-reconciliation"
             }
           ]
         }

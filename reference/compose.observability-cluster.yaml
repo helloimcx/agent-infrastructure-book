@@ -1,0 +1,112 @@
+# Fifth override: metadata observers, detector and explicit operator.
+services:
+  init-a:
+    entrypoint: ["python","/app/reference/observability_tenant_service.py"]
+    environment:
+      AGENT_OBSERVER_DB_PASSWORD: "${AGENT_OBSERVER_A_DB_PASSWORD:?set dedicated ops password}"
+      AGENT_RECONCILER_DB_PASSWORD: "${AGENT_RECONCILER_A_DB_PASSWORD:?set dedicated ops password}"
+      AGENT_RECOVERY_DB_PASSWORD: "${AGENT_RECOVERY_A_DB_PASSWORD:?set dedicated ops password}"
+  observer-a:
+    build:
+      context: ..
+      dockerfile: reference/Dockerfile
+    network_mode: host
+    entrypoint: ["python","/app/reference/ops_observer.py"]
+    command: ["--port","8777"]
+    environment:
+      AGENT_PG_DSN: "host=127.0.0.1 port=${AGENT_TENANT_PG_PORT:-55433} dbname=agent user=agent_observer_alpha connect_timeout=5"
+      PGPASSWORD: "${AGENT_OBSERVER_A_DB_PASSWORD:?set dedicated ops password}"
+      AGENT_TENANT: alpha
+      AGENT_OBSERVER_TRACE_HASH: "${AGENT_TRACE_A_HASH:?set SHA256 of trace credential}"
+    depends_on:
+      init-a:
+        condition: service_completed_successfully
+    restart: on-failure
+    healthcheck:
+      test: ["CMD","python","-c","from urllib.request import urlopen; assert urlopen('http://127.0.0.1:8777/health',timeout=2).status==200"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+  reconciler-a:
+    build:
+      context: ..
+      dockerfile: reference/Dockerfile
+    network_mode: host
+    entrypoint: ["python","/app/reference/reconciliation_controller.py"]
+    environment:
+      AGENT_PG_DSN: "host=127.0.0.1 port=${AGENT_TENANT_PG_PORT:-55433} dbname=agent user=agent_reconciler_alpha connect_timeout=5"
+      PGPASSWORD: "${AGENT_RECONCILER_A_DB_PASSWORD:?set dedicated ops password}"
+      AGENT_TENANT: alpha
+    depends_on:
+      init-a:
+        condition: service_completed_successfully
+    restart: on-failure
+  recovery-a:
+    build:
+      context: ..
+      dockerfile: reference/Dockerfile
+    network_mode: host
+    entrypoint: ["python","/app/reference/reconciliation_operator.py"]
+    profiles: ["maintenance"]
+    environment:
+      AGENT_PG_DSN: "host=127.0.0.1 port=${AGENT_TENANT_PG_PORT:-55433} dbname=agent user=agent_recovery_alpha connect_timeout=5"
+      PGPASSWORD: "${AGENT_RECOVERY_A_DB_PASSWORD:?set dedicated ops password}"
+      AGENT_TENANT: alpha
+    depends_on:
+      init-a:
+        condition: service_completed_successfully
+  init-b:
+    entrypoint: ["python","/app/reference/observability_tenant_service.py"]
+    environment:
+      AGENT_OBSERVER_DB_PASSWORD: "${AGENT_OBSERVER_B_DB_PASSWORD:?set dedicated ops password}"
+      AGENT_RECONCILER_DB_PASSWORD: "${AGENT_RECONCILER_B_DB_PASSWORD:?set dedicated ops password}"
+      AGENT_RECOVERY_DB_PASSWORD: "${AGENT_RECOVERY_B_DB_PASSWORD:?set dedicated ops password}"
+  observer-b:
+    build:
+      context: ..
+      dockerfile: reference/Dockerfile
+    network_mode: host
+    entrypoint: ["python","/app/reference/ops_observer.py"]
+    command: ["--port","8778"]
+    environment:
+      AGENT_PG_DSN: "host=127.0.0.1 port=${AGENT_TENANT_PG_PORT:-55433} dbname=agent user=agent_observer_beta connect_timeout=5"
+      PGPASSWORD: "${AGENT_OBSERVER_B_DB_PASSWORD:?set dedicated ops password}"
+      AGENT_TENANT: beta
+      AGENT_OBSERVER_TRACE_HASH: "${AGENT_TRACE_B_HASH:?set SHA256 of trace credential}"
+    depends_on:
+      init-b:
+        condition: service_completed_successfully
+    restart: on-failure
+    healthcheck:
+      test: ["CMD","python","-c","from urllib.request import urlopen; assert urlopen('http://127.0.0.1:8778/health',timeout=2).status==200"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+  reconciler-b:
+    build:
+      context: ..
+      dockerfile: reference/Dockerfile
+    network_mode: host
+    entrypoint: ["python","/app/reference/reconciliation_controller.py"]
+    environment:
+      AGENT_PG_DSN: "host=127.0.0.1 port=${AGENT_TENANT_PG_PORT:-55433} dbname=agent user=agent_reconciler_beta connect_timeout=5"
+      PGPASSWORD: "${AGENT_RECONCILER_B_DB_PASSWORD:?set dedicated ops password}"
+      AGENT_TENANT: beta
+    depends_on:
+      init-b:
+        condition: service_completed_successfully
+    restart: on-failure
+  recovery-b:
+    build:
+      context: ..
+      dockerfile: reference/Dockerfile
+    network_mode: host
+    entrypoint: ["python","/app/reference/reconciliation_operator.py"]
+    profiles: ["maintenance"]
+    environment:
+      AGENT_PG_DSN: "host=127.0.0.1 port=${AGENT_TENANT_PG_PORT:-55433} dbname=agent user=agent_recovery_beta connect_timeout=5"
+      PGPASSWORD: "${AGENT_RECOVERY_B_DB_PASSWORD:?set dedicated ops password}"
+      AGENT_TENANT: beta
+    depends_on:
+      init-b:
+        condition: service_completed_successfully
