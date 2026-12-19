@@ -45,7 +45,7 @@ def gateway(dsn,bind,port):
                      authenticate=grants.authenticate,scoped_store_factory=factory) as server:server.serve_forever()
 
 
-def main(load=load_cell,initialize=initialize_tenant,serve_gateway=gateway):
+def main(load=load_cell,initialize=initialize_tenant,serve_gateway=gateway,model_factory=None):
     p=argparse.ArgumentParser();p.add_argument("--role",required=True,choices=("init","gateway","worker","control","monitor","status"));p.add_argument("--allow-insecure-http",action="store_true");p.add_argument("--bind",default="127.0.0.1");p.add_argument("--port",type=int,default=8765)
     a=p.parse_args();dsn=os.environ["AGENT_PG_DSN"]
     if a.role=="gateway":serve_gateway(dsn,a.bind,a.port);return
@@ -78,8 +78,11 @@ def main(load=load_cell,initialize=initialize_tenant,serve_gateway=gateway):
                 if not reconcile_one(control,driver,worker):time.sleep(.1)
         store=stack.enter_context(closing(TenantCommandStore(dsn,cell,profile)))
         provider=ManagedProvider(control,driver,CommandCAS(os.environ["AGENT_MANAGED_CAS"]))
-        if profile.base_url.startswith("https:") and os.getenv("AGENT_CONFIRM_LIVE")!="1":raise ValueError("explicit live confirmation required")
-        model=LLMCommandModel(profile.base_url,os.environ["AGENT_MODEL_API_KEY"],profile.model,tool_definitions(store.registry),profile.max_completion_tokens,profile.max_context_bytes)
+        if model_factory is not None:
+            model=model_factory(profile,tool_definitions(store.registry))
+        else:
+            if profile.base_url.startswith("https:") and os.getenv("AGENT_CONFIRM_LIVE")!="1":raise ValueError("explicit live confirmation required")
+            model=LLMCommandModel(profile.base_url,os.environ["AGENT_MODEL_API_KEY"],profile.model,tool_definitions(store.registry),profile.max_completion_tokens,profile.max_context_bytes)
         while True:
             if not step(store,model,provider,worker):time.sleep(.1)
 

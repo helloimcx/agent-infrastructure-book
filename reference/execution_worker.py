@@ -45,7 +45,11 @@ def step(store,model,journal,worker,ttl=90,after_submit=lambda:None,model_valida
             if req is None:
                 return True
             try:
-                reason,msg=model.complete(phase,history,lambda rid,usage:store.settle(req,rid,usage))
+                settle=lambda rid,usage:store.settle(req,rid,usage)
+                if hasattr(model,"complete_reserved"):
+                    reason,msg=model.complete_reserved(lease,req,phase,history,settle)
+                else:
+                    reason,msg=model.complete(phase,history,settle)
                 message=validate_batch(reason,msg,history,store.registry)
                 calls=message.get("tool_calls",[])
                 if any(c["function"]["name"]==store.test_tool for c in calls) and len(calls)!=1:
