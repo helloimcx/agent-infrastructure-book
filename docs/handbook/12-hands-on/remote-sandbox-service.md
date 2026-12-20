@@ -6,17 +6,9 @@
 
 ## 网络与信任区域
 
-```mermaid
-flowchart LR
-    U[HTTP / SSE API] --> PG[(PostgreSQL)]
-    W[Agent Workers] --> PG
-    C[Control Replicas] --> PG
-    W --> CAS[(Runtime Manifest CAS)]
-    W -->|worker credential / RPC| P[Sandbox Provider Service]
-    C -->|control credential / RPC| P
-    P --> J[(Provider registry + per-Run Journals)]
-    E[Network-disabled fixed executor] --> J
-```
+![Remote Sandbox Service：网络边界、可恢复 RPC 与身份校验：图 1](/diagrams/remote-sandbox-service-1.svg)
+
+[查看大图](/diagrams/remote-sandbox-service-1.svg)
 
 Compose 启动两个 Runtime Worker、两个 Control 以及一个 Provider Service。Runtime 与 Provider 共用的是服务网络而不是文件系统：Worker 只挂载 Runtime CAS，Control 和 API 不挂载执行卷，Provider 及 executor 独占 spool。Provider 不在数据库网络上，也没有数据库、模型或对象存储凭据；executor 完全无网络，非 root，rootfs 只读且具有资源限制，也不接收 RPC token。此隔离模型并不意味着每个 Run 都拥有独立容器：当前是一套可信 executor 跑多个逻辑 Journal 的固定算术测试。
 
@@ -42,24 +34,9 @@ Provider 的网络监听独立于 Agent API，支持 TLS 证书与密钥；默�
 
 网络请求可能未抵达，也可能已完成而回执丢失。HTTP socket 超时与短读不能证明操作不存在，不能通过换一个资源来重试。`RemoteDriver` 自身不对有副作用的 RPC 自动重发；Control Plane 复用上一节的持久化 lifecycle intent 机制；Runtime 的新策略只在原调用及随后查询均属于 `TransportUnavailable` 时，提交一个持久化 deferral count，释放当前 Run 租约，下一次 Worker 领取时只查询原 Operation ID（cancel_requested 仍按同键重复取消）。
 
-```mermaid
-sequenceDiagram
-    participant W1 as Worker A
-    participant DB as PG Operation Ledger
-    participant P as Remote Provider
-    participant W2 as Worker B
-    W1->>DB: commit dispatching + immutable input
-    W1->>P: submit(operation_id, digest)
-    P->>P: journal accept
-    Note over P,W1: connection lost before receipt
-    W1->>P: lookup same operation_id
-    Note over W1,P: provider unavailable
-    W1->>DB: defer count + release Run
-    W2->>DB: claim higher Run epoch
-    W2->>P: lookup same operation_id / original resource
-    P-->>W2: same execution_id and result
-    W2->>DB: fence + commit result / report
-```
+![Remote Sandbox Service：网络边界、可恢复 RPC 与身份校验：图 2](/diagrams/remote-sandbox-service-2.svg)
+
+[查看大图](/diagrams/remote-sandbox-service-2.svg)
 
 网络断开期间每个 Operation 最多持久化 5 次等待 deferral，间隔 1 秒，预算为累计计数，不因某次查询恢复而重置。超过预算转入 `needs_reconciliation`，Operation 标记 unknown，原资源保留。授权拒绝、身份冲突、无效回执、成功查询却确定无记录不会进入该网络重试流程，仍沿用之前的 fail-closed 停放策略；对于收到无效初始回执但随后可取得合法查询回执的情况，以合法的原操作查询为准。未知提交并不因为查询返回空而重新 submit；这个选择可能降低任务成功率，但避免把不可确认的执行当作从未发生。未来如需同键重发，必须验证供应商的线性一致性、幂等冲突和 delayed request 语义。
 

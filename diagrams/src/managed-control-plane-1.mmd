@@ -1,0 +1,10 @@
+flowchart TD
+    U[HTTP / SSE API] --> P[(PostgreSQL)]
+    W[Agent Workers] --> P
+    C[Control replicas: create / destroy] --> P
+    C --> D[Provider registry / fenced lifecycle]
+    W --> B[Manifest CAS]
+    W --> D
+    D --> J[Per-Run Project Journal]
+    J --> E[Network-disabled fixed executor]
+    E --> J

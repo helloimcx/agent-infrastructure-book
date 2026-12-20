@@ -1,0 +1,14 @@
+flowchart LR
+  A[Run API] --> DB[(PostgreSQL)]
+  W[Runtime Worker Pool] --> DB
+  C[Control Worker Pool] --> DB
+  M[Health Monitor Pool] --> DB
+  W --> R[固定资源路由]
+  C --> R
+  R --> PA[Provider A]
+  R --> PB[Provider B]
+  M -. 认证探测 .-> PA
+  M -. 认证探测 .-> PB
+  PA --> SA[Spool A / Executor A]
+  PB --> SB[Spool B / Executor B]
+  W --> CAS[(Manifest CAS)]

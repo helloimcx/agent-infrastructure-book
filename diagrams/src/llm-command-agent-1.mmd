@@ -1,0 +1,16 @@
+flowchart TD
+    U[用户提交目标和项目] --> A[Run API: 检查授权和幂等键]
+    A --> P[(PostgreSQL: Run / Workspace / Checkpoint)]
+    P --> W[Runtime Worker: 领取 / 预留用量]
+    W --> M[Chat Completions endpoint]
+    M --> W
+    W --> T{工具调用}
+    T -->|读写 / manifest| P
+    T -->|独立命令| S[Scheduler / Command CAS]
+    S --> C[远程 Provider / Docker 容器]
+    C --> R[归一化退出状态和日志]
+    R --> P
+    W -->|最终回复| G[交付证据门禁]
+    P --> G
+    G -->|当前版本通过| B[Verified bundle]
+    G -->|证据缺失或过期| F[Failed / no verified delivery]

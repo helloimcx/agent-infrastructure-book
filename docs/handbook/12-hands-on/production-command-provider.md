@@ -4,18 +4,9 @@
 
 ## 把特权管理与不可信代码分开
 
-```mermaid
-flowchart LR
-    W[Runtime / client] -->|认证 RPC| P[Host Provider API]
-    C[Control client] -->|资源生命周期| P
-    P --> J[(命令账本 SQLite)]
-    S[独立 Host Supervisor] --> J
-    S -->|本地 Unix socket| D[Docker Engine]
-    D --> A[操作容器 A]
-    D --> B[操作容器 B]
-    A --- IA[只读 snapshot A]
-    B --- IB[只读 snapshot B]
-```
+![Production-oriented Sandbox Provider：受控命令与容器回收：图 1](/diagrams/production-command-provider-1.svg)
+
+[查看大图](/diagrams/production-command-provider-1.svg)
 
 本实验的 Provider 和 Supervisor 由受信任的宿主机操作者启动，对本地 Docker Unix socket 具有管理权限。这是高权限控制面；不要将 Docker socket 暴露给 Agent、Runtime 或不可信容器，也不要把该服务直接公开在互联网。普通容器并不等于强多租户安全边界；共享 Linux 内核的风险仍在，生产可根据威胁模型选择额外的沙箱运行时、独立主机或 VM。
 
@@ -36,23 +27,9 @@ flowchart LR
 
 Docker 启动调用成功但客户端断开时，简单重试 docker run 会创建第二个容器；对已退出容器再次 docker start 也可能重新执行。命令 Provider 将创建和启动拆成两个不同的持久状态，容器名称由 Provider registry identity 与 execution_id 派生，实际容器 ID、image ID 和不可变标签共同核对。
 
-```mermaid
-stateDiagram-v2
-    [*] --> pending
-    pending --> creating: 提交 create 意图
-    creating --> created: 确认原容器 ID
-    created --> starting: 提交 start 意图
-    starting --> running: inspect running
-    starting --> completed: inspect exited
-    running --> completed: 真实退出
-    running --> canceled: 请求取消并确认退出
-    running --> timed_out: 到期停止并确认退出
-    pending --> canceled: 未派发即可取消
-    created --> canceled: 未启动即可取消
-    creating --> unknown: 无法确认原容器
-    starting --> unknown: 无法确认是否启动
-    running --> unknown: 容器丢失或身份不符
-```
+![Production-oriented Sandbox Provider：受控命令与容器回收：图 2](/diagrams/production-command-provider-2.svg)
+
+[查看大图](/diagrams/production-command-provider-2.svg)
 
 - **创建前**：账本先持久化 operation_id、digest、execution_id 与快照；同一 operation_id 和不同输入发生冲突。
 - **创建后响应丢失**：按原名称查询，核对资源及执行标签、镜像 ID，记录原容器 ID。若确认不了存在性，进入 unknown，不重新 create。

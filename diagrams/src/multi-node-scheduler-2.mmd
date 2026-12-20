@@ -1,0 +1,14 @@
+sequenceDiagram
+  participant W as Runtime Worker
+  participant D as PostgreSQL
+  participant A as Provider A
+  participant B as Provider B
+  W->>D: 领取 Run / 读取固定资源绑定 A
+  W->>A: submit(operation_id)
+  A--xW: 响应丢失
+  Note over A,D: Monitor 发现 A 不可达，停止新增分配
+  W->>D: 保留待查询操作 / 有界延迟
+  Note over B: 新 Run 可分配 B，不承担 A 的未知操作
+  W->>A: 原 registry 恢复后 lookup(operation_id)
+  A-->>W: 原 execution receipt
+  W->>D: 确认结果、版本化产物、checkpoint

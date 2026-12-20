@@ -1,0 +1,14 @@
+flowchart LR
+    U[Client] --> API[Run API / SSE]
+    API --> PG[(PostgreSQL)]
+    W[Runtime Worker Pool] --> PG
+    W --> CAS[(Command CAS)]
+    M[Monitor Pool] --> PG
+    C[Control Pool] --> PG
+    W --> RT[Identity-pinned Node Router]
+    C --> RT
+    M --> RT
+    RT --> PA[Provider A]
+    RT --> PB[Provider B]
+    PA --> EA[Docker containers A]
+    PB --> EB[Docker containers B]

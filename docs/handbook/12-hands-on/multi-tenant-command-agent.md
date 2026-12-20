@@ -2,29 +2,13 @@
 
 上一节完成了 LLM 驱动的用户项目交付。单用户服务的 Run ID 和幂等键不是授权凭证；当多个用户共享 API 时，需要明确谁能读取源码、日志和制品，谁可以批准和取消任务，以及谁消耗模型和 Sandbox 容量。本节提供一个静态 Cell 化参考实现，而不是把所有用户放进一份共享的全局队列。
 
+> **证据先读：**真实 Docker 和 PostgreSQL 验证应用层 Cell 路由与配额；模型是 HTTP 替身，数据库角色及宿主机仍共享，不是生产级租户隔离。
+
 ## 1. 为什么选择 Cell
 
-```mermaid
-flowchart TD
-  U1[Alpha / Alice / repo] --> G[共享 API Gateway]
-  U2[Alpha / Bob / repo] --> G
-  U3[Beta / Alice / repo] --> G
-  G --> D[认证后解析不可变 scope]
-  D --> A[Alpha Cell]
-  D --> B[Beta Cell]
-  subgraph AC[Alpha 信任域]
-    A --> AP[(PG schema alpha)]
-    AP --> AW[Runtime Pool A / Profile A]
-    AW --> AM[Model endpoint A]
-    AW --> AS[CAS A / Provider A]
-  end
-  subgraph BC[Beta 信任域]
-    B --> BP[(PG schema beta)]
-    BP --> BW[Runtime Pool B / Profile B]
-    BW --> BM[Model endpoint B]
-    BW --> BS[CAS B / Provider B]
-  end
-```
+![多租户 Cloud Agent：从 Run 隔离到 Cell 调度：图 1](/diagrams/multi-tenant-command-agent-1.svg)
+
+[查看大图](/diagrams/multi-tenant-command-agent-1.svg)
 
 Cell 是部署和故障域：固定一套模型 Profile、Run 队列、Workspace、Usage Ledger、Sandbox 调度器和 Provider 绑定。共享 Gateway 只解析已认证 scope 并路由到对应 Cell，每个 Cell 的 Worker 多副本独立领取和执行，不跨 Cell 抢占任务。
 

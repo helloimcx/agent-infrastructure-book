@@ -10,31 +10,32 @@
 - [技术雷达](docs/radar/index.md)
 - [术语表](docs/glossary/index.md)
 
-## 本地运行
+## Quickstart
 
-需要 Node.js 20+、npm、Python 3。
+推荐 **Node.js 22 + npm、Python 3.12**（与文档 CI 一致）。先运行这条本地路线：不需要 Docker、云服务或 API Key。Python 3.9 无法运行全部示例。
 
 ```bash
+node --version
+python3.12 --version
 npm install
-npm run docs:dev
 npm run check
-python -m unittest discover -s examples -v
+python3.12 -m unittest discover -s examples -v
 npm run docs:build
 ```
 
+应看到 Markdown／链接／SVG 检查通过、示例测试输出 `OK`，以及静态站点构建成功。运行 `npm run docs:dev` 可预览书稿，以终端显示的地址为准。Docker、PostgreSQL 和外部供应商按各实验的前置条件另行准备。
+
+## 从哪里读
+
+- 想理解组件边界：从 [Harness、Runtime 与 Sandbox](docs/handbook/01-fundamentals/boundaries.md) 开始。
+- 想在本机动手：走[第十二篇的四站路线](docs/handbook/12-hands-on/index.md)，第一站不要求云账号。
+- 想做技术选型：从[项目研究](docs/projects/index.md)进入，各页区分官方资料、源码和实验记录。
+
+全书十二篇已有第一版正文；持续新增工程实验与业界案例。通过本地或 CI 验证的参考工程不等于已完成生产验证，证据边界见各章。维护规则见 [AGENTS.md](AGENTS.md)、[CONTRIBUTING.md](CONTRIBUTING.md) 与 [ROADMAP.md](ROADMAP.md)。
+
 ## GitHub Pages
 
-创建 GitHub 仓库后，将本目录推送到 main。Settings → Pages → Build and deployment → Source 选择 GitHub Actions，再运行 Documentation CI and Pages。工作流自动设置仓库子路径。依赖锁文件应在首次联网安装后提交，后续将 CI 改为 npm ci。
-
-## 初版状态
-
-12 篇目录、11 篇正文初稿、6 个文档级项目研究条目、3 张 SVG 架构图、1 个可运行的教学实验。未完成章节仅在研究提纲中标示。源码审计、基准测试、知识图谱 UI 和定期资讯采集暂未实现。
-
-维护规则见 [AGENTS.md](AGENTS.md)、[CONTRIBUTING.md](CONTRIBUTING.md) 与 [ROADMAP.md](ROADMAP.md)。
-
-## 主书进度
-
-十二篇第一版正文均已写成，见[电子书目录](docs/handbook/index.md)。目前仍属于第一版教学稿，真实集群实验和生产参考实现尚待补齐。项目研究作为正文的证据与延伸阅读。
+项目通过 GitHub Actions 构建并发布书稿。另行部署时，在仓库 Settings → Pages → Build and deployment 中选择 GitHub Actions；工作流会设置仓库子路径。
 
 ### PostgreSQL 参考工程
 

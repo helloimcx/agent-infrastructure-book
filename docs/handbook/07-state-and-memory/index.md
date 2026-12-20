@@ -19,7 +19,9 @@ Agent 的状态不是一个大 JSON，也不只是向量数据库中的记忆。
 
 Run 的权威状态不能由向量相似度查询决定。模型总结“上一次测试通过”也不是测试成功的事实；真实结果应来自 operation ledger 中关联的退出码与日志。长期记忆可以帮助决策，但不能代替实时权限或资源状态。
 
-## 7.2 Event Store 与 Session 投影
+## 导读：Event Store 与 Session 投影 {#_7-2-event-store-与-session-投影}
+
+完整章节见 [7.2 Event Store 与 Checkpoint](./event-store.md)。
 
 推荐事件包含 event_id、tenant_id、session_id、run_id、seq、kind、payload、schema_version、created_at。追加要求在定义的聚合范围内唯一、有序；消费者使用 cursor 与 event_id 去重。对大日志与产物保存内容引用和摘要，不把所有二进制数据嵌入数据库事件。
 
@@ -27,7 +29,9 @@ Run 的权威状态不能由向量相似度查询决定。模型总结“上一�
 
 Event sourcing 不是所有数据都只能写事件。Run 当前状态可使用事务表，必要事件与状态更新同事务提交；高频 token delta 可以按策略聚合。Replay 是从已有记录构造状态，不是重新调用模型或工具。参见[Pi SessionManager](../../projects/pi-session.md)。
 
-## 7.3 长期记忆的写入与检索
+## 导读：长期记忆的写入与检索 {#_7-3-长期记忆的写入与检索}
+
+完整章节见 [7.3 长期记忆流水线](./memory-pipeline.md)。
 
 长期记忆是一组跨任务可能有用的、带来源的事实或偏好。可以采用从事件提取候选、标准化、去重、冲突处理、审核或策略过滤、索引、检索的流水线。
 

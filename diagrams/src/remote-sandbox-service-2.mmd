@@ -1,0 +1,16 @@
+sequenceDiagram
+    participant W1 as Worker A
+    participant DB as PG Operation Ledger
+    participant P as Remote Provider
+    participant W2 as Worker B
+    W1->>DB: commit dispatching + immutable input
+    W1->>P: submit(operation_id, digest)
+    P->>P: journal accept
+    Note over P,W1: connection lost before receipt
+    W1->>P: lookup same operation_id
+    Note over W1,P: provider unavailable
+    W1->>DB: defer count + release Run
+    W2->>DB: claim higher Run epoch
+    W2->>P: lookup same operation_id / original resource
+    P-->>W2: same execution_id and result
+    W2->>DB: fence + commit result / report

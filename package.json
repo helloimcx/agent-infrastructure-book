@@ -7,7 +7,8 @@
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs",
     "docs:preview": "vitepress preview docs",
-    "check": "python3 scripts/check.py"
+    "check": "python3 scripts/check.py",
+    "postdocs:build": "python3 scripts/check_rendered_docs.py"
   },
   "devDependencies": {
     "vitepress": "1.6.4"
