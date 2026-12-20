@@ -917,7 +917,7 @@ jobs:
 
   observability-reconciliation-e2e:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     env:
       AGENT_PG_PASSWORD: ci-only-admin-db-password
       AGENT_NODE_A_CONTROL_TOKEN: ci-tenant-a-control-token-1234
@@ -1017,6 +1017,45 @@ jobs:
             id=$(python -c 'import sqlite3,sys; c=sqlite3.connect(sys.argv[1]); print(c.execute("select identity from config").fetchone()[0])' "$LAB_ROOT/$n/commands.sqlite3")
             test -z "$(docker ps -aq --filter "label=agent.command.provider=$id")"
           done
+      - name: Cold logical restore and metadata verification (isolated synthetic database)
+        run: |
+          set -euo pipefail
+          dc() { docker compose -p agent-observability-ci -f reference/compose.tenant-cluster.yaml -f reference/compose.secure-tenant-cluster.yaml -f reference/compose.lifecycle-cluster.yaml -f reference/compose.identity-cluster.yaml -f reference/compose.observability-cluster.yaml "$@"; }
+          # Stop all application writers; do not connect a restored worker to the live providers.
+          dc stop
+          dc up -d --no-deps db
+          for attempt in $(seq 1 30); do
+            if dc exec -T db pg_isready -U agent -d agent; then break; fi
+            sleep 1
+          done
+          dc exec -T db pg_isready -U agent -d agent
+          umask 077
+          scratch=$(mktemp -d)
+          trap 'rm -rf "$scratch"' EXIT
+          dc run --rm --no-deps -T --entrypoint python observer-a -m unittest discover -s /app/reference -p 'test_recovery_readiness.py' -v
+          for cell in a b; do
+            dc run --rm --no-deps -T --entrypoint python "observer-$cell" /app/reference/recovery_readiness.py > "$scratch/source-$cell.json"
+          done
+          dc exec -T db pg_dump -U agent -d agent -Fc > "$scratch/cell.dump"
+          test -s "$scratch/cell.dump"
+          dc exec -T db createdb -U agent -T template0 agent_restore_ci
+          dc exec -T db psql -X -v ON_ERROR_STOP=1 -U agent -d postgres -c "REVOKE ALL ON DATABASE agent_restore_ci FROM PUBLIC"
+          dc exec -T db pg_restore --exit-on-error --single-transaction -U agent -d agent_restore_ci < "$scratch/cell.dump"
+          dc exec -T db psql -X -v ON_ERROR_STOP=1 -U agent -d postgres -c "GRANT CONNECT ON DATABASE agent_restore_ci TO agent_observer_alpha,agent_observer_beta"
+          for cell in a b; do
+            tenant=alpha
+            if [ "$cell" = b ]; then tenant=beta; fi
+            dsn="host=127.0.0.1 port=${AGENT_TENANT_PG_PORT:-55433} dbname=agent_restore_ci user=agent_observer_$tenant connect_timeout=5"
+            dc run --rm --no-deps -T --entrypoint python -e AGENT_PG_DSN="$dsn" "observer-$cell" /app/reference/recovery_readiness.py --compare - < "$scratch/source-$cell.json"
+          done
+          # Negative control: deliberately damage ONLY the scratch database.
+          dc exec -T db psql -X -v ON_ERROR_STOP=1 -U agent -d agent_restore_ci -c "UPDATE agent_tenant_alpha.runs SET seq=seq+1 WHERE id=(SELECT id FROM agent_tenant_alpha.runs ORDER BY id LIMIT 1)"
+          dsn="host=127.0.0.1 port=${AGENT_TENANT_PG_PORT:-55433} dbname=agent_restore_ci user=agent_observer_alpha connect_timeout=5"
+          status=0
+          dc run --rm --no-deps -T --entrypoint python -e AGENT_PG_DSN="$dsn" observer-a /app/reference/recovery_readiness.py --compare - < "$scratch/source-a.json" > "$scratch/negative.json" || status=$?
+          test "$status" = 2
+          python -c 'import json,sys; r=json.load(open(sys.argv[1])); assert not r["metadata_match"] and "runs" in r["changed_tables"] and "event_sequence_mismatch" in r["changed_checks"] and not r["automatic_resume_authorized"]' "$scratch/negative.json"
+          echo "Both Cell metadata restores match; scratch event divergence rejected."
       - if: failure()
         run: |
           docker compose -p agent-observability-ci -f reference/compose.tenant-cluster.yaml -f reference/compose.secure-tenant-cluster.yaml -f reference/compose.lifecycle-cluster.yaml -f reference/compose.identity-cluster.yaml -f reference/compose.observability-cluster.yaml logs --no-color --tail=100
