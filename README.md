@@ -41,3 +41,7 @@ npm run docs:build
 [第 12.11 章](docs/handbook/12-hands-on/postgres-reference.md)介绍 `reference/compose.yaml`、独立 API 与多个 Worker、真实 PostgreSQL 行锁和事务测试。默认只在宿主 loopback 暴露 API，仅运行纯计算，非生产多租户服务。
 
 [第 12.12 章](docs/handbook/12-hands-on/unified-agent.md)将模型、用量与远端操作账本统一到 PostgreSQL，提供 `reference/compose.unified.yaml` 的独立双 Worker 部署。默认模型与 Provider 均为替身，仅执行固定探测；可选真实供应商尚未联网实测。
+
+### 最新参考工程与恢复边界
+
+[12.24 多租户 Cell](docs/handbook/12-hands-on/multi-tenant-command-agent.md)、[12.25 安全制品](docs/handbook/12-hands-on/secure-artifact-infrastructure.md)、[12.26 生命周期](docs/handbook/12-hands-on/production-lifecycle.md)、[12.27 密钥与身份](docs/handbook/12-hands-on/secret-identity-infrastructure.md)、[12.28 可观测性与对账](docs/handbook/12-hands-on/observability-reconciliation.md)、[12.29 灾备与恢复验收](docs/handbook/12-hands-on/recovery-readiness.md) 逐步建立了多租户 PostgreSQL、真实 Docker、MinIO 与隔离恢复的参考实验。具体证据以对应 CI 结果为准。真实云、真实 LLM 计费、跨物理主机及生产安全验收未完成。元数据核查不能替代外部效果对账或自动授权恢复。
