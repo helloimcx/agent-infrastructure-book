@@ -7,6 +7,8 @@ import argparse
 import hashlib
 import json
 import os
+import re
+import sys
 from contextlib import closing
 
 from pg_store import open_db
@@ -88,8 +90,19 @@ def compare(source,restored):
     for m in (source,restored):
         if m["version"]!=VERSION or m["scope"]!="cell_metadata_only":
             raise ValueError("unsupported manifest")
-        if set(m["tables"])!={t[0] for t in TABLES} or set(m["checks"])!=set(CHECKS):
+        if (not isinstance(m["tables"],dict) or not isinstance(m["checks"],dict)
+                or set(m["tables"])!={t[0] for t in TABLES} or set(m["checks"])!=set(CHECKS)):
             raise ValueError("incomplete manifest")
+        schema_for(m["tenant"])
+        for t in m["tables"].values():
+            if (not isinstance(t,dict) or set(t)!={"rows","sha256"} or type(t["rows"]) is not int
+                    or not 0<=t["rows"]<=MAX_ROWS or not isinstance(t["sha256"],str)
+                    or not re.fullmatch("[a-f0-9]{64}",t["sha256"])):
+                raise ValueError("invalid table fingerprint")
+        if any(type(n) is not int or n<0 for n in m["checks"].values()):
+            raise ValueError("invalid check count")
+        if type(m["metadata_quiescent"]) is not bool or m["metadata_quiescent"]!=(not any(m["checks"].values())):
+            raise ValueError("inconsistent quiescence")
     if source["tenant"]!=restored["tenant"]:
         raise ValueError("different cells")
     changed=sorted(t for t in source["tables"] if source["tables"][t]!=restored["tables"][t])
@@ -111,8 +124,12 @@ def main():
             assert_login(db,tenant,"observer")
             current=collect(db,tenant)
         if args.compare:
-            with open(args.compare,encoding="utf-8") as f:
-                result=compare(json.load(f),current)
+            if args.compare=="-":
+                source=json.loads(sys.stdin.read(65537))
+            else:
+                with open(args.compare,encoding="utf-8") as f:
+                    source=json.loads(f.read(65537))
+            result=compare(source,current)
             print(json.dumps(result,sort_keys=True))
             return 0 if result["metadata_match"] else 2
         print(json.dumps(current,sort_keys=True))
