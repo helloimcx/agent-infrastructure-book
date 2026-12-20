@@ -24,6 +24,7 @@
 - [12.26 生产生命周期：可恢复发布、保留与安全回收](./production-lifecycle.md)
 - [12.27 密钥与工作负载身份：受限模型代理](./secret-identity-infrastructure.md)
 - [12.28 可观测性与对账基础设施](./observability-reconciliation.md)
+- [12.29 灾备与恢复验收](./recovery-readiness.md)
 
 ## 12.1 最小 Harness：先验证软件契约
 
