@@ -368,6 +368,10 @@ export default defineConfig({
             {
               "text": "12.28 Observability & Reconciliation Infrastructure",
               "link": "/handbook/12-hands-on/observability-reconciliation"
+            },
+            {
+              "text": "12.29 Disaster Recovery & Readiness",
+              "link": "/handbook/12-hands-on/recovery-readiness"
             }
           ]
         }
