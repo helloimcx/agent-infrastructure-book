@@ -6,6 +6,8 @@
 
 - [6.4 持久身份与按需激活](./activation.md)
 
+- [6.7 业界案例：Claude Managed Agents](./claude-managed-agents.md)
+
 ## 6.1 参考架构：一条任务如何贯穿系统
 
 ![Cloud Agent 参考架构](/diagrams/cloud.svg)
