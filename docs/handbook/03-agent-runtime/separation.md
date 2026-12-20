@@ -21,3 +21,5 @@ Session 可存活数月，Worker lease 可能只有数十秒，Sandbox 则按任
 自研平台可优先从分离式、每 Session 串行运行开始。若需要兼容无法替换本地工具的第三方 CLI，先采用内置式并配套短期凭证与网络访问代理，后续再迁移工具抽象。以上属于参考设计而非对某个闭源产品内部结构的断言。
 
 官方案例：[Cloudflare Sandbox](https://developers.cloudflare.com/agents/tools/sandbox/)；[E2B Runtime](https://github.com/e2b-dev/runtime)。
+
+业界对照：[Claude Managed Agents](../06-cloud-agent/claude-managed-agents.md) 展示了会话状态、Agent Loop 与工具执行如何分开部署，以及哪些数据仍会进入模型推理路径。

@@ -188,6 +188,10 @@ export default defineConfig({
             {
               "text": "6.4 持久身份与按需激活",
               "link": "/handbook/06-cloud-agent/activation"
+            },
+            {
+              "text": "6.7 业界案例 · Claude Managed Agents",
+              "link": "/handbook/06-cloud-agent/claude-managed-agents"
             }
           ]
         },

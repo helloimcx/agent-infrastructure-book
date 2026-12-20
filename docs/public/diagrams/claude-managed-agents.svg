@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 410" role="img" aria-labelledby="title desc">
+  <title id="title">Claude Managed Agents 自托管参考部署</title>
+  <desc id="desc">企业域中包括 CMA Server、PostgreSQL、Dispatcher 与每会话 Sandbox Pod。应用调用 Server，Server 访问图中企业域外的推理提供方。</desc>
+  <defs>
+    <marker id="tip" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="#475569"/></marker>
+  </defs>
+  <rect width="800" height="410" rx="16" fill="#f8fafc"/>
+  <g font-family="system-ui,'PingFang SC',sans-serif" fill="#172033">
+    <rect x="18" y="94" width="560" height="296" rx="14" fill="#eaf2ff" stroke="#8ba9d9"/>
+    <text x="34" y="119" font-size="16" font-weight="700">企业自托管域</text>
+    <g fill="#fff" stroke="#7391b9" stroke-width="1.5">
+      <rect x="172" y="20" width="264" height="49" rx="9"/>
+      <rect x="160" y="135" width="288" height="66" rx="9"/>
+      <rect x="36" y="249" width="167" height="55" rx="9"/>
+      <rect x="321" y="249" width="180" height="55" rx="9"/>
+      <rect x="321" y="333" width="180" height="43" rx="9"/>
+      <rect x="613" y="135" width="168" height="66" rx="9" stroke="#b4833e"/>
+    </g>
+    <g fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#tip)">
+      <path d="M304 69V134"/>
+      <path d="M233 201V223H119V248" marker-start="url(#tip)"/>
+      <path d="M411 249V202"/>
+      <path d="M411 305V332"/>
+      <path d="M448 168H612" marker-start="url(#tip)"/>
+      <path d="M502 355H541V185H449" stroke-dasharray="5 4"/>
+    </g>
+    <g text-anchor="middle" font-size="17" font-weight="700">
+      <text x="304" y="49">业务应用 / SDK</text>
+      <text x="304" y="162">CMA Server</text>
+      <text x="119" y="271">PostgreSQL</text>
+      <text x="411" y="271">Dispatcher</text>
+      <text x="411" y="352" font-size="15">Sandbox Pod / Worker</text>
+      <text x="697" y="161">推理提供方</text>
+    </g>
+    <g text-anchor="middle" fill="#3a4e67" font-size="13">
+      <text x="304" y="185">API / Agent Loop / 模型调用</text>
+      <text x="119" y="291">Agent、会话与历史</text>
+      <text x="411" y="291">轮询工作，分配 Pod</text>
+      <text x="411" y="369">每会话隔离 · 执行工具</text>
+      <text x="697" y="184">示例：外部模型 API</text>
+      <text x="647" y="242">虚线：返回工具结果</text>
+    </g>
+  </g>
+</svg>
