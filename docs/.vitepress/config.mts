@@ -210,6 +210,10 @@ export default defineConfig({
             {
               "text": "7.3 长期记忆流水线",
               "link": "/handbook/07-state-and-memory/memory-pipeline"
+            },
+            {
+              "text": "7.7 Agent 记忆与 Dreaming",
+              "link": "/handbook/07-state-and-memory/agent-memory"
             }
           ]
         },

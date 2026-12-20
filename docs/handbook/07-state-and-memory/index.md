@@ -6,6 +6,7 @@ Agent 的状态不是一个大 JSON，也不只是向量数据库中的记忆。
 
 - [7.2 Event Store 与 Checkpoint](./event-store.md)
 - [7.3 长期记忆流水线](./memory-pipeline.md)
+- [7.7 Agent 记忆：从会话笔记到 Dreaming](./agent-memory.md)
 
 ## 7.1 四种状态与权威来源
 
