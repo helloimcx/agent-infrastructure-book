@@ -1,0 +1,20 @@
+flowchart TD
+  U[用户 Bearer + scope] --> G[Run Gateway]
+  U --> A[Artifact Broker]
+  G --> RA[Runtime DB role alpha]
+  G --> RB[Runtime DB role beta]
+  WA[Worker / Control A] --> RA
+  WB[Worker / Control B] --> RB
+  RA --> DA[(Cell alpha schema)]
+  RB --> DB[(Cell beta schema)]
+  A --> BA[Artifact DB role alpha]
+  A --> BB[Artifact DB role beta]
+  BA --> DA
+  BB --> DB
+  BA --> C[(共享 Catalog / RLS)]
+  BB --> C
+  A --> SA[S3 principal alpha]
+  A --> SB[S3 principal beta]
+  SA --> S[(私有 S3 bucket)]
+  SB --> S
+  A --> T[短期、scope-bound 下载票据]

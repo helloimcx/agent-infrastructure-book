@@ -1,0 +1,6 @@
+{
+  "theme": "neutral",
+  "flowchart": {"htmlLabels": false},
+  "fontFamily": "system-ui, Arial, sans-serif",
+  "securityLevel": "strict"
+}

@@ -286,7 +286,7 @@ export default defineConfig({
           "collapsed": true,
           "items": [
             {
-              "text": "正文与实验导航",
+              "text": "四站阅读路线",
               "link": "/handbook/12-hands-on/"
             },
             {

@@ -4,6 +4,8 @@
 
 **证据边界：实现源码可审查；L4 可复现实验的真实 PostgreSQL、MinIO、Docker 和本地 HTTP fixture 集成结果以 CI 为准。** 不是生产部署，不证明跨物理节点或真实云 Sandbox 暂停、迁移。
 
+> **证据先读：**本节恢复的是已交付的工作区版本，并创建新 Run；不恢复旧进程或虚拟机内存。
+
 ## 1. 生命周期与两个时间边界
 
 每份制品对应一个成功 Run 和一个不可变交付摘要。PG 是业务真相，S3 是可过期的制品副本。新 namespace 为 `deliveries/tenant/lifecycle/run_id/digest.json`，与上一节无生命周期的对象分开。不能把对本实验的删除操作用于已有 bucket 的任意对象。

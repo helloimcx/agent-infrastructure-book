@@ -1,0 +1,10 @@
+flowchart LR
+    W[Runtime / client] -->|认证 RPC| P[Host Provider API]
+    C[Control client] -->|资源生命周期| P
+    P --> J[(命令账本 SQLite)]
+    S[独立 Host Supervisor] --> J
+    S -->|本地 Unix socket| D[Docker Engine]
+    D --> A[操作容器 A]
+    D --> B[操作容器 B]
+    A --- IA[只读 snapshot A]
+    B --- IB[只读 snapshot B]

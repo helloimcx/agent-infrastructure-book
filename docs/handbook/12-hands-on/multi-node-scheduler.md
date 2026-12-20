@@ -4,22 +4,9 @@
 
 ## 从单节点到集群控制面
 
-```mermaid
-flowchart LR
-  A[Run API] --> DB[(PostgreSQL)]
-  W[Runtime Worker Pool] --> DB
-  C[Control Worker Pool] --> DB
-  M[Health Monitor Pool] --> DB
-  W --> R[固定资源路由]
-  C --> R
-  R --> PA[Provider A]
-  R --> PB[Provider B]
-  M -. 认证探测 .-> PA
-  M -. 认证探测 .-> PB
-  PA --> SA[Spool A / Executor A]
-  PB --> SB[Spool B / Executor B]
-  W --> CAS[(Manifest CAS)]
-```
+![Multi-node Sandbox Scheduler：图 1](/diagrams/multi-node-scheduler-1.svg)
+
+[查看大图](/diagrams/multi-node-scheduler-1.svg)
 
 API 不持有节点令牌；Runtime Worker 和 Monitor 持有 worker 角色令牌，Control Worker 持有 control 角色令牌。两个 Provider 各自拥有独立的持久 registry 与 spool 卷，执行器没有网络、数据库凭据或模型密钥。CAS 仍由 Runtime 管理，Provider 通过有限 manifest RPC 收发内容。Compose 在同一宿主机上模拟两个逻辑节点，网络及存储边界不等于独立物理主机故障域。
 
@@ -53,22 +40,9 @@ API 不持有节点令牌；Runtime Worker 和 Monitor 持有 worker 角色令�
 
 ## 故障窗口：只恢复到原节点
 
-```mermaid
-sequenceDiagram
-  participant W as Runtime Worker
-  participant D as PostgreSQL
-  participant A as Provider A
-  participant B as Provider B
-  W->>D: 领取 Run / 读取固定资源绑定 A
-  W->>A: submit(operation_id)
-  A--xW: 响应丢失
-  Note over A,D: Monitor 发现 A 不可达，停止新增分配
-  W->>D: 保留待查询操作 / 有界延迟
-  Note over B: 新 Run 可分配 B，不承担 A 的未知操作
-  W->>A: 原 registry 恢复后 lookup(operation_id)
-  A-->>W: 原 execution receipt
-  W->>D: 确认结果、版本化产物、checkpoint
-```
+![Multi-node Sandbox Scheduler：图 2](/diagrams/multi-node-scheduler-2.svg)
+
+[查看大图](/diagrams/multi-node-scheduler-2.svg)
 
 资源的节点 ID 和远端 registry ID 必须一致。已有 ready 资源在节点健康不足时返回 waiting_node 并停放尚未派发的操作；已经 dispatching、running 或 unknown 的操作只能查询原节点。若原节点失联，沿用有限 transport deferrals；耗尽后进入人工核对状态，而不是借由其他节点重新 submit。节点恢复后若 registry identity 不同，需隔离而非覆盖绑定。
 

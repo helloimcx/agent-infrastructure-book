@@ -1,0 +1,19 @@
+flowchart TD
+  U1[Alpha / Alice / repo] --> G[共享 API Gateway]
+  U2[Alpha / Bob / repo] --> G
+  U3[Beta / Alice / repo] --> G
+  G --> D[认证后解析不可变 scope]
+  D --> A[Alpha Cell]
+  D --> B[Beta Cell]
+  subgraph AC[Alpha 信任域]
+    A --> AP[(PG schema alpha)]
+    AP --> AW[Runtime Pool A / Profile A]
+    AW --> AM[Model endpoint A]
+    AW --> AS[CAS A / Provider A]
+  end
+  subgraph BC[Beta 信任域]
+    B --> BP[(PG schema beta)]
+    BP --> BW[Runtime Pool B / Profile B]
+    BW --> BM[Model endpoint B]
+    BW --> BS[CAS B / Provider B]
+  end
