@@ -1,0 +1,9 @@
+stateDiagram-v2
+  [*] --> provisioning: persist resource ID
+  provisioning --> ready: ensure + inspect
+  ready --> leased: acquire transaction
+  leased --> leased: renew / duplicate acquire
+  leased --> draining: release / TTL
+  ready --> draining: identity mismatch
+  draining --> destroyed: destroy + absence confirmed
+  destroyed --> [*]

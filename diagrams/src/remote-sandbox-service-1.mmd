@@ -1,0 +1,9 @@
+flowchart LR
+    U[HTTP / SSE API] --> PG[(PostgreSQL)]
+    W[Agent Workers] --> PG
+    C[Control Replicas] --> PG
+    W --> CAS[(Runtime Manifest CAS)]
+    W -->|worker credential / RPC| P[Sandbox Provider Service]
+    C -->|control credential / RPC| P
+    P --> J[(Provider registry + per-Run Journals)]
+    E[Network-disabled fixed executor] --> J

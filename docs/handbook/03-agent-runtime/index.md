@@ -67,7 +67,7 @@ Session 原始历史、Run 事件和实时传输是三个层次。详见[Session
 
 持久执行不等于从任意指令恢复。可以使用事件历史重放、显式 checkpoint 或持久工作流来恢复逻辑边界。Cloudflare Fiber 的原 closure 丢失后交给恢复 hook；Temporal 通过确定性控制流重放及 Activity 边界组织执行。二者都不自动提供外部业务恰好一次。详见[Durable Execution](./durable-execution.md)及[恢复语义对比](../../architecture/recovery-semantics.md)。
 
-## 3.6 Runtime 的验收
+## 篇末检查：Runtime 的验收 {#_3-6-runtime-的验收}
 
 分别验证重复提交、并发领取、租约过期、旧 Worker 写入、工具成功后进程崩溃、断线后事件追赶、取消与审批竞争。压测时分别记录 queue age、活跃 lease、模型并发、工具并发、内存、event lag 和恢复正确率。先保证正确性再提升吞吐。
 

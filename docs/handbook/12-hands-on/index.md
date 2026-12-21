@@ -2,14 +2,34 @@
 
 全书最后一篇将前面的原理组织成一条工程实现路线。目标是实现一个能接受代码任务、执行受控工具、记录进展并处理部分故障的 Cloud Coding Agent。我们先构造可运行的本地教学模型，再逐步增加真实模型、数据库、远端 Sandbox 和生产控制面。
 
-## 进一步实践
+## 四站阅读路线
 
+贯穿任务：用户提交一个小项目，请 Agent 修复错误并交付可验证的变更。下文用 Run R1 表示任务、Attempt A1/A2 表示前后两次领取、Operation O1 表示远端命令。它们是阅读用的标记，不是实验里的固定 ID。**第一遍按每站的“先读”走；想复现、换供应商或实现更复杂的保证，再打开深挖。**
+
+### 第一站：最小闭环
+
+**先读：**[12.1 最小 Harness](#_12-1-最小-harness-先验证软件契约) → [最小 Agent Server 实验](../../labs/agent-server.md)。本机用 Python 3.12 运行示例即可，不需要模型密钥或容器。
+
+**走完能判断：**Run R1 被接受后，可以按同一 ID 查询结果。关闭客户端不等于取消 Run；脚本化模型的成功不代表真实模型会修代码。
+
+**可选深挖：**
+
+- [12.7 模型适配、远端执行与独立 Worker](./adapters.md)
 - [12.9 模型配置、请求预算与 Usage Ledger](./model-usage.md)
-- [12.10 E2B Provider 与 Sandbox-local Journal](./e2b-provider.md)
 - [12.11 PostgreSQL 与多 Worker 部署](./postgres-reference.md)
 - [12.12 统一 Cloud Agent：持久模型循环与远端执行](./unified-agent.md)
 - [12.13 Durable Agent Harness：多轮与多操作批次](./durable-harness.md)
 - [12.14 Durable Workspace：版本化文件与工具注册表](./durable-workspace.md)
+
+### 第二站：远端执行与可验证交付
+
+**先读：**[12.8 远端执行账本](./remote-operations.md) → [12.22 端到端容器实验](./unified-command-cluster.md) → [12.23 固定版本的项目交付](./llm-command-agent.md)。仓库先固定文件版本，再把 Operation O1 交给隔离执行器。
+
+**走完能判断：**退出码和产物必须对应同一份工作区快照；测试后再次改文件不能沿用上一份绿灯。
+
+**可选深挖：**
+
+- [12.10 E2B Provider 与 Sandbox-local Journal](./e2b-provider.md)
 - [12.15 Real Sandbox Execution：版本绑定的真实测试](./real-execution.md)
 - [12.16 Workspace Manifest 与多文件执行、产物回收](./project-manifest.md)
 - [12.17 Sandbox 生命周期：资源租约、内容寻址与提交协议](./sandbox-lifecycle.md)
@@ -17,16 +37,26 @@
 - [12.19 Remote Sandbox Service：网络边界、可恢复 RPC 与身份校验](./remote-sandbox-service.md)
 - [12.20 Multi-node Sandbox Scheduler：容量准入、健康探测与固定路由](./multi-node-scheduler.md)
 - [12.21 Production-oriented Sandbox Provider：受控命令与容器回收](./production-command-provider.md)
-- [12.22 Unified Cloud Coding Agent：从任务接收到容器回收](./unified-command-cluster.md)
-- [12.23 LLM 驱动的项目交付与证据门禁](./llm-command-agent.md)
-- [12.24 多租户 Cloud Agent：Cell 调度与授权](./multi-tenant-command-agent.md)
-- [12.25 安全与制品基础设施：数据库角色、RLS 与交付票据](./secure-artifact-infrastructure.md)
-- [12.26 生产生命周期：可恢复发布、保留与安全回收](./production-lifecycle.md)
-- [12.27 密钥与工作负载身份：受限模型代理](./secret-identity-infrastructure.md)
-- [12.28 可观测性与对账基础设施](./observability-reconciliation.md)
-- [12.29 灾备与恢复验收](./recovery-readiness.md)
 
-## 12.1 最小 Harness：先验证软件契约
+### 第三站：多租户与安全
+
+**先读：**[12.24 多租户 Cell](./multi-tenant-command-agent.md) → [12.25 制品与授权](./secure-artifact-infrastructure.md)。继续阅读 12.27 前，按该章指引先准备生命周期基础配置。
+
+**走完能判断：**能访问 R1 不等于能读别的租户或 Run 的产物；模型凭据不能跟着测试命令进入 Sandbox。
+
+**可选深挖：**
+
+- [12.27 密钥与工作负载身份：受限模型代理](./secret-identity-infrastructure.md)
+
+### 第四站：故障恢复
+
+**先读：**[12.26 可恢复发布与资源回收](./production-lifecycle.md) → [12.28 对账实验](./observability-reconciliation.md)。先猜一次：A1 已发出 O1，回包却丢了；A2 接手后，该查状态还是再发一次？
+
+**可选深挖：**[12.29 灾备与恢复验收](./recovery-readiness.md) → [12.30 独立集群恢复与 PITR](./postgres-disaster-recovery.md)。
+
+**走完能判断：**用原 O1 与输入摘要查询已有结果，结果不明就停放，不把接管当成重新执行。恢复 Run、恢复文件和确认远端副作用是三件事。
+
+## 12.1 最小 Harness：先验证软件契约 {#_12-1-最小-harness-先验证软件契约}
 
 仓库新增 examples/minimal_harness.py，使用脚本化模型与内存工具实现多轮决策。它不需要 API Key，不执行真实 shell，也不访问外部网络。模型输出工具调用后，Harness 先验证类型、工具名称与参数，再执行并记录事件。达到步数预算、未知工具、非法参数和截断输出时停止，不擅自继续。
 
@@ -109,7 +139,7 @@ API 接受 Run 时在事务中写入 runs 和 outbox，并以租户范围内的 
 
 不要在第一天构建完整的多集群平台；先确保一个 Run 可以被安全接受、正确执行、可重连观察、验证交付和有限恢复，再按测量结果增加基础设施。技术研究库为后续版本提供真实实现证据，实验用于验证具体机制。
 
-本篇完成第一版实践路线与本地可运行示例；完整生产 Agent Server、真实 Sandbox 集成与生产级演练仍需实施。这里没有将示例包装成已上线的系统。
+本篇同时包含脚本化示例和以真实 Docker／PostgreSQL 为底座的参考实验。真实 LLM、云供应商以及生产规模验证按各章的证据边界判断，不因为 CI 通过就自动成立。
 
 [上一篇：生产工程](../11-production-engineering/) · [返回全书目录](../)
 

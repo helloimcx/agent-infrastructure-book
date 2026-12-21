@@ -6,18 +6,9 @@
 
 ## 角色与数据边界
 
-```mermaid
-flowchart TD
-    U[HTTP / SSE API] --> P[(PostgreSQL)]
-    W[Agent Workers] --> P
-    C[Control replicas: create / destroy] --> P
-    C --> D[Provider registry / fenced lifecycle]
-    W --> B[Manifest CAS]
-    W --> D
-    D --> J[Per-Run Project Journal]
-    J --> E[Network-disabled fixed executor]
-    E --> J
-```
+![PostgreSQL Sandbox Control Plane：资源意图与跨进程接管：图 1](/diagrams/managed-control-plane-1.svg)
+
+[查看大图](/diagrams/managed-control-plane-1.svg)
 
 API 不挂载执行卷或对象卷。Agent Worker 读取 Run、调用模型替身、产生工具操作并经受控 Provider 访问已确认的 Journal。Control 副本只领取创建/销毁意图，不参与模型循环；Provisioner 与 Reconciler 在同一种 `control` 进程角色中运行，可水平扩展两个实例。Executor 看不到 PostgreSQL DSN、模型密钥或 CAS 卷，无网络，非 root、只读 rootfs、有限资源。可信控制进程和 Worker 共享本机 Provider 卷，因此仍不是恶意租户的安全边界。
 
@@ -39,22 +30,9 @@ API 不挂载执行卷或对象卷。Agent Worker 读取 Run、调用模型替�
 
 申请创建的稳定键在发起外部动作前已持久化。这里不是只依赖 DB fencing：如果 A 的租约过期，A 的网络包或本地动作仍可能迟到。因此 Provider 侧另有一个 SQLite registry，记录 resource ID、Run ID、Journal ID、lifecycle epoch、高水位 Run epoch，以及已销毁墓碑。资源生命周期操作和 Journal 操作在 Provider 的可信短事务中串行化；收到更老 epoch 的请求拒绝，销毁后的资源键不能再次创建。创建动作成功而 registry 事务丢失时，重复 ensure 同一目录；销毁动作成功而 registry 事务丢失时，重复检查原目录的确定不存在状态；不会重新分配到另一个 Journal。
 
-```mermaid
-sequenceDiagram
-    participant A as Control A
-    participant DB as PostgreSQL
-    participant P as Provider registry
-    participant B as Control B
-    A->>DB: claim(create, epoch=1), commit
-    A->>P: ensure(resource_id, epoch=1)
-    P-->>A: journal_id
-    Note over A: process exits before PG confirm
-    B->>DB: claim same intent, epoch=2
-    B->>P: ensure(same resource_id, epoch=2)
-    P-->>B: same journal_id
-    B->>DB: confirm(epoch=2)
-    Note over DB: epoch=1 confirm cannot commit
-```
+![PostgreSQL Sandbox Control Plane：资源意图与跨进程接管：图 2](/diagrams/managed-control-plane-2.svg)
+
+[查看大图](/diagrams/managed-control-plane-2.svg)
 
 有两个不同的 epoch：Control 的生命周期 claim epoch 和 Runtime 的 Run claim epoch，不能混用。Agent Worker 每次操作前通过 PostgreSQL 校验 Run 当前 owner、epoch、期限及 resource binding，Provider 记录所见的最高 Run epoch；操作后再验证 PG 授权，最终 Workspace 提交还要依靠 Run 行锁和租约。Provider 不读取 PostgreSQL，也不能仅凭 epoch 知道某个旧请求的墙钟期限；高水位尚未推进时，迟到请求可能抵达。固定、幂等且绑定 Operation ID/摘要的 Journal 只保证同一操作不会无意重放；不能据此宣称任意外部副作用恰好一次。运行中的未知结果保留原 Run 及资源供人工处理，不自动替换。
 

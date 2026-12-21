@@ -91,3 +91,5 @@ RTO 也至少包含故障确认、隔离、数据恢复、证据核查、权限�
 ## 6. 从演练到生产
 
 本轮只提供第一道数据恢复门禁与合成数据库演练。后续增加跨独立 PostgreSQL 集群恢复、角色及 Secret 重建、WAL 连续归档、CAS/S3 manifest 核验、Provider 查询的外部证据水位、跨物理节点接管与放行审批。优先验证不可重复的外部操作，而非单纯追求自动恢复率。对于无法确定的动作，应延续[对账协议](./observability-reconciliation.md)，保留原事实并仅查询已知 operation；对于已验证的文件交付，可以选择[从交付创建新 Run](./production-lifecycle.md)而不是假装恢复原进程。
+
+第 [12.30 章](./postgres-disaster-recovery.md) 接续独立实例的逻辑恢复与物理备份/PITR 机制演练。

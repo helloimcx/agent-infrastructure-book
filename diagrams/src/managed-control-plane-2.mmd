@@ -1,0 +1,14 @@
+sequenceDiagram
+    participant A as Control A
+    participant DB as PostgreSQL
+    participant P as Provider registry
+    participant B as Control B
+    A->>DB: claim(create, epoch=1), commit
+    A->>P: ensure(resource_id, epoch=1)
+    P-->>A: journal_id
+    Note over A: process exits before PG confirm
+    B->>DB: claim same intent, epoch=2
+    B->>P: ensure(same resource_id, epoch=2)
+    P-->>B: same journal_id
+    B->>DB: confirm(epoch=2)
+    Note over DB: epoch=1 confirm cannot commit

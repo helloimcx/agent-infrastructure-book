@@ -1,0 +1,23 @@
+sequenceDiagram
+    participant U as Client
+    participant A as API
+    participant P as PostgreSQL
+    participant W as Runtime Worker
+    participant C as Control Worker
+    participant D as 原节点 Provider
+    U->>A: POST Run + Idempotency-Key
+    A->>P: Run / seed / checkpoint
+    W->>P: 命令规划 / 容量准入
+    C->>D: create(resource_id)
+    C->>P: 确认资源 identity
+    W->>P: 提交 command snapshot + dispatching
+    W->>D: submit(operation_id, digest)
+    D-->>W: execution_id
+    W->>D: lookup 同一 operation
+    D-->>W: 状态 / 容器 ID / 日志前缀
+    W->>P: receipt + output + report + event
+    W->>P: 改源码 / 新 manifest / 第二次测试
+    W->>D: 新 operation，不同容器
+    W->>P: 已验证结束
+    C->>D: destroy 原资源
+    C->>P: 确认容器移除并释放容量

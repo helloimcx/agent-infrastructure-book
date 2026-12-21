@@ -1,0 +1,15 @@
+stateDiagram-v2
+    [*] --> pending
+    pending --> creating: 提交 create 意图
+    creating --> created: 确认原容器 ID
+    created --> starting: 提交 start 意图
+    starting --> running: inspect running
+    starting --> completed: inspect exited
+    running --> completed: 真实退出
+    running --> canceled: 请求取消并确认退出
+    running --> timed_out: 到期停止并确认退出
+    pending --> canceled: 未派发即可取消
+    created --> canceled: 未启动即可取消
+    creating --> unknown: 无法确认原容器
+    starting --> unknown: 无法确认是否启动
+    running --> unknown: 容器丢失或身份不符

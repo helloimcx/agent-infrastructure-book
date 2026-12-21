@@ -2,26 +2,13 @@
 
 上一节验证了固定脚本驱动的 Cloud Coding Agent。这里把脚本换成受限的 Chat Completions HTTP 适配器，并让提交者显式提供项目，而不是由服务自动种入计算器代码。**模型回复成功与系统验证成功不是同一事件。**
 
+> **证据先读：**CI 使用真实 Docker 和 PostgreSQL 验证执行、失败后修改、测试与交付绑定；模型端是本地 HTTP 协议替身。它不证明真实 LLM 能修复陌生项目，也不提供模型能力或费用基准。
+
 ## 1. 两条相互独立的链路
 
-```mermaid
-flowchart TD
-    U[用户提交目标和项目] --> A[Run API: 检查授权和幂等键]
-    A --> P[(PostgreSQL: Run / Workspace / Checkpoint)]
-    P --> W[Runtime Worker: 领取 / 预留用量]
-    W --> M[Chat Completions endpoint]
-    M --> W
-    W --> T{工具调用}
-    T -->|读写 / manifest| P
-    T -->|独立命令| S[Scheduler / Command CAS]
-    S --> C[远程 Provider / Docker 容器]
-    C --> R[归一化退出状态和日志]
-    R --> P
-    W -->|最终回复| G[交付证据门禁]
-    P --> G
-    G -->|当前版本通过| B[Verified bundle]
-    G -->|证据缺失或过期| F[Failed / no verified delivery]
-```
+![从 LLM 工具调用到可验证项目交付：图 1](/diagrams/llm-command-agent-1.svg)
+
+[查看大图](/diagrams/llm-command-agent-1.svg)
 
 - **控制链路**仍然由 PostgreSQL 的租约、epoch、Operation 与 Checkpoint 控制。HTTP 模型调用在 Worker 中发生，模型不能直接操作 Provider。
 - **数据链路**以显式导入的文件为起点，工具通过版本 CAS 写入源码，命令以 manifest 摘要固定输入。

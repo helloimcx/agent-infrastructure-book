@@ -2,30 +2,13 @@
 
 第 12.24 节的 Cell 方案已经区分租户队列、模型及 Sandbox，但各组件仍使用同一 PostgreSQL 管理账号。普通应用错误甚至 Runtime 被攻破时，单凭逻辑 schema 不足以隔离数据。本节将 Cell 边界下沉到数据库登录身份与对象存储策略，并把已验证的交付 bundle 从 Run API 的调试视图中独立为可授权获取的 Artifact。
 
+> **证据先读：**参考实验验证独立 PostgreSQL 角色与 S3 兼容实验栈的制品授权；不代表已验收真实公有云或跨物理机隔离。
+
 ## 1. 分离信任域
 
-```mermaid
-flowchart TD
-  U[用户 Bearer + scope] --> G[Run Gateway]
-  U --> A[Artifact Broker]
-  G --> RA[Runtime DB role alpha]
-  G --> RB[Runtime DB role beta]
-  WA[Worker / Control A] --> RA
-  WB[Worker / Control B] --> RB
-  RA --> DA[(Cell alpha schema)]
-  RB --> DB[(Cell beta schema)]
-  A --> BA[Artifact DB role alpha]
-  A --> BB[Artifact DB role beta]
-  BA --> DA
-  BB --> DB
-  BA --> C[(共享 Catalog / RLS)]
-  BB --> C
-  A --> SA[S3 principal alpha]
-  A --> SB[S3 principal beta]
-  SA --> S[(私有 S3 bucket)]
-  SB --> S
-  A --> T[短期、scope-bound 下载票据]
-```
+![安全与制品基础设施：数据库角色、RLS 与短期交付票据：图 1](/diagrams/secure-artifact-infrastructure-1.svg)
+
+[查看大图](/diagrams/secure-artifact-infrastructure-1.svg)
 
 管理员只参与离线初始化。每个 Cell 的 Runtime、Control、Monitor 使用该 Cell 独立非所有者登录。共享 Gateway 受信，持有两个 Runtime 角色的登录凭据，但不拥有管理员账号或对象存储凭据。独立 Artifact Broker 受信，只持有两套制品只读数据库身份、各自 S3 前缀凭据以及票据签名密钥。用户代码的 Docker 容器不持有这些凭据，仍然断网。
 

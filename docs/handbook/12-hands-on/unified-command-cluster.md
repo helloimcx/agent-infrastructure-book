@@ -2,24 +2,13 @@
 
 12.20 的 PostgreSQL Scheduler 解决多节点容量与资源绑定，12.21 的 Docker Provider 实现真实命令执行与容器身份。本章把两者接入同一个持久 Agent Harness，形成可运行的端到端参考实现。不再把调度、命令和 Workspace 当成三个孤立实验。
 
+> **证据先读：**用脚本化模型和真实 Docker、PostgreSQL 验证控制链。双节点是同一宿主机的两个 Provider，不代表跨主机容灾或真实 LLM 表现。
+
 ## 端到端架构与权威边界
 
-```mermaid
-flowchart LR
-    U[Client] --> API[Run API / SSE]
-    API --> PG[(PostgreSQL)]
-    W[Runtime Worker Pool] --> PG
-    W --> CAS[(Command CAS)]
-    M[Monitor Pool] --> PG
-    C[Control Pool] --> PG
-    W --> RT[Identity-pinned Node Router]
-    C --> RT
-    M --> RT
-    RT --> PA[Provider A]
-    RT --> PB[Provider B]
-    PA --> EA[Docker containers A]
-    PB --> EB[Docker containers B]
-```
+![Unified Cloud Coding Agent：从任务接收到容器回收：图 1](/diagrams/unified-command-cluster-1.svg)
+
+[查看大图](/diagrams/unified-command-cluster-1.svg)
 
 新的 command-cluster-v1 Profile 固定集群身份、可信本地镜像 ID 和命令契约，与之前的固定 AST 计算器 Profile 使用不同数据库 schema。Runtime 和 Control 进程只访问认证 RPC 和 PostgreSQL，Runtime Worker 额外持有 Run-scoped Command CAS。监控者通过认证 capability 接口确认 registry identity、image ID、capacity 和最近 Supervisor / daemon 健康样本。镜像或容量不匹配将隔离节点；Supervisor 停止后健康样本到期，停止新增资源分配，而非直接认定已有容器消失。
 
@@ -37,31 +26,9 @@ flowchart LR
 
 假设用户提交修复计算器任务。为确定性测试，脚本模型预置一个错误的多文件 Python 项目与 unittest 文件，不调用真实 LLM。它读取 Workspace manifest、源代码和测试，在 Docker 中首次运行失败，修改源码后重新生成 manifest，再运行同一测试命令，得到通过结果与新的报告版本。
 
-```mermaid
-sequenceDiagram
-    participant U as Client
-    participant A as API
-    participant P as PostgreSQL
-    participant W as Runtime Worker
-    participant C as Control Worker
-    participant D as 原节点 Provider
-    U->>A: POST Run + Idempotency-Key
-    A->>P: Run / seed / checkpoint
-    W->>P: 命令规划 / 容量准入
-    C->>D: create(resource_id)
-    C->>P: 确认资源 identity
-    W->>P: 提交 command snapshot + dispatching
-    W->>D: submit(operation_id, digest)
-    D-->>W: execution_id
-    W->>D: lookup 同一 operation
-    D-->>W: 状态 / 容器 ID / 日志前缀
-    W->>P: receipt + output + report + event
-    W->>P: 改源码 / 新 manifest / 第二次测试
-    W->>D: 新 operation，不同容器
-    W->>P: 已验证结束
-    C->>D: destroy 原资源
-    C->>P: 确认容器移除并释放容量
-```
+![Unified Cloud Coding Agent：从任务接收到容器回收：图 2](/diagrams/unified-command-cluster-2.svg)
+
+[查看大图](/diagrams/unified-command-cluster-2.svg)
 
 命令工具 workspace_run_command 只接收 expected_manifest_id、command、timeout。调用须独立成批，命令只允许 python-check 与 python-unittest；Run 中的其他工具仍使用 Workspace 的事务型版本控制。命令一旦进入 dispatching，输入保存在 execution_inputs；Worker 接管必须使用原 operation_id 与完整 digest，而不是重新读取最新文件。Command CAS 保留每个文件内容地址，另存包含命令、timeout 与 manifest_id 的紧凑对象，避免同一文件集合的不同命令共享错误的请求地址。CAS 是 Run 范围存储，不是租户授权系统。
 

@@ -57,7 +57,8 @@
 - [ ] 真实 LLM live 验证与细粒度数据库身份、Secret/STS/KMS 与制品生命周期、真实云供应商及对象存储验证、真实云 Sandbox 生命周期及 LLM live 验证、跨主机故障演练与人工核对后安全恢复；多 Profile 和租户隔离
 - [ ] 完整实现 Agent Server 与真实 Sandbox 集成，开展集群故障实验
 - [x] Stage 33：只读 Cell 元数据摘要与静默核查；隔离 PostgreSQL 冷逻辑恢复、负向事件序号校验 CI（结果以 workflow 为准；同集群、非 PITR、非生产自动放行）
-- [ ] 跨独立集群灾备、WAL PITR、CAS/S3 与 Provider 一致恢复、凭证重建和放行演练
+- [x] Stage 34：独立 PostgreSQL 逻辑恢复、仅 Observer 新凭据及 ACL 核查；独立合成 ledger 物理备份与命名恢复点 PITR（实现与 CI 配置；执行结果以 workflow 为准）
+- [ ] 完整 Cell PITR、CAS/S3 与 Provider 一致恢复、真实跨主机凭证重建和放行演练
 - [ ] 全书技术编辑与事实核查、版本发布
 
 项目研究与技术雷达为上述写作提供证据，不替代正文。

@@ -8,17 +8,9 @@
 
 Run 可以停放、重试模型请求或等待外部执行；资源可能在这些动作之外过期或发生故障。因此独立维护三种 ID：`resource_id`（一次逻辑资源生命周期），Provider 返回的 `identity`（本机 Journal ID），`tenant/request_id/epoch`（一次分配的租约身份）。资源键由控制面在调用驱动器前写入持久账本，而非由第一次 API 响应临时决定。
 
-```mermaid
-stateDiagram-v2
-  [*] --> provisioning: persist resource ID
-  provisioning --> ready: ensure + inspect
-  ready --> leased: acquire transaction
-  leased --> leased: renew / duplicate acquire
-  leased --> draining: release / TTL
-  ready --> draining: identity mismatch
-  draining --> destroyed: destroy + absence confirmed
-  destroyed --> [*]
-```
+![Sandbox 生命周期：资源租约、内容寻址与提交协议：图 1](/diagrams/sandbox-lifecycle-1.svg)
+
+[查看大图](/diagrams/sandbox-lifecycle-1.svg)
 
 状态机有两个容易忽略的规则。第一，创建或销毁的回执丢失不是失败，更不是成功；控制面仍保留 `provisioning` 或 `draining`，下一次 reconcile 根据同一资源键重试。第二，`destroyed` 保留墓碑，不能将旧的请求 ID 悄悄映射到新的 Journal。一旦此前的执行结果未知，对同一 Run 自动创建新资源并重放可能造成副作用重复。调用者明确选择新任务身份后才能获得另一资源。
 

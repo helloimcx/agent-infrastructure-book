@@ -188,6 +188,10 @@ export default defineConfig({
             {
               "text": "6.4 持久身份与按需激活",
               "link": "/handbook/06-cloud-agent/activation"
+            },
+            {
+              "text": "6.7 业界案例 · Claude Managed Agents",
+              "link": "/handbook/06-cloud-agent/claude-managed-agents"
             }
           ]
         },
@@ -206,6 +210,10 @@ export default defineConfig({
             {
               "text": "7.3 长期记忆流水线",
               "link": "/handbook/07-state-and-memory/memory-pipeline"
+            },
+            {
+              "text": "7.7 Agent 记忆与 Dreaming",
+              "link": "/handbook/07-state-and-memory/agent-memory"
             }
           ]
         },
@@ -278,7 +286,7 @@ export default defineConfig({
           "collapsed": true,
           "items": [
             {
-              "text": "正文与实验导航",
+              "text": "四站阅读路线",
               "link": "/handbook/12-hands-on/"
             },
             {
@@ -372,6 +380,10 @@ export default defineConfig({
             {
               "text": "12.29 Disaster Recovery & Readiness",
               "link": "/handbook/12-hands-on/recovery-readiness"
+            },
+            {
+              "text": "12.30 Independent Restore & PITR",
+              "link": "/handbook/12-hands-on/postgres-disaster-recovery"
             }
           ]
         }
