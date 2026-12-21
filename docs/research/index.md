@@ -11,3 +11,7 @@
 | [LayerFS Concepts](https://github.com/Ephemeral-AI-Lab/layerfs/blob/main/docs/general/concepts.md) | 分支工作区与文件状态 |
 
 访问日期：2026-12-13。链接指向持续演进的文档，正式源码分析时需固定版本。
+
+## 业界演讲
+
+- [The prompting playbook](https://www.youtube.com/watch?v=G2B0YWuJUgI)（Claude，2026-05-22；2026-12-20 查阅）：Prompt 迁移回归、工具能力边界及 Generate–Evaluate–Repair。见[案例分析与证据限制](../handbook/02-agent-harness/prompting-playbook.md)。

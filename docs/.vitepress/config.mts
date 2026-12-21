@@ -84,6 +84,10 @@ export default defineConfig({
             {
               "text": "2.3 工具系统执行契约",
               "link": "/handbook/02-agent-harness/tools"
+            },
+            {
+              "text": "2.6 业界案例 · Anthropic Prompting Playbook",
+              "link": "/handbook/02-agent-harness/prompting-playbook"
             }
           ]
         },
