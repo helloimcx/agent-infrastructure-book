@@ -917,7 +917,7 @@ jobs:
 
   observability-reconciliation-e2e:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     env:
       AGENT_PG_PASSWORD: ci-only-admin-db-password
       AGENT_NODE_A_CONTROL_TOKEN: ci-tenant-a-control-token-1234
@@ -1017,6 +1017,94 @@ jobs:
             id=$(python -c 'import sqlite3,sys; c=sqlite3.connect(sys.argv[1]); print(c.execute("select identity from config").fetchone()[0])' "$LAB_ROOT/$n/commands.sqlite3")
             test -z "$(docker ps -aq --filter "label=agent.command.provider=$id")"
           done
+      - name: Cold logical restore and metadata verification (isolated synthetic database)
+        run: |
+          set -euo pipefail
+          dc() { docker compose -p agent-observability-ci -f reference/compose.tenant-cluster.yaml -f reference/compose.secure-tenant-cluster.yaml -f reference/compose.lifecycle-cluster.yaml -f reference/compose.identity-cluster.yaml -f reference/compose.observability-cluster.yaml "$@"; }
+          # Stop all application writers; do not connect a restored worker to the live providers.
+          dc stop
+          dc up -d --no-deps db
+          for attempt in $(seq 1 30); do
+            if dc exec -T db pg_isready -U agent -d agent; then break; fi
+            sleep 1
+          done
+          dc exec -T db pg_isready -U agent -d agent
+          umask 077
+          scratch=$(mktemp -d)
+          trap 'rm -rf "$scratch"' EXIT
+          dc run --rm --no-deps -T --entrypoint python observer-a -m unittest discover -s /app/reference -p 'test_recovery_readiness.py' -v
+          for cell in a b; do
+            dc run --rm --no-deps -T --entrypoint python "observer-$cell" /app/reference/recovery_readiness.py > "$scratch/source-$cell.json"
+          done
+          dc exec -T db pg_dump -U agent -d agent -Fc > "$scratch/cell.dump"
+          test -s "$scratch/cell.dump"
+          dc exec -T db createdb -U agent -T template0 agent_restore_ci
+          dc exec -T db psql -X -v ON_ERROR_STOP=1 -U agent -d postgres -c "REVOKE ALL ON DATABASE agent_restore_ci FROM PUBLIC"
+          dc exec -T db pg_restore --exit-on-error --single-transaction -U agent -d agent_restore_ci < "$scratch/cell.dump"
+          dc exec -T db psql -X -v ON_ERROR_STOP=1 -U agent -d postgres -c "GRANT CONNECT ON DATABASE agent_restore_ci TO agent_observer_alpha,agent_observer_beta"
+          for cell in a b; do
+            tenant=alpha
+            if [ "$cell" = b ]; then tenant=beta; fi
+            dsn="host=127.0.0.1 port=${AGENT_TENANT_PG_PORT:-55433} dbname=agent_restore_ci user=agent_observer_$tenant connect_timeout=5"
+            dc run --rm --no-deps -T --entrypoint python -e AGENT_PG_DSN="$dsn" "observer-$cell" /app/reference/recovery_readiness.py --compare - < "$scratch/source-$cell.json"
+          done
+          # Negative control: deliberately damage ONLY the scratch database.
+          dc exec -T db psql -X -v ON_ERROR_STOP=1 -U agent -d agent_restore_ci -c "UPDATE agent_tenant_alpha.runs SET seq=seq+1 WHERE id=(SELECT id FROM agent_tenant_alpha.runs ORDER BY id LIMIT 1)"
+          dsn="host=127.0.0.1 port=${AGENT_TENANT_PG_PORT:-55433} dbname=agent_restore_ci user=agent_observer_alpha connect_timeout=5"
+          status=0
+          dc run --rm --no-deps -T --entrypoint python -e AGENT_PG_DSN="$dsn" observer-a /app/reference/recovery_readiness.py --compare - < "$scratch/source-a.json" > "$scratch/negative.json" || status=$?
+          test "$status" = 2
+          python -c 'import json,sys; r=json.load(open(sys.argv[1])); assert not r["metadata_match"] and "runs" in r["changed_tables"] and "event_sequence_mismatch" in r["changed_checks"] and not r["automatic_resume_authorized"]' "$scratch/negative.json"
+          echo "Both Cell metadata restores match; scratch event divergence rejected."
+          # A fresh server has no Cell roles, shared data directory or source passwords.
+          target="agent-independent-$(cat /proc/sys/kernel/random/uuid)"
+          trap 'docker rm -fv "$target" >/dev/null 2>&1 || true; rm -rf "$scratch"' EXIT
+          image=$(docker inspect --format '{{.Image}}' "$(dc ps -q db)")
+          admin=$(openssl rand -hex 24)
+          echo "::add-mask::$admin"
+          POSTGRES_PASSWORD="$admin" docker run -d --name "$target" \
+            -e POSTGRES_USER=agent -e POSTGRES_DB=agent_restore_ci -e POSTGRES_PASSWORD \
+            -p 127.0.0.1::5432 "$image"
+          port=$(docker port "$target" 5432/tcp | sed 's/^127.0.0.1://')
+          [[ "$port" =~ ^[0-9]+$ ]]
+          for attempt in $(seq 1 60); do
+            if docker exec "$target" sh -c 'test "$(cat /proc/1/comm)" = postgres' && docker exec "$target" pg_isready -U agent -d agent_restore_ci; then break; fi
+            sleep 1
+          done
+          docker exec "$target" sh -c 'test "$(cat /proc/1/comm)" = postgres'
+          docker exec "$target" pg_isready -U agent -d agent_restore_ci
+          sql() { docker exec -i "$target" psql -X -v ON_ERROR_STOP=1 -U agent -d agent_restore_ci "$@"; }
+          sql -c "REVOKE ALL ON DATABASE agent_restore_ci FROM PUBLIC"
+          # Explicit allowlist, not pg_dumpall of source credentials or privileged roles.
+          for tenant in alpha beta; do
+            for kind in runtime artifact gc model identity observer reconciler recovery; do
+              sql -c "CREATE ROLE agent_${kind}_${tenant} NOLOGIN NOSUPERUSER NOCREATEROLE NOCREATEDB NOREPLICATION NOBYPASSRLS NOINHERIT"
+            done
+          done
+          docker exec -i "$target" pg_restore --exit-on-error --single-transaction -U agent -d agent_restore_ci < "$scratch/cell.dump"
+          for cell in a b; do
+            tenant=alpha; other=beta
+            if [ "$cell" = b ]; then tenant=beta; other=alpha; fi
+            pass=$(openssl rand -hex 24)
+            echo "::add-mask::$pass"
+            # Only Observer can authenticate, with fresh synthetic credentials.
+            docker exec -i -e RESTORE_OBSERVER_PASSWORD="$pass" "$target" psql -X -v ON_ERROR_STOP=1 -U agent -d agent_restore_ci -v role="agent_observer_$tenant" <<'SQL'
+          \getenv password RESTORE_OBSERVER_PASSWORD
+          ALTER ROLE :"role" LOGIN PASSWORD :'password';
+          GRANT CONNECT ON DATABASE agent_restore_ci TO :"role";
+          SQL
+            dsn="host=127.0.0.1 port=$port dbname=agent_restore_ci user=agent_observer_$tenant connect_timeout=5"
+            dc run --rm --no-deps -T --entrypoint python -e AGENT_PG_DSN="$dsn" -e PGPASSWORD="$pass" \
+              "observer-$cell" /app/reference/recovery_readiness.py --compare - < "$scratch/source-$cell.json"
+            # Confirm ACL preservation, not merely metadata integrity.
+            check() { docker exec -e PGPASSWORD="$pass" "$target" psql -X -h 127.0.0.1 -v ON_ERROR_STOP=1 -U "agent_observer_$tenant" -d agent_restore_ci -Atqc "$1"; }
+            test "$(check "SELECT count(*) >= 0 FROM agent_tenant_$tenant.runs")" = t
+            test "$(check "SELECT NOT has_schema_privilege(current_user,'agent_tenant_$other','USAGE') AND NOT has_table_privilege(current_user,'agent_tenant_$tenant.runs','UPDATE') AND NOT has_column_privilege(current_user,'agent_tenant_$tenant.runs','goal','SELECT')")" = t
+            if check "SELECT id FROM agent_tenant_$other.runs LIMIT 1"; then exit 1; fi
+          done
+          test "$(sql -Atqc "SELECT count(*) FROM pg_roles WHERE rolname ~ '^agent_(runtime|artifact|gc|model|identity|reconciler|recovery)_(alpha|beta)$' AND NOT rolcanlogin")" = 14
+          echo "Independent PostgreSQL restore: both metadata manifests match; fresh Observer-only logins and ACL checks passed."
+
       - if: failure()
         run: |
           docker compose -p agent-observability-ci -f reference/compose.tenant-cluster.yaml -f reference/compose.secure-tenant-cluster.yaml -f reference/compose.lifecycle-cluster.yaml -f reference/compose.identity-cluster.yaml -f reference/compose.observability-cluster.yaml logs --no-color --tail=100
@@ -1035,3 +1123,10 @@ jobs:
               fi
             done
           fi
+  pitr-recovery-lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash -n reference/pitr_lab.sh
+      - run: bash reference/pitr_lab.sh

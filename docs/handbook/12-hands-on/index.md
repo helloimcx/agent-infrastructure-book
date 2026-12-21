@@ -52,6 +52,8 @@
 
 **先读：**[12.26 可恢复发布与资源回收](./production-lifecycle.md) → [12.28 对账实验](./observability-reconciliation.md)。先猜一次：A1 已发出 O1，回包却丢了；A2 接手后，该查状态还是再发一次？
 
+**可选深挖：**[12.29 灾备与恢复验收](./recovery-readiness.md) → [12.30 独立集群恢复与 PITR](./postgres-disaster-recovery.md)。
+
 **走完能判断：**用原 O1 与输入摘要查询已有结果，结果不明就停放，不把接管当成重新执行。恢复 Run、恢复文件和确认远端副作用是三件事。
 
 ## 12.1 最小 Harness：先验证软件契约 {#_12-1-最小-harness-先验证软件契约}
