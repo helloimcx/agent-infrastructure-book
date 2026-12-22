@@ -7,6 +7,7 @@ Harness 是将模型的概率性输出转换为受控软件行为的一层逻辑
 - [2.2 Context Engineering：从历史到模型输入](./context.md)
 - [2.3 Tool System：执行契约](./tools.md)
 - [2.6 业界案例：Anthropic Prompting Playbook](./prompting-playbook.md)
+- [2.7 业界案例：Opus 5.6 与目标驱动的 Harness](./opus56-harness.md)
 
 ## 2.1 决策循环的真实边界
 
