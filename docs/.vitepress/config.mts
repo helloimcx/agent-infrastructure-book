@@ -88,6 +88,10 @@ export default defineConfig({
             {
               "text": "2.6 业界案例 · Anthropic Prompting Playbook",
               "link": "/handbook/02-agent-harness/prompting-playbook"
+            },
+            {
+              "text": "2.7 业界案例 · Opus 5.6 与目标驱动的 Harness",
+              "link": "/handbook/02-agent-harness/opus56-harness"
             }
           ]
         },

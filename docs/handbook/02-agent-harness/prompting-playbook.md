@@ -89,4 +89,4 @@ Harness 负责最大轮次、截止时间、累计 token/费用上限与无进�
 - [中文演讲整理](https://hackmd.io/@slking995/rk2GlZCkzl)，二手来源，注明由 AI 生成。
 - 上述链接查阅于 2026-12-20。原始评测输入、模型请求参数、运行日志、逐次原始结果与生产数据均未取得；不将演讲示例的结论外推至其他任务，也不将本文设计推演归因于厂商内部 Harness。
 
-延伸阅读：[上下文工程](./context.md) · [工具执行契约](./tools.md) · [生产工程](../11-production-engineering/)
+延伸阅读：[2.7 Opus 5.6 与目标驱动的 Harness](./opus56-harness.md) · [上下文工程](./context.md) · [工具执行契约](./tools.md) · [生产工程](../11-production-engineering/)
