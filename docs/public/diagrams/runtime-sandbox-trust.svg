@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 884" role="img" aria-label="Runtime 与 Sandbox 分离的模型、工具与数据授权边界"><title>Runtime 与 Sandbox 分离的模型、工具与数据授权边界</title><rect width="760" height="884" rx="16" fill="#f8fafc"/><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#64748b"/></marker></defs><g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Noto Sans CJK SC,PingFang SC,sans-serif" fill="#0f172a">
+<text x="380" y="44" font-size="29" font-weight="700" fill="#0f172a" text-anchor="middle">可信 Runtime 与隔离执行面</text>
+<rect x="155" y="68" width="450" height="80" rx="12" stroke="#475569" stroke-width="2" fill="#fff" />
+<text x="380.0" y="100" font-size="24" font-weight="650" fill="#0f172a" text-anchor="middle">用户 / Agent API</text>
+<text x="380.0" y="127" font-size="20" font-weight="400" fill="#475569" text-anchor="middle">目标 · Session · Run ID</text>
+<path d="M380 148 V178" fill="none" stroke="#64748b" stroke-width="2.5" stroke-linejoin="round"  marker-end="url(#arrow)"/>
+<rect x="18" y="178" width="724" height="438" rx="16" stroke="#2563eb" stroke-width="2" fill="#eff6ff" stroke-dasharray="8 6"/>
+<text x="380" y="210" font-size="24" font-weight="650" fill="#1d4ed8" text-anchor="middle">可信服务与控制面</text>
+<rect x="190" y="228" width="380" height="80" rx="12" stroke="#2563eb" stroke-width="2" fill="#fff" />
+<text x="380.0" y="260" font-size="24" font-weight="650" fill="#0f172a" text-anchor="middle">Runtime Worker / Harness</text>
+<text x="380.0" y="287" font-size="20" font-weight="400" fill="#475569" text-anchor="middle">决策 · 工具意图 · Checkpoint</text>
+<path d="M380 308 V342" fill="none" stroke="#64748b" stroke-width="2.5" stroke-linejoin="round"  marker-end="url(#arrow)"/>
+<rect x="190" y="342" width="380" height="80" rx="12" stroke="#7c3aed" stroke-width="2" fill="#fff" />
+<text x="380.0" y="374" font-size="24" font-weight="650" fill="#0f172a" text-anchor="middle">Session / Run Store</text>
+<text x="380.0" y="401" font-size="20" font-weight="400" fill="#475569" text-anchor="middle">历史 · epoch · 事件 · 回执</text>
+<path d="M190 269 H90 V459" fill="none" stroke="#64748b" stroke-width="2.5" stroke-linejoin="round"  marker-end="url(#arrow)"/>
+<path d="M570 269 H670 V459" fill="none" stroke="#64748b" stroke-width="2.5" stroke-linejoin="round"  marker-end="url(#arrow)"/>
+<rect x="32" y="459" width="324" height="82" rx="12" stroke="#0d9488" stroke-width="2" fill="#fff" />
+<text x="194.0" y="491" font-size="24" font-weight="650" fill="#0f172a" text-anchor="middle">Tool Gateway</text>
+<text x="194.0" y="518" font-size="20" font-weight="400" fill="#475569" text-anchor="middle">授权 · operation ID</text>
+<rect x="404" y="459" width="324" height="82" rx="12" stroke="#7c3aed" stroke-width="2" fill="#fff" />
+<text x="566.0" y="491" font-size="24" font-weight="650" fill="#0f172a" text-anchor="middle">Model Gateway</text>
+<text x="566.0" y="518" font-size="20" font-weight="400" fill="#475569" text-anchor="middle">密钥 · 模型用量授权</text>
+<text x="380" y="581" font-size="22" font-weight="650" fill="#92400e" text-anchor="middle">信任边界：长期模型密钥不进入 Sandbox</text>
+<path d="M110 541 V678 H194 V706" fill="none" stroke="#64748b" stroke-width="2.5" stroke-linejoin="round"  marker-end="url(#arrow)"/>
+<path d="M660 541 V678 H566 V706" fill="none" stroke="#64748b" stroke-width="2.5" stroke-linejoin="round"  marker-end="url(#arrow)"/>
+<text x="225" y="648" font-size="21" font-weight="600" fill="#047857" text-anchor="middle">受限能力与命令</text>
+<text x="513" y="648" font-size="21" font-weight="600" fill="#6d28d9" text-anchor="middle">授权上下文 / 推理请求</text>
+<rect x="18" y="706" width="348" height="154" rx="16" stroke="#0d9488" stroke-width="2" fill="#ecfdf5" stroke-dasharray="8 6"/>
+<rect x="394" y="706" width="348" height="154" rx="16" stroke="#7c3aed" stroke-width="2" fill="#f5f3ff" stroke-dasharray="8 6"/>
+<text x="192" y="736" font-size="24" font-weight="650" fill="#047857" text-anchor="middle">隔离执行面</text>
+<text x="568" y="736" font-size="24" font-weight="650" fill="#6d28d9" text-anchor="middle">独立推理服务</text>
+<rect x="36" y="754" width="312" height="82" rx="12" stroke="#0d9488" stroke-width="2" fill="#fff" />
+<text x="192.0" y="786" font-size="24" font-weight="650" fill="#0f172a" text-anchor="middle">Sandbox / Provider</text>
+<text x="192.0" y="813" font-size="20" font-weight="400" fill="#475569" text-anchor="middle">Workspace · 日志 · 产物</text>
+<rect x="412" y="754" width="312" height="82" rx="12" stroke="#7c3aed" stroke-width="2" fill="#fff" />
+<text x="568.0" y="786" font-size="24" font-weight="650" fill="#0f172a" text-anchor="middle">LLM Provider</text>
+<text x="568.0" y="813" font-size="20" font-weight="400" fill="#475569" text-anchor="middle">模型推理 · 工具请求</text>
+</g></svg>
