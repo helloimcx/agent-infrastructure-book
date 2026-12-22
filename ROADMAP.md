@@ -58,7 +58,8 @@
 - [ ] 完整实现 Agent Server 与真实 Sandbox 集成，开展集群故障实验
 - [x] Stage 33：只读 Cell 元数据摘要与静默核查；隔离 PostgreSQL 冷逻辑恢复、负向事件序号校验 CI（结果以 workflow 为准；同集群、非 PITR、非生产自动放行）
 - [x] Stage 34：独立 PostgreSQL 逻辑恢复、仅 Observer 新凭据及 ACL 核查；独立合成 ledger 物理备份与命名恢复点 PITR（实现与 CI 配置；执行结果以 workflow 为准）
-- [ ] 完整 Cell PITR、CAS/S3 与 Provider 一致恢复、真实跨主机凭证重建和放行演练
+- [x] Stage 35：恢复后的外部对账章节；只读合成证据比较、外部遗留操作与对象版本漂移负例（无网络；非真实外部恢复）
+- [ ] 完整 Cell PITR、真实 CAS/S3 与 Provider 快照取证、跨主机凭证重建和放行演练
 - [ ] 全书技术编辑与事实核查、版本发布
 
 项目研究与技术雷达为上述写作提供证据，不替代正文。
