@@ -396,6 +396,10 @@ export default defineConfig({
             {
               "text": "12.30 Independent Restore & PITR",
               "link": "/handbook/12-hands-on/postgres-disaster-recovery"
+            },
+            {
+              "text": "12.31 恢复后的外部对账",
+              "link": "/handbook/12-hands-on/external-recovery-evidence"
             }
           ]
         }
