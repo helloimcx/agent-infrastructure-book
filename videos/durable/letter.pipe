@@ -1,0 +1,4 @@
+paper=box(3.3,0.18,2.1) | bevel(all,0.085,segs=5) | mat(color="#fff7db")
+flap=extrude2d([(-1.57,0.94),(0,-0.19),(1.57,0.94)],0.12) | rot(90,0,0) | move(0,-0.06,0) | mat(color="#f4cf8e")
+seal=cyl(0.32,0.18,axis=z) | bevel(rim,0.04,segs=4) | rot(90,0,0) | move(0,-0.2,-0.10) | mat(color="#f35925")
+camera((4,-9,3),(0,0,0),ortho=true,fov=22)

@@ -1,0 +1,4 @@
+world(color="#cce5ff",strength=0.59)
+light("area",at=(-4,-5,7),look=(0,0,1),size=5,power=840)
+light("area",at=(4,2,5),look=(0,0,1),size=3,power=880,color="#91d9ff")
+render(size=(960,960),transparent=true,spp=24,bounces=5,exposure=0)

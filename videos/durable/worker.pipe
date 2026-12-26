@@ -1,0 +1,21 @@
+ink="#112741"
+jade="#128998"
+ivory="#a6c6df"
+def cube(a,b,c,p,r) = box(a,b,c,at=p) | bevel(all,r,segs=6)
+feet=cube(0.65,1,0.38,(0,0,0),0.14) | move(0.51,0,0.19) | mirror(x) | mat(color=ink)
+body=cube(1.8,1.15,1.18,(0,0,0.93),0.24) | mat(color=jade)
+collar=cyl(0.58,0.38,at=(0,0,1.55)) | mat(color=ink)
+arms=cyl(0.33,0.26,axis=x,at=(1,0,1.12)) | mirror(x) | mat(color=ink)
+hands=cube(0.44,0.72,0.84,(1.16,0,0.89),0.19) | mirror(x) | mat(color=ivory,metallic=0.42)
+plate=cube(1.16,0.08,0.47,(0,-0.58,0.93),0.035) | mat(color=ink)
+bars=box(0.09,0.05,0.25,at=[(-0.4+0.16*i,-0.63,0.93) for i in range(4)]) | mat(color="#73ffda")
+button=cyl(0.092,0.05,axis=y,at=(0.36,-0.64,0.93)) | mat(color="#ff6339")
+head=cube(2.72,1.62,1.82,(0,0,2.55),0.43) | mat(color=ivory,metallic=0.42,clearcoat=0.4)
+visor=cube(2.31,0.62,1.34,(0,-0.625,2.54),0.30) | mat(color=ink,roughness=0.22)
+blink=1
+eye=cube(0.235,0.13,0.48,(0.49,-0.94,0),0.06) | scale(1,1,blink) | move(0,0,2.57) | mirror(x) | mat(color="#52fff3",emissive="#51ffe6",emission=1)
+ears=cyl(0.48,0.24,axis=x,at=(1.38,0,2.5)) | mirror(x) | mat(color=jade)
+caps=cyl(0.27,0.07,axis=x,at=(1.523,0,2.5)) | mirror(x) | mat(color=ink)
+rod=cyl(0.055,0.59,at=(-0.75,0,3.68)) | mat("steel")
+tip=sphere(0.19,at=(-0.75,0,4)) | mat(color="#ffaf41")
+camera((-4,-10,5),(0,0,2),ortho=true,fov=26)

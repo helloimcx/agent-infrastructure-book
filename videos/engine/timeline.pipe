@@ -1,0 +1,46 @@
+# Bob event reader. p is a continuous narration cue, not a wall clock.
+p=frame/60
+navy="#14283f"
+alloy="#7392ae"
+mint="#43f5d7"
+amber="#ffad30"
+def plate(w,d,h,z,r)=box(w,d,h,at=(0,0,z)) | bevel(all,r,segs=4)
+def x(i)=(i-1.5)*3.08
+def bay(m)=m | move(x(0),0,0) | array(4,(3.08,0,0))
+base=plate(13.75,3.64,0.55,0.25,0.19) | mat(color=navy,metallic=0.45)
+rim=plate(13.52,3.51,0.13,0.55,0.06) | mat(color=alloy,metallic=0.65)
+shell=plate(13.37,3.43,0.23,0.68,0.10) | mat(color="#263f5c",metallic=0.35)
+track=plate(12.5,0.08,0.09,0.8,0.035) | move(0,-1.52,0) | mirror(y) | mat("chrome")
+wells=bay(plate(2.86,2.56,0.16,0.81,0.078)) | mat(color="#081529")
+pins=bay(box(0.115,1.25,0.066,at=(-0.91,0,0.902)) | array(11,(0.182,0,0))) | mat("gold")
+bolts=cyl(0.086,0.075,at=(6.42,1.42,0.783)) | mirror(x) | mirror(y) | mat("steel")
+sides=box(0.07,1.87,0.04,at=(6.38,0,0.79)) | array(3,(0.11,0,0)) | mirror(x) | mat(color=navy)
+notches=box(0.042,0.046,0.14,at=(-6.08,-1.724,0.685)) | array(77,(0.16,0,0)) | mat(color=alloy)
+def fall(i)=keys(p,[(0,4.5),(1.99+i*0.5,4.5),(2.26+i*0.5,0)])
+def loc(obj,i)=obj | move(x(i),0,fall(i))
+def each(obj)=join([loc(obj,i) for i in range(4)])
+pads=each(plate(2.55,2.25,0.36,1.107,0.13)) | mat(color="#86a6cc",metallic=0.55)
+faces=each(plate(2.45,2.13,0.18,1.33,0.083)) | mat(color="#16529d",metallic=0.28)
+chips=each(plate(1.77,1.21,0.098,1.44,0.048)) | mat(color=navy)
+teeth=each(box(0.095,0.235,0.042,at=(-0.8,0.718,1.42)) | array(11,(0.16,0,0)) | mirror(y)) | mat("gold")
+def marks(i)=box(0.125,0.61,0.035,at=(-i*0.155,0,1.489)) | array(i+1,(0.31,0,0))
+indices=join([loc(marks(i),i) for i in range(4)]) | mat(color="#c8fbff",emissive="#52cde6",emission=0.55)
+def applied(i)=keys(p,[(0,0),(4.95,0),(5.32,1),(6.16,2),(7.18,3),(7.64,4),(9.08,4),(9.62,2),(11.17,2),(11.38,3),(11.66,4)])
+def lightbar(i)=loc(plate(1.83,0.06,0.095,1.12,0.028) | move(0,-1.12,0),i)
+# lamps
+scan=keys(p,[(0,-6.33),(4.9,-6.33),(5.32,x(0)),(5.94,x(0)),(6.16,x(1)),(6.91,x(1)),(7.18,x(2)),(7.4,x(2)),(7.64,x(3)),(8.9,x(3)),(9.62,x(1)),(11.17,x(1)),(11.38,x(2)),(11.45,x(2)),(11.66,x(3))])
+hide=keys(p,[(0,-1.42),(4.35,-1.42),(4.72,0)])
+reader=plate(0.3,3.27,0.21,1.92,0.092) | move(scan,0,hide) | mat("brushed_steel")
+legs=box(0.29,0.24,1.19+0.75*hide,at=(scan,1.5,1.38+0.625*hide)) | bevel(all,0.035,segs=3) | mirror(y) | mat(color="#238e95")
+beam=box(0.09,3.1,0.058,at=(scan,0,2.024+hide)) | mat(color=mint,emissive=mint,emission=2)
+# Dock a snapshot marker behind the second record.
+lift=keys(p,[(0,-1.02),(9.48,-1.02),(9.87,0)])
+snap=plate(2.49,0.43,0.84+0.54*lift,1.19,0.10) | move(-1.54,1.49,lift) | mat(color=amber)
+flag=box(1.72,0.10,0.13,at=(-1.54,1.295,1.42+lift)) | mat(color="#fff8bb",emissive="#ffad30",emission=1.1)
+angle=radians(keys(p,[(0,11),(1,4),(2,0),(4,0),(4.95,-8),(8.9,6),(9.86,-4),(12,0),(13,5)]))
+dist=keys(p,[(0,28),(1,28),(2,29),(4,29),(5,27),(9,27),(10,28),(12,28)])
+camera((dist*sin(angle),-dist*cos(angle),dist*0.63+1),(0,0,1),fov=8.6)
+world(color="#b2d5ff",strength=0.59)
+light("area",at=(-4,-4,9),look=(0,0,1),power=1440,size=7)
+light("area",at=(5,3,6),look=(0,0,1),power=1130,size=6,color="#88cfff")
+render(size=(1500,450),transparent=true,spp=12,bounces=4,exposure=0,frames=780)
