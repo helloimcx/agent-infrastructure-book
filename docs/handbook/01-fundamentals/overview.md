@@ -1,5 +1,15 @@
 # 1.1 为什么 Agent 需要一套新的基础设施
 
+<script setup>
+import { withBase } from 'vitepress'
+</script>
+
+<video controls playsinline preload="none" style="width: 100%; border-radius: 12px" aria-label="第 1.1 章动画讲解，为什么 Agent 需要一套新的基础设施" :poster="withBase('/videos/agent-infrastructure-01.jpg')" :src="withBase('/videos/agent-infrastructure-01.mp4')">
+  <a :href="withBase('/videos/agent-infrastructure-01.mp4')">下载本章视频</a>
+</video>
+
+**动画导读 · 02:10**　从修复测试到提交 PR，跟着 R1 看一次任务如何跨越断线和进程崩溃。00:40 看六层参考架构，01:10 看故障接管，01:50 看扩容取舍。
+
 一个普通的代码生成接口可能只需要把用户需求传给模型，再把生成的代码返回。但当用户要求“修复仓库中的测试失败并提交 PR”时，系统就不再是一个文本生成接口。它必须读取代码，运行测试，根据错误调整方案，修改文件，重新验证，还可能等待外部 CI。这些步骤的数量和顺序往往只有在执行中才能确定。
 
 更重要的是，如果浏览器关闭、模型调用超时、运行进程重启，用户仍然期待任务能够继续；如果模型生成错误命令，用户则期待它不能访问其他人的代码或泄露平台密钥。Agent 基础设施是为这些要求提供可重复使用的系统能力，而不是给某个模型增加更多提示词。
