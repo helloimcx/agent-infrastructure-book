@@ -7,6 +7,7 @@
 - [6.4 持久身份与按需激活](./activation.md)
 
 - [6.7 业界案例：Claude Managed Agents](./claude-managed-agents.md)
+- [6.8 业界案例：Pi Roam —— 从持久化 Harness 到可演化的 Agent 应用平台](./pi-roam.md)
 
 ## 6.1 参考架构：一条任务如何贯穿系统
 

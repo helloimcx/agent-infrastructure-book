@@ -13,6 +13,7 @@ L2 为官方文档级，L3 为固定 commit 的限定范围源码核实；具体
 | [LayerFS](./layerfs.md) | workspace | L3 |
 | [Cloudflare Agents](./cloudflare-agents.md) | runtime | L3 |
 | [Pi](./pi.md) | harness | L3 |
+| [Pi Roam](../handbook/06-cloud-agent/pi-roam.md) | runtime / agentic applications | L3（限定范围） |
 | [Codex CLI](./codex.md) | harness | L2 |
 
 后续研究队列：OpenCode、OpenHands、Daytona。待逐一核实来源和版本。

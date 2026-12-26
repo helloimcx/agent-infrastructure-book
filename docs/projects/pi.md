@@ -79,3 +79,7 @@ Agent.continue 并非任意恢复：它检查历史，并根据最后消息角�
 ## 二期源码研究
 
 [SessionManager：树状历史与上下文重建](./pi-session.md) 已核实持久化、历史投影与分支路径（同 commit）。扩展及工具后端仍待研究。
+
+## Pi Roam：从 Harness 到 Agent 应用平台
+
+[第 6.8 章：Pi Roam 深度研究](../handbook/06-cloud-agent/pi-roam.md) 基于 v1.11.0 的固定源码核实 Session Worker、Pi Durable、Chord、动态插件、共享权限及工作机器边界，与本文的 Pi CLI core 研究互补。

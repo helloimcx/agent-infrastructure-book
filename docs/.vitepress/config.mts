@@ -200,6 +200,10 @@ export default defineConfig({
             {
               "text": "6.7 业界案例 · Claude Managed Agents",
               "link": "/handbook/06-cloud-agent/claude-managed-agents"
+            },
+            {
+              "text": "6.8 业界案例 · Pi Roam 与 Agentic OS",
+              "link": "/handbook/06-cloud-agent/pi-roam"
             }
           ]
         },
