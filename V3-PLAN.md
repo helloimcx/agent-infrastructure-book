@@ -21,8 +21,8 @@
 | I Harness | 任务、消息、工具调用、非确定性、控制循环、预算 | 01-fundamentals/*、02-agent-harness/loop、tools、context | 核心正文及本地实验完成；S7 总审待完成 |
 | II Runtime | 持久 Run/Session/Attempt、事件日志、SSE、领取消费、fencing、结果不确定 | 03-agent-runtime/*、07-state-and-memory/event-store | Runtime 六章已深化；Event Store 联合 S5 深化，S7 总审待完成 |
 | III Sandbox | 从 Linux 原语到隔离边界、生命周期、远程执行、Workspace 版本、快照与产物 | 04-agent-sandbox/*、05-execution-environment/* | 核心正文完成；S7 总审与真实集成 CI 待完成 |
-| IV Cloud Agent | 多租户 Worker/资源准入、节点调度、按需唤醒、跨设备、编排与异步任务 | 06-cloud-agent/reference、always-on、activation、09-orchestration/scheduling | 核心正文完成；两页浏览器补验、S7 总审与真实集成 CI 待完成 |
-| V Memory & Security | 可重新查证的知识、记忆生命周期、协议、能力授权、凭据、租户隔离 | 07-state-and-memory/memory-pipeline、agent-memory、08-capabilities-and-protocols/gateways、10-security/* | 待推进 |
+| IV Cloud Agent | 多租户 Worker/资源准入、节点调度、按需唤醒、跨设备、编排与异步任务 | 06-cloud-agent/reference、always-on、activation、09-orchestration/scheduling | 核心正文完成；S5a 已补验两页浏览器，S7 总审与真实集成 CI 待完成 |
+| V Memory & Security | 可重新查证的知识、记忆生命周期、协议、能力授权、凭据、租户隔离 | 07-state-and-memory/memory-pipeline、agent-memory、08-capabilities-and-protocols/gateways、10-security/* | 核心正文完成；凭据页 Chrome 补验及 S7 总审、真实集成 CI 待完成 |
 | VI Production | 指标与成本、公平容量、评估、灾备、外部对账、生产演练 | 11-production-engineering/*、12-hands-on/* | 待推进 |
 
 旧章节中行业案例、专题实验、术语表和雷达保留现有路径；在六篇中作为适时的旁证或延伸阅读，不计核心机制章节完成度。第十二篇的 reference 集成路径迁到对应主书的动手入口，现有独立实验仍可直接访问。
@@ -48,7 +48,7 @@
 - [x] S2 深入 Harness 与 Runtime，完成 01 基础导读、02 核心三章与 03 六章主线；Event Store 与多存储投影在 S5 处理，最终集成与独立审读待 S7。
 - [x] S3 深入 Sandbox 和执行环境；隔离、生命周期、快照、选型、Workspace、远端执行及 Artifact 核心正文已完成，真实集成 CI 与 S7 总审待完成。
 - [x] S4 深入分布式 Cloud Agent；节点调度、公平、唤醒、跨设备与异步协作核心正文完成，浏览器补验/真实集成 CI/总审待完成。
-- [ ] S5 深入 Memory、协议与安全；权限/数据流、隔离、纠错、凭据代理。
+- [x] S5 深入 Memory、协议与安全；记忆投影与来源撤回、流协议、能力授权、凭据代理核心正文完成，真实 PG 身份集群及凭据页 Chrome 补验、S7 总审待完成。
 - [ ] S6 深入生产工程与 reference 导读；统一 12 篇实验的引用，真实故障注入、容量与成本推导。
 - [ ] S7 全书结构重组、术语/图表/交叉引用/重复论述审校；构建及相应 CI 全绿、真实实验验收、全书 PR。保持主书可读，不把仍未验证的生产能力写成已成立事实。
 - [ ] S8 完成发布流程后统一汇报，或若发布需明确额外批准，交付完整且通过门禁的待合并 PR，并准确报告边界；不提前宣称完成。
@@ -170,3 +170,11 @@
 - 新增 `examples/v3_authorization.py` 与 7 项回归，TDD 先缺模块失败后通过。Mac Darwin arm64/Python 3.12.15 复用 RuntimeStore 的 SQLite 事务、Run 与 lease，真实 scope/policy/approval/admission 同库：跨租户同名 repo/改参/错误ID拒绝、合法字段换序接受；撤回再重新授权不复活旧批准；先 admission 再撤回+取消仍保留(O1,admitted,1)；真实独立连接在逻辑时钟110接管，旧epoch1拒绝新epoch2受理；过期/取消拒绝；提交前注入故障共同回滚、另开连接可重试；两个连接竞争仅1 admitted/1 denied/1 ledger。已认证 principal、lease 及受控 clock 为 fixture，批准/策略/审计 API 可信入口假设，admitted 是本地意图而非真实外部效果，没有实际 GitHub 写或 bearer/JWT/跨服务撤回。
 - 实跑 tenant contract 3 项（真实 scope/静态 grants）、remote Sandbox HTTP 9 项（401/403/400、旧 epoch 和 provider 替换拒绝、实际 TLS fixture/回执恢复及固定执行）、lifecycle 8 项（重复批准、取消/迟到批准 fence）；全套 131 个 examples 通过，106 页链接/SVG/registry、Pages base 构建及 rendered checks、diff 检查通过。实际 Chrome 390/1280 CSS 像素加载授权正文、两张图解码、整页无横向溢出。未执行真实 PostgreSQL managed control / identity、OAuth provider、跨主机集群及生产安全隔离。
 - S5 尚未完成：下一批 S5e 深入 `10-security/credentials.md` 的可信 Runtime/不可信执行环境、真正的请求预留与一次性消费、凭据泄露与代理边界、撤回后的未知结果/额度。复用 model_secret_broker/model_proxy_client/identity reference 及真实 loopback broker/HTTP 或本地事务可验收实验；验证后完成 S5，继续 S6 生产工程。S7 独立审读、读者路线、完整 CI 和 PR 尚待。
+
+
+### S5e · 2026-12-29（北京时间）
+
+- 深入 `10-security/credentials.md` 与安全导读：从长期 Key 注入包含不可信程序的执行环境、代理合法能力仍可滥用、消费前后故障不可区分推导可信 Runtime 与整个 CLI 代理两种信任拓扑，及第三种权威 Checkpoint/Reservation-bound Broker；短期 bearer/受众/发送者约束、固定 profile/输入、一次性消费、额度预留与未知账单。核对 RFC 6750/9700，复用固定 SecretBroker/BrokerModel、identity PG 测试与 MeteredStore 源码；明确 PG reservation 读取与取消提交竞争的验证边界，SQLite 事务不能直接代替 PG 证明。新增机制 SVG，目录消重；没有声称通用 CLI 可以自动采用绑定权威 checkpoint 的协议。
+- 新增 `examples/v3_model_capability.py` / 10 项回归，测试先缺模块失败后实现通过。Cloud Linux 6.18.64 x86_64 / Python 3.12.16 实际 SQLite 文件与 loopback HTTP 合成 provider，客户端只持请求与一次性句柄、服务重读权威 goal，固定 test-model/合成 Key；错 worker/request、policy 轮换、输入改写、expiry、取消、旧 epoch 拒绝，并发两个独立连接仅一个 returned/一个 denied/上游1请求。事务提交前异常回滚 issued/pending，重试有效；消费后发出前异常及 provider 回执后记账前异常，实际上游0/1次，本地重开均 consumed/pending，禁止重放，确定同步调用退出后显式标 unknown，接管后新预留仍拒绝。正常用量 3+2=5。真实 provider 是本机 HTTP fixture，故障是异常注入不是进程 kill；已认证 Lease 参数、可信数据库、固定 first-model goal 与逻辑时钟为 fixture，不是远端认证协议/账单系统/实际厂商调用。只用合成凭据；SQLite 文件原始 Key、票据字节检查不是全系统安全证明。
+- 实跑 141 个 examples（包括既有 metered 8 项及新增10项），reference proxy contract 2 项（`PYTHONPATH=../examples python3 -m unittest -v test_model_proxy_contract`），106 页链接/SVG/registry、Pages base 构建及 rendered checks 通过。Mac mini 离线，Cloud Chromium wrapper 底层二进制仍缺失，本轮未做真实浏览器 390/1280 QA；Mac 恢复后补验 credentials/security index 两页。未执行真实 PG identity/Docker cell、OAuth、真实外部 Key 隔离或生产测试。
+- S5 核心正文完成，下一批 S6a 深入 `11-production-engineering/observability.md` 与指标/失败域，优先按权威事件、model request/usage/attempt/operation 等实际账本区分 SLI（业务完成、外部 receipt、延迟、容量与费用），用真实重复/乱序或部分失败验证。随后 reliability-cost 与 12 hands-on 的统一读者命令与真实跨层接缝；S7 总审、CI、PR 尚待。
