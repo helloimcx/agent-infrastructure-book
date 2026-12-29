@@ -77,3 +77,10 @@
 - 新增 `examples/v3_acceptance_demo.py`，实际 loopback HTTP 发送 POST 后关闭连接不读响应，独立观察 SQLite 已接受；同一 key 重试 HTTP 200、变更 goal HTTP 409、requests 仅 1 行、初始 seq=1、纯计算完成 words=3、游标 2 追赶事件 3/4。新回归 2 项（含初始事件写入故障时三表回滚），已有 lifecycle 8 项及 server 7 项通过，全套 81 项 examples 通过。实验没有真实模型、broker、PostgreSQL 或跨租户实际请求，也不宣称这个纯计算 Worker 已实现 R1 的完整远端修复。
 - 105 页链接/SVG/registry、VitePress Pages base 构建与 rendered checks 通过；Chrome 390/1280 CSS 像素真实加载 agent-server、lifecycle、overview 三页，内文图全部已加载、无整页横向溢出。原视频未改，本次未验收播放。
 - S2 仍未完成：下一批 session.md 与 event-stream.md 优先，结合已有事件日志、历史树与 cursor 的具体可复现实验；随后审读和补齐 pool/separation、统一 Runtime 目录与图号。
+
+### S2c · 2026-12-29（北京时间）
+
+- 深入 `03-agent-runtime/session.md` 与 `event-stream.md`，由旧模型结果在用户回退后晚到的 ABA 反例推导不可变 parent 历史、head/revision CAS、Workspace 版本绑定与 Run/Session 权威状态分离；从先查历史后订阅的 46 号事件缺口推导连续 cursor、原子投影、保留期 snapshot、慢客户端背压。新增两张矢量机制图，与现有 Pi 固定版本源码及 Agent Server HTTP 路径相对照。
+- 新增 `v3_session_history.py` 复用 SQLite RuntimeStore 事务：实际两个独立连接竞争只一方成功；回退 a1 后旧 revision 被拒，旧分支 [u1,a1,u2] 与新分支 [u1,a1,u3] 均可追溯。新增 `v3_replay_client.py`：收到 46 时 cursor 保持 40，权威追赶 41–46 后才推进，重复 46 不再应用。两个新增回归组各 4 项通过，全套 89 项 examples 通过；重跑实际 HTTP/SSE 提交和游标 2→3/4 及既有 server 7 项通过。Workspace 为合成引用，消费者非完整持久 UI；没有实际 LLM、远程 Workspace 恢复、跨实例消息总线或真实生产慢客户端压测。
+- 105 页链接/registry/SVG、Pages base 构建及渲染门禁通过；Chrome 390/1280 CSS 像素实际加载两章、图片解码、无整页横向溢出。
+- 下一批 S2d：补齐 pool、separation 现有深度正文与 R1 机制的衔接，真实 Worker/expiry/远程调用边界实验，统一第三篇阅读顺序和目录重复内容、图号与术语；完成 S2 后进入 Sandbox/Workspace。独立技术审读仍保留 S7。

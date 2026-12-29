@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 566" role="img" aria-labelledby="t d">
+<title id="t">订阅竞态与连续游标</title><desc id="d">错误方案先查询 41 至 45，46 在订阅前提交，后续无通知。正确方案观察到 46 却保持游标40，读取权威日志41至46并按序应用。</desc>
+<rect width="760" height="566" rx="16" fill="#f8fafc"/><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#475569"/></marker></defs>
+<g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,PingFang SC,sans-serif" text-anchor="middle" fill="#0f172a">
+<text x="380" y="41" font-size="28" font-weight="700">通知可以丢，权威事件必须可追赶</text>
+<rect x="25" y="65" width="710" height="212" rx="12" fill="#fff" stroke="#fca5a5"/>
+<text x="380" y="97" font-size="22" font-weight="650" fill="#991b1b">错误：查历史后订阅</text>
+<g stroke="#475569" stroke-width="2.3" fill="none" marker-end="url(#a)"><path d="M105 151H295"/><path d="M315 151H500"/><path d="M520 151H660"/></g>
+<g font-size="19"><text x="108" y="137">cursor 40</text><text x="299" y="137">读到 45</text><text x="505" y="137" fill="#991b1b" font-weight="650">提交 46</text><text x="670" y="137">订阅</text></g>
+<rect x="327" y="167" width="335" height="54" rx="8" fill="#fef2f2" stroke="#dc2626"/><text x="495" y="191" font-size="20" fill="#991b1b">46 在订阅建立之前提交</text><text x="495" y="212" font-size="17" fill="#991b1b">之后无通知，客户端留在 45</text>
+<text x="380" y="253" font-size="20" fill="#991b1b" font-weight="650">任务完成事实存在，用户可能永远看不到</text>
+<rect x="25" y="299" width="710" height="242" rx="12" fill="#fff" stroke="#86efac"/>
+<text x="380" y="331" font-size="22" font-weight="650" fill="#166534">正确：保持连续游标，从权威日志追赶</text>
+<rect x="45" y="353" width="195" height="65" rx="8" fill="#fffbeb" stroke="#d97706"/><text x="142" y="379" font-size="20" font-weight="650">观察到 46</text><text x="142" y="403" font-size="19">cursor 仍为 40</text>
+<path d="M242 385H305" stroke="#475569" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="310" y="353" width="405" height="65" rx="8" fill="#dbeafe" stroke="#2563eb"/><text x="512" y="379" font-size="20" font-weight="650">从 seq &gt; 40 读权威日志</text><text x="512" y="404" font-size="20">41，42，43，44，45，46</text>
+<path d="M512 418V449" stroke="#475569" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="80" y="454" width="600" height="56" rx="9" fill="#dcfce7" stroke="#16a34a"/><text x="380" y="478" font-size="22" font-weight="650" fill="#166534">逐条应用，cursor = 46</text><text x="380" y="498" font-size="17" fill="#166534">重复 46 不再应用；保留期不足则安装 snapshot</text>
+</g></svg>
