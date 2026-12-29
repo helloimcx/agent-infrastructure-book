@@ -190,7 +190,7 @@ export default defineConfig({
               "link": "/handbook/06-cloud-agent/"
             },
             {
-              "text": "专题 · 生产级 Cloud Agent 参考架构",
+              "text": "6.1 从单机 Run 到集群控制面",
               "link": "/handbook/06-cloud-agent/reference"
             },
             {
