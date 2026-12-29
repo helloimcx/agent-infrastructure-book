@@ -23,7 +23,7 @@
 | III Sandbox | 从 Linux 原语到隔离边界、生命周期、远程执行、Workspace 版本、快照与产物 | 04-agent-sandbox/*、05-execution-environment/* | 核心正文完成；S7 总审与真实集成 CI 待完成 |
 | IV Cloud Agent | 多租户 Worker/资源准入、节点调度、按需唤醒、跨设备、编排与异步任务 | 06-cloud-agent/reference、always-on、activation、09-orchestration/scheduling | 核心正文完成；S5a 已补验两页浏览器，S7 总审与真实集成 CI 待完成 |
 | V Memory & Security | 可重新查证的知识、记忆生命周期、协议、能力授权、凭据、租户隔离 | 07-state-and-memory/memory-pipeline、agent-memory、08-capabilities-and-protocols/gateways、10-security/* | 核心正文完成；S6a 已补验凭据页 Chrome，S7 总审与真实集成 CI 待完成 |
-| VI Production | 指标与成本、公平容量、评估、灾备、外部对账、生产演练 | 11-production-engineering/*、12-hands-on/* | S6a 可观测性完成；可靠性/成本/评测与综合实战导读待推进 |
+| VI Production | 指标与成本、公平容量、评估、灾备、外部对账、生产演练 | 11-production-engineering/*、12-hands-on/* | S6a/b 可观测性、可靠性/成本/评测核心正文完成；综合实战导读待推进 |
 
 旧章节中行业案例、专题实验、术语表和雷达保留现有路径；在六篇中作为适时的旁证或延伸阅读，不计核心机制章节完成度。第十二篇的 reference 集成路径迁到对应主书的动手入口，现有独立实验仍可直接访问。
 
@@ -186,3 +186,11 @@
 - 新增 `examples/v3_observation.py` + 6项回归，先缺实现失败后通过。Mac Darwin arm64/Python3.12.15 复用 MeteredStore/RemoteStore 两个独立 SQLite fixture：真实旧 lease 到期接管、合成结果成功事务及已知5 token；重复 claim 与丢 terminal 的合成遥测列表得到3/0，权威1/2/1。真实 WAL 读事务内另一连接先结算再完成，旧读者仍为running/pending/0，新快照succeeded/known/5。失败 Run 保留5已报告 token；unknown 不代表已知零；未知枚举/错 mode 拒绝。另一个真实 RemoteStore 仅预留意图，接管停放/unknown/succeeded=1/1/0，Provider fixture 无执行行。合成 usage、逻辑时钟、模拟遥测传输；只读 metadata 不是完整端点认证或真实 Collector。
 - 实跑 147 个 examples、reference observability contract 2项（固定 labels 补零及 dashboard 对应查询；非实际 Prometheus/Grafana）、106 页链接/SVG/registry、Pages base 构建及 rendered checks，diff 检查通过。Mac 已恢复且工作树以 FETCH_HEAD ff-only 到 S5e 远端，保留既有未跟踪 package-lock。实跑 Chrome 390/1280，observability/production index 及 S5e credentials/security index 四页标题加载、三张内文图解码，无整页溢出，已补验 S5e；没有真实 PG/Docker、OTLP、告警投递、LLM、费用或生产规模。
 - S6 尚未完成。下一批 S6b 深入 `11-production-engineering/reliability-cost.md` 与评测/容量/预算/恢复边界；用确定 workload 或实际 reference 的资源与恢复接缝及可复验证据区分容量预测、真实资源计量、账单不确定性。随后 S6c 完成第12篇读者实际命令路线、从干净 clone 复跑跨层 SandboxPool publish/submit/execute/import，S7 全书结构/独立技术审读、完整 CI 与 PR。
+
+
+### S6b · 2026-12-30（北京时间）
+
+- 深入 `11-production-engineering/reliability-cost.md`：按资源持有时间而非 Run wall time 分解负载，从相同平均利用率、不同突发期限达成率推导调度/扩缩容控制；限制重试，按同成熟 cohort 区分绝对成本、每成功任务/按期成功成本以及未知费用假设区间。由数据库恢复点早于 intent、外部效果不随恢复副本回滚的真实本机反例推导多水位恢复资格、三个门禁、旧部署身份隔离及不同 RTO；区分独立任务评测、确定性软件回归和容量评估，保留旧索引标题/路径，迁正文消重。核对 Python 3.12 SQLite backup 与 PostgreSQL16 逻辑备份、PITR 文档，固定 recovery_readiness/external_recovery_evidence/SandboxPool 源码。新增按计算结果绘制的槽位时间图，明确不是真实生产指标。
+- 新增 `examples/v3_capacity_cost.py` / 4 项回归：测试先缺实现失败，实算8任务/4秒、32秒窗、8秒deadline。均匀2槽 p95等待0/按时8/占用32/预留64，突发2槽为12/4/32/64，突发4槽为4/8/32/128；确定整数时间 FCFS 模型非真实压测。真实 MeteredStore 独立 Run 写入 known(3+2)、unknown、pending 各1，假设单价2、3报告 known12；仅在外部假设每未决上界20时算 upper52，未声明则 None，非真实账单。
+- 新增 `examples/test_v3_restore_cut.py` 1项：实际用 SQLite backup 创建 intent 之前恢复副本，原 RemoteStore 随后通过独立合成 provider 完成并持久化相同 Run 的执行ID，恢复副本只读显示queued/epoch0、remote_ops=0、1个事件；原 provider completed 行=1 且未改变。禁止在恢复副本启动 Worker 或重发；源 Provider 是固定 SQLite 状态机，不是真实外部效果或 PG/PITR。实际重跑 11项 external evidence 纯比较，5项 recovery readiness 纯摘要/比较（默认 Python 缺 psycopg，临时独立 venv 安装 repo 固定 psycopg[binary]3.2.13 后通过，未连接 PG），SandboxPool 15项真实本机回归。全套152项 examples、106页链接/registry/SVG、Pages base 构建及 rendered checks 通过；Chrome 390/1280 加载 reliability-cost 和 production index，两张图解码、无整页溢出。未跑真实模型评测、厂商账单、跨主机负载、PG/Docker灾备或物理隔离。
+- S6 尚未完成。下一批 S6c：整理第12篇动手路线，按六篇顺序提供从干净 clone 实际执行命令、输入/输出/真实身份传递与独立重 seed 的区别，复演 SandboxPool smoke 与旧 head/原子导入接缝，识别可重用已有 reference CI 路径。随后 S7 全书目录/术语/交叉引用、独立技术总审、PR 和 CI；主分支保持不动。
