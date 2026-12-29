@@ -23,11 +23,7 @@ Warm Pool 在模板兼容范围内提供库存，未确认回收仍占容量。�
 
 ## 4.4 快照与克隆：究竟保存了什么
 
-文件系统快照保存文件或块设备状态；完整 VM 快照还包括 guest memory 和恢复所需设备元数据。前者适合重建代码工作区，后者适合保留复杂进程状态，但要求更严格的兼容性。二者都不能撤销已经发送给外部服务的请求。
-
-快照可以基于 CoW、增量 dirty pages 和共享不可变基线降低复制成本。E2B 的 UFFD 后端使内存页可按需加载；首次访问仍可能受缺页与远端存储延迟影响。CubeSandbox 的 Cubestor 将本地快照与远端发布分开，因此本地成功不代表跨节点可恢复。详见 [UFFD](../../projects/e2b-memory.md)、[CubeSandbox](../../projects/cubesandbox.md)。
-
-恢复前至少校验模板、CPU 特性、运行时版本、内核及设备配置、文件与内存快照的匹配关系和对象校验。若只能恢复文件，应明确降级为环境重建，而非宣称原进程恢复。
+文件、磁盘和 VM 内存属于不同恢复边界。真实双目录对象依赖实验验证 manifest 可见、缺失对象和内容损坏的区别；见 [Snapshot](./snapshots.md)，之后阅读 [Workspace 版本](../05-execution-environment/workspace-versions.md) 了解交付与提交一致性。
 
 ## 4.5 网络、存储与远端命令
 

@@ -100,3 +100,11 @@
 - 实跑现有 `reference/test_sandbox_pool.py` 全部 15 项：真实进程退出 71/72、相同 Journal 创建/销毁对账、竞争一槽、身份替换拒绝、过期操作回执拒绝、固定测试由失败至 4/4 通过并导入报告。LocalProjectDriver 的目录/Journal 和进程是真实的，非安全 Sandbox 或集群。
 - 105 页链接/registry/SVG、Pages base 构建及 rendered checks 通过；Chrome 390/1280 CSS 像素真实加载两章，三张内文图全部解码、无整页溢出。
 - S3 尚未完成：下一批 snapshots.md（文件状态与 VM 状态、实际 manifest/CAS/快照验证、跨节点恢复与外部副作用边界）及 workspace-versions.md（同版本结果、CAS 和原子导入）。再推进 workspace.md、remote-execution.md、comparison/导航/产物。
+
+### S3b · 2026-12-29（北京时间）
+
+- 深入 `04-agent-sandbox/snapshots.md` 与 `05-execution-environment/workspace-versions.md`：从 VM/磁盘/文件不同快照边界、manifest 可见但依赖缺失、两个 Agent 基于同一旧版本与报告晚到的反例，推导恢复资格、对象发布、CoW/增量的带宽下界、RPO/RTO、全 snapshot CAS、报告与真实输入版本绑定和原子导入。复用已固定 E2B/CubeSandbox/LayerFS 源码；查阅 Firecracker 官方快照与版本兼容资料。新增 2 幅矢量机制图，收纳 Sandbox 目录重复论述。
+- 新增 `reference/v3_snapshot_publication.py` + 1 项回归，使用两个本机独立 ManifestCAS 临时目录实际先复制 manifest/一份 blob，缺另一份时拒绝；补齐后内容与物化字节一致；目标合成 blob 损坏后拒绝且源版本不受影响。两个内容对象被修复版本复用，manifest ref 不同。测试加入既有 lifecycle-local workflow，未触发或宣称远端 CI 通过。没有实际跨节点对象存储、VM capture、KVM、LayerFS 集群或断电实验。
+- 实跑 `reference/smoke_sandbox_pool.py`：1/4→4/4 passed，报告版本 2，旧租约 fenced；project runner 7 项、SandboxPool 15 项、快照新回归 1 项及 examples 全套 92 项通过。现有报告旧 head 拒绝、原子导入失败回滚、重复导入不推进 head，皆由实际 SQLite/文件和固定测试子进程验证；没有真实任意代码隔离。
+- 105 页链接/SVG/registry、Pages base 构建及 rendered checks 通过；Chrome 390/1280 CSS 像素加载两章，四张内文图全部解码，无整页水平溢出。
+- 下一批 S3c：workspace.md 与 remote-execution.md，进一步串联文件接口、真实受控 HTTP/日志游标、执行取消和实际结果；其后比较/导航和产物，完成 S3。预留 S6/S7 实际 S3/远端 CI 与全书审读。

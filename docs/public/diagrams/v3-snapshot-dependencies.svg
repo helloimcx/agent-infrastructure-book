@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 514" role="img" aria-labelledby="t d">
+<title id="t">文件快照恢复依赖</title><desc id="d">源存储有 manifest M 和 blob A B。目标先复制 M 和 A，读取拒绝；复制 B 后物化成功；目标 B 损坏后重新拒绝。</desc>
+<rect width="760" height="514" rx="16" fill="#f8fafc"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#475569"/></marker></defs>
+<g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,PingFang SC,sans-serif" text-anchor="middle" fill="#0f172a">
+<text x="380" y="42" font-size="28" font-weight="700">Manifest 可见 ≠ 依赖完整</text>
+<text x="380" y="75" font-size="19" fill="#475569">实际临时文件复制 · 合成 R1 · 两个本地对象目录</text>
+<rect x="28" y="96" width="704" height="75" rx="10" fill="#dbeafe" stroke="#2563eb"/>
+<text x="380" y="124" font-size="22" font-weight="650">源存储：M → A, B</text><text x="380" y="149" font-size="19" fill="#1e40af">两个不同内容 blob 与一份 manifest</text>
+<path d="M380 171V204" stroke="#475569" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="28" y="207" width="222" height="156" rx="10" fill="#fef2f2" stroke="#dc2626"/>
+<text x="139" y="237" font-size="21" font-weight="650" fill="#991b1b">部分传输</text><text x="139" y="270" font-size="21">M ✓　A ✓　B ×</text><text x="139" y="300" font-size="18">get(M)</text><text x="139" y="331" font-size="20" fill="#991b1b" font-weight="650">拒绝：缺对象</text>
+<rect x="269" y="207" width="222" height="156" rx="10" fill="#dcfce7" stroke="#16a34a"/>
+<text x="380" y="237" font-size="21" font-weight="650" fill="#166534">补齐依赖</text><text x="380" y="270" font-size="21">M ✓　A ✓　B ✓</text><text x="380" y="300" font-size="18">get + materialize</text><text x="380" y="331" font-size="20" fill="#166534" font-weight="650">字节全部相同</text>
+<rect x="510" y="207" width="222" height="156" rx="10" fill="#fef2f2" stroke="#dc2626"/>
+<text x="621" y="237" font-size="21" font-weight="650" fill="#991b1b">目标 B 损坏</text><text x="621" y="270" font-size="21">M ✓　A ✓　B !</text><text x="621" y="300" font-size="18">get(M)</text><text x="621" y="331" font-size="20" fill="#991b1b" font-weight="650">拒绝：摘要不同</text>
+<rect x="28" y="390" width="704" height="91" rx="10" fill="#fffbeb" stroke="#d97706"/>
+<text x="380" y="419" font-size="22" font-weight="650" fill="#92400e">检查：引用可达 + 内容校验 + 授权 + 兼容性</text><text x="380" y="446" font-size="19" fill="#92400e">实际跨节点还需验证持久发布、传输和恢复目标。</text><text x="380" y="470" font-size="17" fill="#92400e">该实验不涉及 VM 内存或真实跨节点存储。</text>
+</g></svg>
