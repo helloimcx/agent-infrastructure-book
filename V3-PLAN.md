@@ -21,7 +21,7 @@
 | I Harness | 任务、消息、工具调用、非确定性、控制循环、预算 | 01-fundamentals/*、02-agent-harness/loop、tools、context | 核心正文及本地实验完成；S7 总审待完成 |
 | II Runtime | 持久 Run/Session/Attempt、事件日志、SSE、领取消费、fencing、结果不确定 | 03-agent-runtime/*、07-state-and-memory/event-store | Runtime 六章已深化；Event Store 联合 S5 深化，S7 总审待完成 |
 | III Sandbox | 从 Linux 原语到隔离边界、生命周期、远程执行、Workspace 版本、快照与产物 | 04-agent-sandbox/*、05-execution-environment/* | 核心正文完成；S7 总审与真实集成 CI 待完成 |
-| IV Cloud Agent | 多租户 Worker/资源准入、节点调度、按需唤醒、跨设备、编排与异步任务 | 06-cloud-agent/reference、always-on、activation、09-orchestration/scheduling | 待推进 |
+| IV Cloud Agent | 多租户 Worker/资源准入、节点调度、按需唤醒、跨设备、编排与异步任务 | 06-cloud-agent/reference、always-on、activation、09-orchestration/scheduling | 核心正文完成；两页浏览器补验、S7 总审与真实集成 CI 待完成 |
 | V Memory & Security | 可重新查证的知识、记忆生命周期、协议、能力授权、凭据、租户隔离 | 07-state-and-memory/memory-pipeline、agent-memory、08-capabilities-and-protocols/gateways、10-security/* | 待推进 |
 | VI Production | 指标与成本、公平容量、评估、灾备、外部对账、生产演练 | 11-production-engineering/*、12-hands-on/* | 待推进 |
 
@@ -47,7 +47,7 @@
 - [x] S1 保存计划、建立 V3 章节映射和编辑规范；完成两个样章贯穿最小循环与外部效果恢复、通过本地质量门禁。独立审读与最终 PR CI 仍需在 S7 完成。
 - [x] S2 深入 Harness 与 Runtime，完成 01 基础导读、02 核心三章与 03 六章主线；Event Store 与多存储投影在 S5 处理，最终集成与独立审读待 S7。
 - [x] S3 深入 Sandbox 和执行环境；隔离、生命周期、快照、选型、Workspace、远端执行及 Artifact 核心正文已完成，真实集成 CI 与 S7 总审待完成。
-- [ ] S4 深入分布式 Cloud Agent；沿同一 reference 合成平台，调度、公平、唤醒、跨设备。
+- [x] S4 深入分布式 Cloud Agent；节点调度、公平、唤醒、跨设备与异步协作核心正文完成，浏览器补验/真实集成 CI/总审待完成。
 - [ ] S5 深入 Memory、协议与安全；权限/数据流、隔离、纠错、凭据代理。
 - [ ] S6 深入生产工程与 reference 导读；统一 12 篇实验的引用，真实故障注入、容量与成本推导。
 - [ ] S7 全书结构重组、术语/图表/交叉引用/重复论述审校；构建及相应 CI 全绿、真实实验验收、全书 PR。保持主书可读，不把仍未验证的生产能力写成已成立事实。
@@ -135,3 +135,10 @@
 - 实际运行 `test_cluster_nodes.py` 四项全部通过：真实两个 loopback HTTP 与两个持久 registry，A 停 listener 后原 O1 查不到，B 无原 S1、可建新资源；A 原目录/端口重启查回同 execution ID、固定测试 passed；更换 registry identity 隔离且 stale health 判 healthy 仍拒绝。容量排序、重复 registry/配置拒绝通过；tenant_contract 三项通过。全套 96 个 examples 通过。跨物理机、多租户共享公平、PostgreSQL 并发准入、真实 LLM、Docker、实际生产容量与延迟没有在本轮运行。
 - 106 页链接/SVG/registry、Pages base 构建及 rendered checks、diff 检查通过；实际 Chrome 390/1280 CSS 像素加载 cloud reference 和 scheduling 两章，四张图解码、整页无水平溢出。
 - S4 尚未完成：下一批 S4b 深入 `06-cloud-agent/always-on.md` 和 `activation.md`，从时区/漏触发/重复 occurrence 或事件唤醒、sleep→resume、不同设备恢复及实际状态所有权入手；优先复用本书已有持久 Runtime/事件/云端 Agent 案例固定源码，最小可运行的唤醒/重放故障实验。随后消重并完成 Cloud Agent 篇导航及跨设备/异步审批的阅读验收。S7 仍统一真实集成 CI 与独立审读。
+
+### S4b · 2026-12-29（北京时间）
+
+- 深入 `06-cloud-agent/always-on.md` 与 `activation.md`：从关机后的计划义务、civil time gap/fold、停机漏跑与重试身份推导 schedule revision/UTC occurrence、水位/积压及峰值计算；从空闲检查后通知丢失推导 durable inbox、原子 Run materialization、重复扫描、激活 lease/epoch、跨设备 cursor 与审批/取消竞争。复用 RuntimeStore/AgentStore、固定 Cloudflare Fiber 与 Substrate resume 代码证据；核对 PEP 495/Python 3.12 zoneinfo，保留两个新机制图和既有激活图。Cloud Agent 顺序 6.1 集群、6.2 Always-on、6.3 activation（原 6.4），9.3 多 Agent 调度，目录消重，保留 URL 和案例。
+- 新增 `examples/v3_activation.py` 与 4 项回归，在 Darwin/Python3.12.15 先测试缺实现失败再通过；Mac mini 中途掉线，在 Cloud Linux x86_64/Python3.12.16 独立 clone 复写同样文件并重跑通过。真实时间库纽约 2026-03-08 02:30 无候选，11-01 01:30 对应 UTC 05:30、06:30；换时区表示同 instant ID 不变，不同 revision/fold 改变 ID。真实 SQLite：idle claim=None、接受事件后断开连接且无唤醒，重开 pending=1，重复 accept false、materialize 1 / duplicate 0、初始事件 queued→claimed→succeeded。写入 Run/event 后 marker 未提交故障整体回滚；两个连接竞争物化仅一个成功。事件/权威时钟为 fixture，未实现真正 recurrence、webhook/cron daemon、完整 Agent identity lease 或真实 LLM。
+- Cloud 实跑 7 项 HTTP Server、8 项生命周期；SSE 游标2只返回3/4，9拒绝；HTTP 错误审批409，批准/取消后不运行；新 Worker 接管 epoch2/words=3，迟到结果被 fence；取消等待拒绝迟到批准。全套 100 个 examples 通过，106 页链接/SVG/registry、Pages base 构建及 rendered checks、diff 检查通过。Cloud Chromium wrapper 仍缺真实二进制，本轮无法真浏览器 QA；S5a 恢复 Mac 后先补验两章 390/1280 与图。本轮启动时 Mac 已写同样两个新 examples 文件，未提交；若 Mac 工作树阻碍 ff-only，先核对这些文件与远端 blob 是否完全一致，若不同或有其他改动先保留并核对，不覆盖他人工作。
+- S4 核心正文完成（不是全书完成或生产验证通过）；S5a 先深入 `07-state-and-memory/event-store.md` 与 `memory-pipeline.md`，从权威事件与有损可重建投影、重复/迟到更新、版本/来源/删除一致性出发，真实本地事务/检索实验。之后 agent-memory、能力协议、权限、凭据隔离与安全。S7 仍保留独立审读及完整 CI。

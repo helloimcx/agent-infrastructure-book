@@ -194,11 +194,11 @@ export default defineConfig({
               "link": "/handbook/06-cloud-agent/reference"
             },
             {
-              "text": "专题 · Always-on Agent",
+              "text": "6.2 Always-on Agent",
               "link": "/handbook/06-cloud-agent/always-on"
             },
             {
-              "text": "6.4 持久身份与按需激活",
+              "text": "6.3 持久身份与按需激活",
               "link": "/handbook/06-cloud-agent/activation"
             },
             {

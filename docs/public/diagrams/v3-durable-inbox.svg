@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 490" role="img" aria-labelledby="t d">
+<title id="t">通知丢失与持久 inbox</title><desc id="d">Worker先判断空队列，网关提交pending事件，通知丢失。另一个扫描器原子创建Run、首事件和marker，重复不改变结果。</desc>
+<rect width="760" height="490" rx="16" fill="#f8fafc"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#475569"/></marker></defs>
+<g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,PingFang SC,sans-serif" text-anchor="middle" fill="#0f172a">
+<text x="380" y="38" font-size="27" font-weight="700">Worker 已空闲，事件仍可恢复</text>
+<rect x="28" y="64" width="340" height="70" rx="9" fill="#fff" stroke="#64748b"/><text x="198" y="93" font-size="22" font-weight="650">old Worker</text><text x="198" y="119" font-size="18">claim 无任务，准备退出</text>
+<rect x="392" y="64" width="340" height="70" rx="9" fill="#dbeafe" stroke="#2563eb"/><text x="562" y="93" font-size="22" font-weight="650">Gateway 接受 E1</text><text x="562" y="119" font-size="18">真实提交 inbox pending</text>
+<path d="M392 104H369" stroke="#dc2626" stroke-dasharray="4 4" stroke-width="2.5"/><path d="M372 96L388 112M388 96L372 112" stroke="#dc2626" stroke-width="2.5"/>
+<text x="380" y="158" font-size="18" fill="#991b1b">瞬时通知丢失；持久事件还在</text>
+<path d="M562 134V177" stroke="#475569" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="28" y="183" width="704" height="70" rx="9" fill="#fff" stroke="#64748b"/><text x="380" y="211" font-size="22" font-weight="650">new scanner · 查询 pending</text><text x="380" y="238" font-size="19">找到 E1 的稳定 run_id</text>
+<path d="M380 253V277" stroke="#475569" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="28" y="283" width="704" height="75" rx="9" fill="#dcfce7" stroke="#16a34a"/><text x="380" y="311" font-size="22" font-weight="650" fill="#166534">同一事务提交</text><text x="380" y="339" font-size="20">Run queued + seq=1 + materialized=1</text>
+<path d="M380 358V382" stroke="#475569" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="28" y="388" width="704" height="65" rx="9" fill="#dbeafe" stroke="#2563eb"/><text x="380" y="415" font-size="22" font-weight="650">Runtime 领取原 Run</text><text x="380" y="440" font-size="18">重复 E1 或扫描不会再产生初始 Run</text>
+</g></svg>
