@@ -142,16 +142,16 @@ export default defineConfig({
               "link": "/handbook/04-agent-sandbox/isolation"
             },
             {
-              "text": "专题 · Sandbox 方案比较",
-              "link": "/handbook/04-agent-sandbox/comparison"
-            },
-            {
-              "text": "专题 · Sandbox 生命周期与集群调度",
+              "text": "4.2 Sandbox 生命周期与集群调度",
               "link": "/handbook/04-agent-sandbox/lifecycle"
             },
             {
-              "text": "4.4 快照与恢复",
+              "text": "4.3 快照与恢复",
               "link": "/handbook/04-agent-sandbox/snapshots"
+            },
+            {
+              "text": "4.4 Sandbox 选型与验收",
+              "link": "/handbook/04-agent-sandbox/comparison"
             }
           ]
         },
@@ -174,6 +174,10 @@ export default defineConfig({
             {
               "text": "5.3 远程执行、取消与日志游标",
               "link": "/handbook/05-execution-environment/remote-execution"
+            },
+            {
+              "text": "5.4 Artifact：可验证交付",
+              "link": "/handbook/05-execution-environment/artifacts"
             }
           ]
         },

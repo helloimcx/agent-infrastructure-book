@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 490" role="img" aria-labelledby="t d">
+<title id="t">Sandbox 选型的四层契约</title><desc id="d">任务输入经过隔离、控制面、数据面和状态四项独立约束，全部符合才能达到可用的任务契约；不同产品覆盖的层可能不同。</desc>
+<rect width="760" height="490" rx="16" fill="#f8fafc"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#475569"/></marker></defs>
+<g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,PingFang SC,sans-serif" fill="#0f172a">
+<text x="380" y="38" font-size="27" font-weight="700" text-anchor="middle">不同后端，必须逐层验收</text>
+<rect x="30" y="60" width="700" height="57" rx="9" fill="#dbeafe" stroke="#2563eb"/>
+<text x="380" y="95" font-size="22" font-weight="650" text-anchor="middle">任务：执行不可信代码 / 可恢复 / 可交付</text>
+<path d="M380 117V139" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<g font-size="21">
+<rect x="30" y="145" width="700" height="54" rx="8" fill="#fff" stroke="#64748b"/><text x="52" y="179" font-weight="650">① 隔离</text><text x="244" y="179">宿主、租户、权限与资源边界</text>
+<rect x="30" y="209" width="700" height="54" rx="8" fill="#fff" stroke="#64748b"/><text x="52" y="243" font-weight="650">② 控制面</text><text x="244" y="243">正确资源 / 领取 / 未决回收</text>
+<rect x="30" y="273" width="700" height="54" rx="8" fill="#fff" stroke="#64748b"/><text x="52" y="307" font-weight="650">③ 数据面</text><text x="244" y="307">命令 ID / 取消 / 断线与日志</text>
+<rect x="30" y="337" width="700" height="54" rx="8" fill="#fff" stroke="#64748b"/><text x="52" y="371" font-weight="650">④ 状态与产物</text><text x="244" y="371">版本完整 / 校验 / 可交付</text>
+</g>
+<path d="M380 391V410" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<rect x="30" y="416" width="700" height="48" rx="9" fill="#dcfce7" stroke="#16a34a"/><text x="380" y="446" font-size="20" font-weight="650" text-anchor="middle" fill="#166534">全部契约通过，才能认定目标工作负载可用</text>
+</g></svg>

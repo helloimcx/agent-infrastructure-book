@@ -158,6 +158,6 @@ PTY 输出重连可以用 offset，输入却不同：重发一次 Enter 可能�
 2. 在实际 HTTP Provider 的回归中改变 operation 的输入 digest 或复用其他资源的身份；解释哪些字段用于区分请求，哪些保证效果身份。
 3. 对任意 shell 命令，若 provider 已 kill、SQLite 仍有 running 但进程树不可查询，应报告什么？如果用户允许重新执行，也必须创建什么新操作、验证哪些副作用？
 
-下一篇将把单执行环境扩展至 [Cloud Agent](../06-cloud-agent/)，讨论多个租户、Worker、跨机资源与 admission；首先回顾本篇的版本绑定和资源身份，不能把 HTTP 可达等同于已分配执行环境。
+下一章 [Artifact](./artifacts.md) 将把固定版本与执行报告变为可独立获取的交付；之后进入 [Cloud Agent](../06-cloud-agent/)，讨论多个租户、Worker、跨机资源与 admission。
 
 资料（2026-12-29 查阅）：[Linux PTY 文档](https://www.man7.org/linux/man-pages/man7/pty.7.html)，固定源码基线 3a8cb5a。新增字节游标实验随 V3 分支发布。

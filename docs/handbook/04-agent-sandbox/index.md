@@ -9,38 +9,8 @@ Agent 可以生成任意命令与程序。Sandbox 的目的是在允许有用操
 3. [Snapshot](./snapshots.md)：保存什么、如何核验恢复；再进入 Workspace 与远端执行。
 4. [方案比较](./comparison.md)：将原理用于真实选择。不同供应商的能力仍需按固定目标环境验证。
 
-## 4.1 底层隔离机制
+前三章建立隔离、资源身份与恢复的技术原理；第四章把这些约束变成实际选型验收表。Linux 5.15、Docker、gVisor、KVM 的兼容性需要目标机器实测；本地 POSIX 反例不是安全隔离的证明。在结束本篇后，计算资源可以回收，但逻辑 Workspace 与可验证交付仍由各自权威控制。
 
-先运行真实本机 POSIX 反例，区分路径、秘密、资源约束，再读 Linux 容器、用户态内核、独立 guest kernel 的调用路径和固定 Docker 配置。[隔离原理](./isolation.md) 给出源码、失败边界和实际测试。本机 Darwin 不是 Linux 安全隔离的实测证据。
-
-## 4.2 生命周期与稳定资源身份
-
-资源 create 成功、确认 ready、租户领取以及实际回收都是不同事实。只在证实 Provider identity 后认领或清理；不因控制面超时就回收预算。[生命周期](./lifecycle.md) 有真实子进程退出及同键恢复实验。
-
-## 4.3 预热池与集群放置
-
-Warm Pool 在模板兼容范围内提供库存，未确认回收仍占容量。如何区分预热消耗与补池吞吐，并阅读 E2B/Kubernetes 真实控制面代码，见 [生命周期与集群调度](./lifecycle.md)。
-
-## 4.4 快照与克隆：究竟保存了什么
-
-文件、磁盘和 VM 内存属于不同恢复边界。真实双目录对象依赖实验验证 manifest 可见、缺失对象和内容损坏的区别；见 [Snapshot](./snapshots.md)，之后阅读 [Workspace 版本](../05-execution-environment/workspace-versions.md) 了解交付与提交一致性。
-
-## 4.5 网络、存储与远端命令
-
-控制面处理身份、生命周期和路由解析；执行数据面传输命令、文件与输出；出站面处理网络策略。三者不一定使用同一网关。[OpenSandbox](../../projects/opensandbox.md) 的统一接口与异构后端研究说明应将公共契约与后端能力矩阵分开。
-
-网络默认拒绝不需要的目标，按任务允许特定域、端口和协议；代理校验重定向、解析后的地址及凭证适用范围，避免通过 DNS、私网和元数据服务绕过。存储应隔离租户目录、挂载权限、文件大小和磁盘配额。任何从执行环境上传的产物都是不可信输入。
-
-远程执行的接口建议分为 start、get、subscribe、cancel。start 返回 execution_id，输出按独立流及 offset 或 seq 读取；get 返回退出状态。取消发出后需等待确认。SDK 断线不等于命令停止。远端服务若不提供状态查询或可恢复日志，就不能无条件承诺断线续接。
-
-## 4.6 如何进行选型验证
-
-针对相同镜像、资源规格、节点、网络和并发，分别测量 cold create、warm claim、ready、first exec、持续 I/O、快照创建、远端 ready、恢复与删除。安全测试检查租户隔离、宿主文件、元数据服务、网络与凭证可见性。异常测试覆盖节点失联、配额耗尽、重复创建和上传中断。
-
-Linux 5.15 目标环境尤其需要逐项检查 KVM、cgroup、内核配置、文件系统、网络、userfaultfd 特性、运行时二进制与 Kubernetes 版本。不能仅凭某 VMM 的最低内核版本推断整套平台兼容。本书尚无此环境的实测结果。
-
-- [Sandbox 方案比较](./comparison.md)
-- [控制面三类模型](../../architecture/control-plane-models.md)
-- [状态所有权与检查点](../../architecture/state-and-checkpoints.md)
+延伸研究：[控制面三类模型](../../architecture/control-plane-models.md) · [状态所有权与检查点](../../architecture/state-and-checkpoints.md)。网络与凭据安全在安全篇统一展开；远端执行协议见 [5.3](../05-execution-environment/remote-execution.md)。
 
 [上一篇：Agent Runtime](../03-agent-runtime/) · [下一篇：执行环境](../05-execution-environment/)

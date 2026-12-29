@@ -43,6 +43,28 @@ class ContractTests(unittest.TestCase):
         self.assertEqual(c.objects[object_key("alpha",rid,sha)],b"corrupt")
         self.assertTrue(all(k["IfNoneMatch"]=="*" for k in c.calls))
 
+    def test_lost_put_ack_reuses_verified_object(self):
+        class LostAckClient(Client):
+            def put_object(self, **kw):
+                new = kw["Key"] not in self.objects
+                super().put_object(**kw)
+                if new:
+                    raise TimeoutError("fixture: write persisted, response lost")
+
+        client = LostAckClient()
+        artifact = ArtifactObjects(client, "bucket", "alpha")
+        rid = "a" * 32
+        data = b'{"test":"passed"}'
+        digest = sha256(data)
+        with self.assertRaises(TimeoutError):
+            artifact.publish(rid, digest, data)
+        self.assertEqual(len(client.objects), 1)
+        self.assertEqual(artifact.publish(rid, digest, data), len(data))
+        self.assertEqual(artifact.read(rid, digest, len(data)), data)
+        self.assertEqual(len(client.objects), 1)
+        self.assertEqual(len(client.calls), 2)
+        self.assertTrue(all(c["IfNoneMatch"] == "*" for c in client.calls))
+
     def test_object_address(self):
         for tenant in ("../alpha","alpha/other",""):
             with self.assertRaises(ValueError):object_key(tenant,"a"*32,"b"*64)

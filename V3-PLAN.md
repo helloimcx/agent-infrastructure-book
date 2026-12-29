@@ -20,7 +20,7 @@
 |---|---|---|---|
 | I Harness | 任务、消息、工具调用、非确定性、控制循环、预算 | 01-fundamentals/*、02-agent-harness/loop、tools、context | 核心正文及本地实验完成；S7 总审待完成 |
 | II Runtime | 持久 Run/Session/Attempt、事件日志、SSE、领取消费、fencing、结果不确定 | 03-agent-runtime/*、07-state-and-memory/event-store | Runtime 六章已深化；Event Store 联合 S5 深化，S7 总审待完成 |
-| III Sandbox | 从 Linux 原语到隔离边界、生命周期、远程执行、Workspace 版本、快照与产物 | 04-agent-sandbox/*、05-execution-environment/* | 待推进 |
+| III Sandbox | 从 Linux 原语到隔离边界、生命周期、远程执行、Workspace 版本、快照与产物 | 04-agent-sandbox/*、05-execution-environment/* | 核心正文完成；S7 总审与真实集成 CI 待完成 |
 | IV Cloud Agent | 多租户 Worker/资源准入、节点调度、按需唤醒、跨设备、编排与异步任务 | 06-cloud-agent/reference、always-on、activation、09-orchestration/scheduling | 待推进 |
 | V Memory & Security | 可重新查证的知识、记忆生命周期、协议、能力授权、凭据、租户隔离 | 07-state-and-memory/memory-pipeline、agent-memory、08-capabilities-and-protocols/gateways、10-security/* | 待推进 |
 | VI Production | 指标与成本、公平容量、评估、灾备、外部对账、生产演练 | 11-production-engineering/*、12-hands-on/* | 待推进 |
@@ -46,7 +46,7 @@
 - [x] S0 抽查当前正文、目录、reference 和已有门禁，确立目标。
 - [x] S1 保存计划、建立 V3 章节映射和编辑规范；完成两个样章贯穿最小循环与外部效果恢复、通过本地质量门禁。独立审读与最终 PR CI 仍需在 S7 完成。
 - [x] S2 深入 Harness 与 Runtime，完成 01 基础导读、02 核心三章与 03 六章主线；Event Store 与多存储投影在 S5 处理，最终集成与独立审读待 S7。
-- [ ] S3 深入 Sandbox 和执行环境；具体隔离实验、Workspace 版本、快照和执行回收。
+- [x] S3 深入 Sandbox 和执行环境；隔离、生命周期、快照、选型、Workspace、远端执行及 Artifact 核心正文已完成，真实集成 CI 与 S7 总审待完成。
 - [ ] S4 深入分布式 Cloud Agent；沿同一 reference 合成平台，调度、公平、唤醒、跨设备。
 - [ ] S5 深入 Memory、协议与安全；权限/数据流、隔离、纠错、凭据代理。
 - [ ] S6 深入生产工程与 reference 导读；统一 12 篇实验的引用，真实故障注入、容量与成本推导。
@@ -120,3 +120,10 @@
 ### S6/S7 补充验收：读者亲手走完系统演进，而非把多个 fixture 冒充同一个实例
 
 在最终阅读导览增加一张从干净 clone 开始的实际可执行路线表：每步列命令、前置输入、可观察结果、下一步真正携带的身份/版本/产物，以及需要重新 seed 的独立 fixture。S1 math 循环、外部发布 SQLite 账本、Runtime words=3 和远端 Provider fixture 现阶段只是共享教学问题与契约，不能把不同 SQLite 文件或合成任务说成已经端到端接通。至少保留并验收一个真实跨层接缝：SandboxPool 的 publish_head → submit_head → 实际执行 → import_execution_report，当前 Workspace report 与输入 ref/执行身份绑定；先将 head 推进，旧 report 必须被拒，且失败导入事务不改变权威 head。复用既有 `smoke_sandbox_pool.py` 与 `test_head_conflict_and_import_transaction_rollback`（S3c已实跑），在 S6/S7 以读者命令从新 clone 复演，并逐步对照各章机制，不另建一个框架。
+
+### S3d · 2026-12-29（北京时间）
+
+- 深入 `04-agent-sandbox/comparison.md`：将隔离、控制面、数据面、状态分为四个不可互换的契约，从真实 fixed upstream placement/adoption/后端路由/远端快照协调源码判断选型边界，再用明确假设推导 cold/warm p95、峰值库存、未决回收占位和端到端故障验收矩阵。新增 `05-execution-environment/artifacts.md`：从可变目录、已上传但未记账、坏对象、过期票据与 GC 竞争推导交付权威、不可变内容地址、条件创建、回读、短期授权与持久 retirement。引用固定 ArtifactObjects/Broker/LifecycleBroker/Collector 源码，明确与 S3 本地 Workspace 报告接缝，非独立 fixture 已整合。新增两幅机制图，收纳重复目录内容。V3 Sandbox 阅读顺序 4.1 隔离、4.2 生命周期（含原 4.3 预热）、4.3 快照（原 4.4）、4.4 选型，保留旧 URL；执行环境新增 5.4 Artifact，Browser 与迁移作为 5.5/5.6 延伸。本轮没有重新部署四个供应商，不提供虚构的兼容、性能或安全排名。
+- 新增既有 `test_artifact_contract.py` 中的回执丢失回归：合成对象客户端首次条件 Put 存在后抛 TimeoutError，第二次同 key 条件 Put 返回 412 并回读 17 字节，2 次请求、1 个对象；既有损坏对象不覆盖、跨作用域票据与过期测试均通过（4 项），沿现有 CI 测试入口执行。该对象端为字典/BytesIO 替身，未运行真实 PostgreSQL/MinIO、生产对象存储、云 Provider 或 Docker。
+- Mac mini 恢复，Darwin arm64/Python 3.12.15 实际重跑 examples 92 项、SandboxPool 15 项、HTTP Provider 9 项、新路径与 byte cursor 各 2 项，全部通过；smoke 两文件 1/4→4/4、报告 version 2、旧 lease fenced，旧 head 报告及原子导入回滚单项通过。106 页链接/SVG/registry、Pages base 构建、rendered checks 与 diff 检查通过。补验 S3c 欠缺的 Chrome 浏览器：390/1280 CSS 像素真实加载 selection、workspace、workspace-versions、remote-execution、artifacts 五页、全部 7 张内文图解码且整页无横向溢出。
+- S3 核心正文完成，继续 S4a：优先 `06-cloud-agent/reference.md` 与 `09-orchestration/scheduling.md` 的分布式控制面、节点放置 / 资源准入、容量和租户公平。复用 `cluster_control.py` / `cluster_nodes.py` / tenant 和 command cluster reference 与已验证 lease/CAS，区分实际多节点实验和本地逻辑状态机。随后深入 always-on 与 activation、跨设备恢复与异步协作。S7 仍须独立技术总审、完整端到端读者路线、最终 PR CI。
