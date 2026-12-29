@@ -44,7 +44,7 @@
 ## 执行顺序与持久检查点
 
 - [x] S0 抽查当前正文、目录、reference 和已有门禁，确立目标。
-- [ ] S1 保存计划、建立 V3 章节映射和编辑规范；完成两个样章贯穿最小循环与外部效果恢复。用独立核验/CI 固定质量基线。
+- [x] S1 保存计划、建立 V3 章节映射和编辑规范；完成两个样章贯穿最小循环与外部效果恢复、通过本地质量门禁。独立审读与最终 PR CI 仍需在 S7 完成。
 - [ ] S2 深入 Harness 与 Runtime，逐章按依赖顺序推进。
 - [ ] S3 深入 Sandbox 和执行环境；具体隔离实验、Workspace 版本、快照和执行回收。
 - [ ] S4 深入分布式 Cloud Agent；沿同一 reference 合成平台，调度、公平、唤醒、跨设备。
@@ -54,3 +54,12 @@
 - [ ] S8 完成发布流程后统一汇报，或若发布需明确额外批准，交付完整且通过门禁的待合并 PR，并准确报告边界；不提前宣称完成。
 
 每次批次更新本文件的状态和实际证据。不把“完成样章”“提交 PR”误报为 V3 全书完成；若环境限制，保留已完成工作并等待可恢复，不清除失败记录。
+
+## 已交付章节与验证记录
+
+### S1 · 2026-12-29（北京时间）
+
+- 计划与编辑标准已推送（commit `31cad84`）。两节完整样章已推送（`56e6f2d`）：`02-agent-harness/loop.md` 与 `03-agent-runtime/durable-execution.md`，保留原 URL；补充两个 SVG、实验入口。
+- 同一 R1 教学任务：真实本地 Python unittest 先失败再通过；运行预算不足时不执行补丁。复用既有 Harness，模型为脚本。独立进程在本地 intent 提交后、provider 效果提交后、result 提交后退出；两个 SQLite 持久文件区分本地 pending 与真实效果。重试时持久幂等条件产生两次请求、一次效果；非幂等模式保持 pending；禁止事后更改 provider 契约。
+- 验证：Python 3.12.15 示例全套 73 项通过（新增 6 项），链接/registry/SVG 105 页通过，VitePress 1.6.4 build + rendered checks 通过；Chrome 真实加载 390 及 1280 CSS 像素宽度，两样章无整页水平溢出且 SVG 已加载，人工检查截图和两幅图。没有真 LLM、GitHub 外部写、分布式 provider/deadline/生产规模验证。
+- 下一批 S2 从 tools.md、context.md 与基础 01 目录的重复论述和 Runtime 的 agent-server/session/event-stream/pool 入手；以此样章深度为标准逐章节推进，不再扩写已完成的两个样章。独立技术审读、GitHub PR CI 在完整稿件阶段统一开展。
