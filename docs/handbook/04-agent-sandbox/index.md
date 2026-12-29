@@ -2,37 +2,24 @@
 
 Agent 可以生成任意命令与程序。Sandbox 的目的是在允许有用操作的同时限制其对宿主、其他租户、平台凭证和外部系统的影响。它不是一种固定产品，也不等于 Docker。本篇讨论隔离、调度、快照、网络与执行协议。
 
-## 第二版深化章节
+## V3 阅读顺序
 
-- [4.1 从系统调用到虚拟机边界](./isolation.md)
-- [4.4 Snapshot：从本地保存到跨节点恢复](./snapshots.md)
+1. [隔离原理](./isolation.md)：为何工作目录、环境变量和资源限制分别不足以构成 Sandbox。
+2. [生命周期与集群放置](./lifecycle.md)：稳定资源身份、原子领取、未确认创建/删除和真实本地故障实验。
+3. [Snapshot](./snapshots.md)：保存什么、如何核验恢复；再进入 Workspace 与远端执行。
+4. [方案比较](./comparison.md)：将原理用于真实选择。不同供应商的能力仍需按固定目标环境验证。
 
 ## 4.1 底层隔离机制
 
-Linux namespace 改变进程可见的资源视图；cgroup 控制资源分配；capabilities 拆分特权；seccomp 限制系统调用；LSM 和挂载策略进一步约束访问。普通容器共享宿主内核，配置错误或内核漏洞会影响安全边界。gVisor 将大量系统调用处理移到用户态内核；Kata、Firecracker 等以虚拟机机制引入独立 guest kernel。不同机制的兼容性、性能、设备支持与运维复杂度各异。
-
-| 方式 | 主要隔离边界 | 典型取舍 |
-|---|---|---|
-| 受限进程 | OS 进程权限 | 简单，但同宿主安全边界有限 |
-| 容器 | namespace / cgroup / 策略 | 启动及生态便利，共享内核 |
-| 用户态内核 | 系统调用中介 | 较强隔离设计，兼容性需验证 |
-| MicroVM | 硬件虚拟化 + guest kernel | 独立内核，要求虚拟化及生命周期管理 |
-
-没有一种机制在任何配置下都绝对安全。即使使用 VM，也要限制宿主设备、管理 API、网络、镜像来源和元数据服务。详见[底层隔离技术](./isolation.md)。
+先运行真实本机 POSIX 反例，区分路径、秘密、资源约束，再读 Linux 容器、用户态内核、独立 guest kernel 的调用路径和固定 Docker 配置。[隔离原理](./isolation.md) 给出源码、失败边界和实际测试。本机 Darwin 不是 Linux 安全隔离的实测证据。
 
 ## 4.2 生命周期与稳定资源身份
 
-Sandbox Manager 接受 create 请求后分配稳定 ID，保存模板版本、租户、资源配额、运行时类别和当前 generation。节点启动真实容器或 VM，报告 observed state。控制面只在实际执行服务就绪后标记 ready。创建 API 成功、Pod Running、远端首条命令可执行是不同事实。
-
-销毁需要先拒绝新请求，再取消或等待执行、清理路由与凭证、按策略处理持久卷并释放资源。节点失联时 desired state 和 observed state 可能长时间不一致，因此控制面需要对账孤儿环境、过期租约和资源预留，而不是依赖一次 RPC 成功。
+资源 create 成功、确认 ready、租户领取以及实际回收都是不同事实。只在证实 Provider identity 后认领或清理；不因控制面超时就回收预算。[生命周期](./lifecycle.md) 有真实子进程退出及同键恢复实验。
 
 ## 4.3 预热池与集群放置
 
-预热模板应按镜像 digest、CPU/内存规格、隔离类别、区域、网络策略及兼容性划分。不可把一个已处理真实用户数据的环境简单交回公共池。预热命中降低冷启动成本，但库存需要占用资源，补池也消耗控制面 QPS。
-
-例如峰值消耗 10 个/秒，补池平均耗时 3 秒，稳定需求下约有 30 个实例在补充过程中被消耗。这不是充分的库存公式，还需考虑突发、创建失败、资源上限、缓存命中和成本。库存测量应区分 ready、provisioning、claimed、terminating，而不是只统计 Pod 数量。
-
-[Kubernetes Agent Sandbox](../../projects/kubernetes-agent-sandbox.md) 的认领意图、所有权转移、expectations 和限速补池提供了真实控制面案例。[E2B](../../projects/e2b.md) 体现容量拒绝与启动失败分类；[Substrate](../../projects/substrate.md) 则将高频 Actor 激活从低频 Pod 供给中拆开。详见[生命周期与集群调度](./lifecycle.md)。
+Warm Pool 在模板兼容范围内提供库存，未确认回收仍占容量。如何区分预热消耗与补池吞吐，并阅读 E2B/Kubernetes 真实控制面代码，见 [生命周期与集群调度](./lifecycle.md)。
 
 ## 4.4 快照与克隆：究竟保存了什么
 

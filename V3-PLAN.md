@@ -92,3 +92,11 @@
 - 新增 `v3_remote_takeover_demo.py`，实际旧进程在 Provider fixture 已持久化执行且本地尚无 execution_id 时 kill；另起子进程获得 epoch=2，查询原执行，若误调用 start 则显式退出失败。Provider 两次均 1 行、同一 execution ID、原 Task running/dispatching/epoch1/null → succeeded/completed/epoch2/sandbox-ok；新回归 1 项、既有真实进程 3 项和 remote 9 项通过，全套 90 项 examples 通过。两个 SQLite 文件与进程是真实的；逻辑时钟和只读 Provider 执行为 fixture，不证明真实云 Sandbox 网络或外部副作用保障。
 - 两篇正文导航按 Loop→Tool→Context，及 Server→Session→Event Stream→Pool→Durable Execution→Separation 重排侧栏，保留旧 URL/编号链接；Runtime 图号按阅读顺序统一 3-1 至 3-11，重复论述收纳至核心章节。105 页链接/SVG/registry、Pages base 构建和渲染检查通过；Chrome 390/1280 CSS 像素真实加载 pool、separation、durable-execution 三页及其图，无整页水平溢出。
 - S2 核心正文切片完成（尚非 V3 全书完成或生产平台已经组装）。下一批 S3a 深入 04-agent-sandbox/isolation.md 与 lifecycle.md：从实际进程/文件、Linux 隔离和资源身份出发，确认本机可执行环境与真实实验边界；其后快照、Workspace 版本、remote-execution 与产物。Event Store 的跨存储投影在 S5 联合其他状态/记忆章节完成。S7 统一审读、完整集成门禁和 PR。
+
+### S3a · 2026-12-29（北京时间）
+
+- 深入 `04-agent-sandbox/isolation.md` 与 `lifecycle.md`：由 cwd、清空环境和资源约束不能互换的反例推导 namespace、身份、seccomp、cgroup、普通容器/gVisor/MicroVM 的调用边界，直接对照固定 DockerBackend 配置及真实测试；由 create/delete 回执未知推导稳定资源身份、单次分配、tombstone、reconcile、容量与 Warm Pool 限流。核对 Linux 5.15 内核文档、Linux man-pages、gVisor 和 Firecracker 官方资料，保留已有固定 E2B/Kubernetes 上游源码案例。新增两张矢量机制图与练习，基础重复内容收纳到正文。
+- 新增 `v3_isolation_probe.py` 本机实际 POSIX 子进程实验：只读取合成临时目录和 /dev/null；清空 env 后合成变量不可见但同一 UID 的邻居 fixture 仍可读；子进程自身 RLIMIT_NOFILE=32 实际返回 EMFILE（本次先成功打开 22 个描述符，次数不作为跨平台保证）。新增 2 项回归，全套 92 项 examples 通过。本机为 Darwin 27.0.0 arm64、Python 3.12.15，无 Docker CLI；未执行 Linux 容器、gVisor、KVM 或真实云隔离。本机不得用来推断 Linux 5.15 兼容性，最终 PR CI 观察实际 Docker 集成。
+- 实跑现有 `reference/test_sandbox_pool.py` 全部 15 项：真实进程退出 71/72、相同 Journal 创建/销毁对账、竞争一槽、身份替换拒绝、过期操作回执拒绝、固定测试由失败至 4/4 通过并导入报告。LocalProjectDriver 的目录/Journal 和进程是真实的，非安全 Sandbox 或集群。
+- 105 页链接/registry/SVG、Pages base 构建及 rendered checks 通过；Chrome 390/1280 CSS 像素真实加载两章，三张内文图全部解码、无整页溢出。
+- S3 尚未完成：下一批 snapshots.md（文件状态与 VM 状态、实际 manifest/CAS/快照验证、跨节点恢复与外部副作用边界）及 workspace-versions.md（同版本结果、CAS 和原子导入）。再推进 workspace.md、remote-execution.md、comparison/导航/产物。
