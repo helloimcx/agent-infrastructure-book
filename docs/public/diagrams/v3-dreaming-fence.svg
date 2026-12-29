@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 520" role="img" aria-labelledby="t d">
+<title id="t">Dreaming 候选发布的双重版本栅栏</title><desc id="d">后台候选从 memory v1 和 source g7 产生，source 改为 g8，但 memory 还是 v1。验收必须同时核对版本、证据代和撤回状态，拒绝旧候选，仅新证据可发布。</desc>
+<rect width="760" height="520" rx="16" fill="#f8fafc"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#475569"/></marker></defs>
+<g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,PingFang SC,sans-serif" text-anchor="middle" fill="#0f172a">
+<text x="380" y="38" font-size="27" font-weight="700">候选版本对了，证据可能过期</text>
+<rect x="28" y="65" width="704" height="70" rx="9" fill="#dbeafe" stroke="#2563eb"/>
+<text x="380" y="92" font-size="22" font-weight="650">后台 candidate C</text>
+<text x="380" y="120" font-size="19">expected memory v1 · evidence g7 · Python 3.12</text>
+<path d="M380 135V158" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<rect x="28" y="165" width="340" height="75" rx="9" fill="#fff" stroke="#64748b"/>
+<text x="198" y="194" font-size="22" font-weight="650">memory 仍是 v1</text><text x="198" y="221" font-size="19">仅 memory CAS 会通过</text>
+<rect x="392" y="165" width="340" height="75" rx="9" fill="#fff7ed" stroke="#ea580c"/>
+<text x="562" y="194" font-size="22" font-weight="650">source 已变 g8</text><text x="562" y="221" font-size="19">新配置 Python 3.13</text>
+<path d="M198 240V260H380M562 240V260H380V273" stroke="#475569" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<rect x="28" y="280" width="704" height="75" rx="9" fill="#fff" stroke="#64748b"/>
+<text x="380" y="308" font-size="22" font-weight="650">发布事务内同时复核</text>
+<text x="380" y="335" font-size="19">memory v1 ✓ · g7 ≠ g8 ✗ · 未撤回 ✓</text>
+<path d="M380 355V373H198V390M380 373H562V390" stroke="#475569" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<rect x="28" y="397" width="340" height="84" rx="9" fill="#fee2e2" stroke="#dc2626"/>
+<text x="198" y="426" font-size="22" font-weight="650" fill="#991b1b">旧候选拒绝</text><text x="198" y="453" font-size="19">无新 memory / outbox</text>
+<rect x="392" y="397" width="340" height="84" rx="9" fill="#dcfce7" stroke="#16a34a"/>
+<text x="562" y="426" font-size="22" font-weight="650" fill="#166534">重新生成 g8 候选</text><text x="562" y="453" font-size="19">复核后原子发布 v2</text>
+<text x="380" y="505" font-size="18" fill="#475569">已撤回条目即使重基到新版也须拒绝自动复活</text>
+</g></svg>

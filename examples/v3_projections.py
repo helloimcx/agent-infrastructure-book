@@ -112,21 +112,29 @@ class MemoryAuthority(MemoryRows):
             content TEXT, source TEXT, PRIMARY KEY(tenant,scope,memory_id,version))""")
 
     def publish(self, tenant, scope, memory_id, expected, content, source, fail=False):
+        with self.transaction():
+            return self._publish_in_transaction(tenant, scope, memory_id, expected,
+                                                content, source, fail)
+
+    def _publish_in_transaction(self, tenant, scope, memory_id, expected,
+                                content, source, fail=False):
+        # Used by the Dreaming gate so source checks and publish share one lock.
+        if not self.db.in_transaction:
+            raise RuntimeError("publish requires a transaction")
         if not all((tenant, scope, memory_id)):
             raise ValueError("identity required")
         if (content is None) != (source is None):
             raise ValueError("live record requires source; tombstone has neither")
-        with self.transaction():
-            old = self.current(tenant, scope, memory_id)
-            version = old.version if old else 0
-            if expected != version:
-                raise Conflict("stale candidate")
-            new = Memory(tenant, scope, memory_id, version + 1, content, source)
-            self._write(new)
-            self.db.execute("INSERT INTO changes VALUES (?,?,?,?,?,?)", new.row)
-            if fail:
-                raise RuntimeError("injected before commit")
-            return new
+        old = self.current(tenant, scope, memory_id)
+        version = old.version if old else 0
+        if expected != version:
+            raise Conflict("stale candidate")
+        new = Memory(tenant, scope, memory_id, version + 1, content, source)
+        self._write(new)
+        self.db.execute("INSERT INTO changes VALUES (?,?,?,?,?,?)", new.row)
+        if fail:
+            raise RuntimeError("injected before commit")
+        return new
 
     def changes(self):
         return [Memory(*r) for r in self.db.execute(
