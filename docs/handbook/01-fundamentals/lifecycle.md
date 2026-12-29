@@ -19,6 +19,12 @@
 | Workspace | 创建到版本保留期结束 | 文件树、分支、产物 |
 | Sandbox | 申请到回收 | 环境 ID、generation、节点及运行状态 |
 
+这些标识不可随意互换。可从三个关系判断一个资源是否应该独立存在：
+
+- 一对多：R1 故障接管后 A1 与 A2 是两次 Attempt，不能把第二次 Worker 领取记录成用户发起第二个 Run。
+- 跨生命周期：R1 结束后 W1 的产物仍可能需要保留；B1 被回收不应把 W1 的权威版本同时删除。
+- 独立失败：O1 的远程结果不确定，R1 可以暂停等待；另一个无关 Run 无需等待 O1。不能用同一个全局「运行中」布尔值表达这三种资源。
+
 一个 Session 可有多个 Run；同一 Run 在故障后可以产生多个 Attempt。一个 Tool Operation 可由远程执行服务处理，并有独立 Execution 标识；是否允许发起第二次执行取决于工具的副作用语义。Workspace 可以跨多个 Sandbox 生命周期存在；一个 Agent 可以有多个 Session，也可以在没有活跃 Run 时继续拥有长期身份。
 
 例如 R1 首次由 W-A 领取，得到 epoch=1；Worker 失联后由 W-B 获得 epoch=2。对用户仍是同一个 R1，而不是复制一份任务历史。epoch=1 的 Worker 若恢复网络，不再有权推进 R1 的权威状态。
@@ -26,6 +32,8 @@
 ## 2. Run 状态机
 
 ![Run 状态与资源生命周期](/diagrams/fundamentals-run.svg)
+
+上图是目标状态机（简化了取消中间状态）；不能把所有转换都理解成当前参考实现已支持。现有 SQLite teaching server 有 queued、waiting_approval、running、cancel_requested、succeeded、failed、canceled，而等待远程工具与外部对账需要后续扩展。
 
 一个教学状态机包括 queued、running、waiting_tool、waiting_approval、succeeded、failed 和 canceled。生产还可能需要 cancel_requested、needs_reconciliation 等状态。
 
@@ -59,24 +67,25 @@
 
 时间线不是硬编码计划；模型可以在 t2–t4 之间多次循环。基础设施规定的是每种动作的可观察边界。
 
-## 4. 为什么持久接受需要事务边界
+## 4. 如何通过数据验证生命周期，而非只验证画面
 
-考虑如下错误实现：API 先向消息队列发送 Run ID，再将 Run 写入数据库。如果消费者先收到消息，会找不到 Run；如果顺序反过来，数据库提交后消息发送失败，Run 可能永久停留 queued。
+试看真实的 [AgentStore](https://github.com/helloimcx/agent-infrastructure-book/blob/3a8cb5a3122838edf04aa14056c16f4e01f70da6/examples/agent_server.py) 和 [RuntimeStore](https://github.com/helloimcx/agent-infrastructure-book/blob/3a8cb5a3122838edf04aa14056c16f4e01f70da6/examples/persistent_runtime.py)（固定基线）。
 
-一种常用解决办法是 transactional outbox：同一数据库事务写入 Run 与 outbox 记录，再由投递器发送消息。消息可能重复，消费者以 Run 状态和领取条件控制执行权，而不是假设队列恰好投递一次。
+在运行中的事务里，提交成功结果的条件是 state=running、worker/epoch 匹配且 lease 尚未过期。如果用户先成功写入 cancel_requested，那么之后旧 Attempt 提交成功时上述条件不成立；若成功事务先提交，则迟到的取消请求不覆写 succeeded。由此我们可以从「取消与成功同时发生」的反例推出：终态和结果不能由不同独立的无条件更新决定。
 
-```sql
-BEGIN;
-INSERT INTO runs (id, tenant_id, status, epoch)
-VALUES (:run_id, :tenant, 'queued', 0);
-INSERT INTO outbox (event_id, aggregate_id, event_type)
-VALUES (:event_id, :run_id, 'run_queued');
-COMMIT;
+本地实验已有 `test_agent_lifecycle.py` 覆盖两种顺序、审批重复与迟到、过期取消者回收等边界。运行：
+
+```bash
+python -m unittest discover -s examples -p test_agent_lifecycle.py -v
 ```
 
-示例只说明事务边界。真实系统还需要唯一约束、幂等请求键、outbox 投递确认、重试及过期记录清理。Run 的创建接口返回成功，意味着已持久接受，不等于任务已经启动。
+该纯计算实现可以通过过期取消者回收直接进入 canceled；不能推广为真实副作用已经消失。复现实际远程确认是后续章节的职责。生命周期前缀、资源图和对应状态必须有可检查的事实支撑。
 
-## 5. 一致性并不来自一个全局快照
+## 5. 为什么持久接受需要事务边界
+
+Run 记录、用户请求身份与初始状态事件应该共同持久化。否则「已接受」可能只是一条孤立记录，或一个无法恢复的任务。在本地 teaching server 中，Worker 直接扫描持久队列；若引入外部消息队列，还须协调数据库提交和通知动作。完整反例、事务实现以及真实 HTTP 断线实验在 [Agent Server](../03-agent-runtime/agent-server.md) 中展开。
+
+## 6. 一致性并不来自一个全局快照
 
 Agent 的历史、文件和远端操作分属不同系统。假设 Worker 在修改文件后崩溃，工具结果还未记录。Session 看起来停在上一步，而 Workspace 已发生变化。如果此时直接重放工具，可能生成错误结果或重复外部动作。
 
@@ -84,7 +93,7 @@ Agent 的历史、文件和远端操作分属不同系统。假设 Worker 在修
 
 相关源码案例包括 [Pi SessionManager](../../projects/pi-session.md)、[LayerFS Workspace](../../projects/layerfs.md)、[Cloudflare Fiber](../../projects/cloudflare-agents.md)。这些机制分别解决不同状态边界，不是完整恢复方案的替代关系。
 
-## 6. 资源回收不是任务结束的同义词
+## 7. 资源回收不是任务结束的同义词
 
 Run 成功后可以释放 Worker，但用户可能仍要访问成果，因此 Workspace 保留期限可能长于 Sandbox。反之，用户删除 Workspace 时，仍在运行的任务需要取消或拒绝继续写入。回收者必须确认资源所有者、generation 和引用关系，避免旧的回收任务删除新实例。
 

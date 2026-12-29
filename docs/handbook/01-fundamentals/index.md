@@ -9,6 +9,6 @@
 3. [1.3 Agent 的资源模型与生命周期](./lifecycle.md)
 4. [1.4 从本地 Agent 到 Agent-Native Infrastructure](./evolution.md)
 
-本篇为第一版完整正文；其中的参考架构与案例为教学设计，源码证据通过项目研究页追溯，未声称生产性能验证。
+V3 导读：先用 R1 的实际测试失败确定问题与验收标准，再用 Run、Attempt、Operation、Execution 等共同词汇描述系统。这里介绍的是逻辑资源和责任；不要将四种拓扑理解为技术升级必经路线。核心机制及可运行示例依次进入 [Harness](../02-agent-harness/) 和 [Runtime](../03-agent-runtime/)，生产性能与多租户安全需要后续独立验证。
 
 [序言](../preface.md) · [下一篇：Agent Harness](../02-agent-harness/)

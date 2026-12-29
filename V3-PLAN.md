@@ -70,3 +70,10 @@
 - 已实跑 Python 3.12.15 全部 79 项 examples 测试（其中新增投影测试 6 项）、现有 registry 4 项单测及 binding 参数摘要实验（同语义等摘要、不同版本变摘要、重复键拒绝）。预算 8 的实际 输出保留 goal/note/latest，整组省略 a1/t1/t2；不完整与必需组超预算均拒绝。未实跑 PostgreSQL 竞争、真实供应商 tokenization/LLM 或权限边界；相关 PostgreSQL 断言引用固定版本，不冒充当地实测。
 - `npm run check` 验证 105 页，`PAGES_BASE=/agent-infrastructure-book/ npm run docs:build` 及构建检查通过；Chrome 390/1280 CSS 像素加载两章、图已解码、无整页水平溢出。最终独立审读、真实集成 CI 仍待 S7。
 - 下一批先整理 01-fundamentals 的基础问题、术语和演进路径，逐节重写 Runtime 的 agent-server/session/event-stream/pool，并与已完成的 durable-execution 对齐；S2 尚未完成。
+
+### S2b · 2026-12-29（北京时间）
+
+- 深入 `03-agent-runtime/agent-server.md`，由首次请求持久提交而响应未读取的反例推导 request_key 的作用域、接受映射不变量、事务提交点、SQLite/PG 并发区别、数据库扫描与外部 broker/outbox 的取舍。新增接受时序 SVG；校准 01 基础四章的 R1 导读、替换契约、依赖关系、取消竞争与身份/容量例子；将重复 outbox 推导归到 Runtime。保留视频和原 URL。
+- 新增 `examples/v3_acceptance_demo.py`，实际 loopback HTTP 发送 POST 后关闭连接不读响应，独立观察 SQLite 已接受；同一 key 重试 HTTP 200、变更 goal HTTP 409、requests 仅 1 行、初始 seq=1、纯计算完成 words=3、游标 2 追赶事件 3/4。新回归 2 项（含初始事件写入故障时三表回滚），已有 lifecycle 8 项及 server 7 项通过，全套 81 项 examples 通过。实验没有真实模型、broker、PostgreSQL 或跨租户实际请求，也不宣称这个纯计算 Worker 已实现 R1 的完整远端修复。
+- 105 页链接/SVG/registry、VitePress Pages base 构建与 rendered checks 通过；Chrome 390/1280 CSS 像素真实加载 agent-server、lifecycle、overview 三页，内文图全部已加载、无整页横向溢出。原视频未改，本次未验收播放。
+- S2 仍未完成：下一批 session.md 与 event-stream.md 优先，结合已有事件日志、历史树与 cursor 的具体可复现实验；随后审读和补齐 pool/separation、统一 Runtime 目录与图号。
