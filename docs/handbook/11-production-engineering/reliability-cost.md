@@ -145,7 +145,7 @@ PYTHONPATH=examples python3 -m unittest discover -s examples -p 'test_v3_restore
 PYTHONPATH=examples:reference python3 -m unittest discover -s reference -p 'test_external_recovery_evidence.py' -v
 ```
 
-前一段计算有限任务排队并检验真实 SQLite 的用量记录，恢复实验复制真实数据库、对照独立合成 Provider；最后一组纯 Python 比对11种外部证据边界。另在仅安装固定 psycopg 3.2.13 的独立临时解释器运行 recovery readiness 5项纯比较/摘要回归，并重跑 SandboxPool 15项本机实验。本轮没有真实 LLM、厂商计费、物理 Sandbox 或多机故障。下一章的实践导览将从干净 clone 实际复跑真实工作区版本接缝，串起前文的机制。
+前一段计算有限任务排队并检验真实 SQLite 的用量记录，恢复实验复制真实数据库、对照独立合成 Provider；最后一组纯 Python 比对11种外部证据边界。另在仅安装固定 psycopg 3.2.13 的独立临时解释器运行 recovery readiness 5项纯比较/摘要回归，并重跑 SandboxPool 15项本机实验。本轮没有真实 LLM、厂商计费、物理 Sandbox 或多机故障。[综合实战导览](../12-hands-on/v3-walkthrough.md)将从干净 clone 实际复跑真实工作区版本接缝，串起前文的机制。
 
 练习：在突发到达样本中将每个任务的 deadline 从8秒改为12秒，用程序计算2槽与4槽的截止成功数、单位成本（固定窗口成本16），解释为什么长期平均占用不变。再构造 backup 在 local intent 提交后、provider 完成前的恢复点，写出恢复前所需的证据；若原 execution ID 查询不到，能否证明未运行？在明确的安全边界内设计一项拒绝测试，而非发出新的外部命令。
 

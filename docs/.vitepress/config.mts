@@ -302,8 +302,12 @@ export default defineConfig({
           "collapsed": true,
           "items": [
             {
-              "text": "四站阅读路线",
+              "text": "工程实践与参考路线",
               "link": "/handbook/12-hands-on/"
+            },
+            {
+              "text": "V3 综合实战（六站）",
+              "link": "/handbook/12-hands-on/v3-walkthrough"
             },
             {
               "text": "12.7 模型适配与独立 Worker",

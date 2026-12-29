@@ -1,6 +1,10 @@
 # 第十二篇：工程实践
 
-全书最后一篇将前面的原理组织成一条工程实现路线。目标是实现一个能接受代码任务、执行受控工具、记录进展并处理部分故障的 Cloud Coding Agent。我们先构造可运行的本地教学模型，再逐步增加真实模型、数据库、远端 Sandbox 和生产控制面。
+这部分是前六篇正文的动手入口，保留旧版第十二篇的参考实现与实验编号。目标是实现一个能接受代码任务、执行受控工具、记录进展并处理部分故障的 Cloud Coding Agent。我们先构造可运行的本地教学模型，再逐步增加真实模型、数据库、远端 Sandbox 和生产控制面。
+
+## V3 动手入口
+
+第一遍请沿 [V3 综合实战：六站可复验路线](./v3-walkthrough.md)，从干净 clone 执行真实 commands，区分各自新建的 fixture 与同一 SandboxPool/CAS/Journal 的实际交付接缝。无需真实模型或云凭据即可走完本地核心；更深的参考集群属于单独验收。
 
 ## 四站阅读路线
 
@@ -89,7 +93,7 @@ python -m unittest discover -s examples -p 'test_minimal_harness.py' -v
 | outbox | id、aggregate_id、event_type、delivery_state |
 | workspaces | id、tenant_id、version、retention |
 
-API 接受 Run 时在事务中写入 runs 和 outbox，并以租户范围内的 idempotency key 去重。事件接口按 seq 追赶历史与实时更新。客户端不持有 Worker 生命周期；Worker 领取后才驱动 Harness。
+本地示例 API 在同一事务写入请求映射、runs 和初始事件，以同库 request_key 去重；正式多租户版本应在认证 scope 内去重。外部 broker 通知若需要，采用同事务 outbox；本地示例不依赖独立 broker。事件接口按 seq 追赶历史与实时更新。客户端不持有 Worker 生命周期；Worker 领取后才驱动 Harness。
 
 最小服务可用任意熟悉的 Web 框架实现，关键不在语言选择，而在状态转换、事务和授权。第 3 篇提供领取 SQL 和状态机边界。实现完成后用重复提交、客户端断线和两个 Worker 同时领取测试。
 

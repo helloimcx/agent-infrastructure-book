@@ -23,7 +23,7 @@
 | III Sandbox | 从 Linux 原语到隔离边界、生命周期、远程执行、Workspace 版本、快照与产物 | 04-agent-sandbox/*、05-execution-environment/* | 核心正文完成；S7 总审与真实集成 CI 待完成 |
 | IV Cloud Agent | 多租户 Worker/资源准入、节点调度、按需唤醒、跨设备、编排与异步任务 | 06-cloud-agent/reference、always-on、activation、09-orchestration/scheduling | 核心正文完成；S5a 已补验两页浏览器，S7 总审与真实集成 CI 待完成 |
 | V Memory & Security | 可重新查证的知识、记忆生命周期、协议、能力授权、凭据、租户隔离 | 07-state-and-memory/memory-pipeline、agent-memory、08-capabilities-and-protocols/gateways、10-security/* | 核心正文完成；S6a 已补验凭据页 Chrome，S7 总审与真实集成 CI 待完成 |
-| VI Production | 指标与成本、公平容量、评估、灾备、外部对账、生产演练 | 11-production-engineering/*、12-hands-on/* | S6a/b 可观测性、可靠性/成本/评测核心正文完成；综合实战导读待推进 |
+| VI Production | 指标与成本、公平容量、评估、灾备、外部对账、生产演练 | 11-production-engineering/*、12-hands-on/* | S6a/b/c 核心正文、综合实战导读与本机复演完成；S7 总审与 CI 待完成 |
 
 旧章节中行业案例、专题实验、术语表和雷达保留现有路径；在六篇中作为适时的旁证或延伸阅读，不计核心机制章节完成度。第十二篇的 reference 集成路径迁到对应主书的动手入口，现有独立实验仍可直接访问。
 
@@ -49,7 +49,7 @@
 - [x] S3 深入 Sandbox 和执行环境；隔离、生命周期、快照、选型、Workspace、远端执行及 Artifact 核心正文已完成，真实集成 CI 与 S7 总审待完成。
 - [x] S4 深入分布式 Cloud Agent；节点调度、公平、唤醒、跨设备与异步协作核心正文完成，浏览器补验/真实集成 CI/总审待完成。
 - [x] S5 深入 Memory、协议与安全；记忆投影与来源撤回、流协议、能力授权、凭据代理核心正文完成，真实 PG 身份集群及凭据页 Chrome 补验、S7 总审待完成。
-- [ ] S6 深入生产工程与 reference 导读；统一 12 篇实验的引用，真实故障注入、容量与成本推导。
+- [x] S6 深入生产工程与 reference 导读；六站可复验路线、身份/版本接缝、真实故障注入、容量与成本推导完成。
 - [ ] S7 全书结构重组、术语/图表/交叉引用/重复论述审校；构建及相应 CI 全绿、真实实验验收、全书 PR。保持主书可读，不把仍未验证的生产能力写成已成立事实。
 - [ ] S8 完成发布流程后统一汇报，或若发布需明确额外批准，交付完整且通过门禁的待合并 PR，并准确报告边界；不提前宣称完成。
 
@@ -194,3 +194,12 @@
 - 新增 `examples/v3_capacity_cost.py` / 4 项回归：测试先缺实现失败，实算8任务/4秒、32秒窗、8秒deadline。均匀2槽 p95等待0/按时8/占用32/预留64，突发2槽为12/4/32/64，突发4槽为4/8/32/128；确定整数时间 FCFS 模型非真实压测。真实 MeteredStore 独立 Run 写入 known(3+2)、unknown、pending 各1，假设单价2、3报告 known12；仅在外部假设每未决上界20时算 upper52，未声明则 None，非真实账单。
 - 新增 `examples/test_v3_restore_cut.py` 1项：实际用 SQLite backup 创建 intent 之前恢复副本，原 RemoteStore 随后通过独立合成 provider 完成并持久化相同 Run 的执行ID，恢复副本只读显示queued/epoch0、remote_ops=0、1个事件；原 provider completed 行=1 且未改变。禁止在恢复副本启动 Worker 或重发；源 Provider 是固定 SQLite 状态机，不是真实外部效果或 PG/PITR。实际重跑 11项 external evidence 纯比较，5项 recovery readiness 纯摘要/比较（默认 Python 缺 psycopg，临时独立 venv 安装 repo 固定 psycopg[binary]3.2.13 后通过，未连接 PG），SandboxPool 15项真实本机回归。全套152项 examples、106页链接/registry/SVG、Pages base 构建及 rendered checks 通过；Chrome 390/1280 加载 reliability-cost 和 production index，两张图解码、无整页溢出。未跑真实模型评测、厂商账单、跨主机负载、PG/Docker灾备或物理隔离。
 - S6 尚未完成。下一批 S6c：整理第12篇动手路线，按六篇顺序提供从干净 clone 实际执行命令、输入/输出/真实身份传递与独立重 seed 的区别，复演 SandboxPool smoke 与旧 head/原子导入接缝，识别可重用已有 reference CI 路径。随后 S7 全书目录/术语/交叉引用、独立技术总审、PR 和 CI；主分支保持不动。
+
+
+### S6c · 2026-12-30（北京时间）
+
+- 新增 `12-hands-on/v3-walkthrough.md`（六站实际命令、输入/输出/身份/新建 fixture、失效保障和 reference CI 深入路线）及机制图、侧栏入口；保留第12篇旧四站和25个独立实验 URL，以参考谱系而非假装一个已集成系统来组织。更正旧 12.2 对纯 SQLite outbox 的笼统陈述：当前接受事务是 request mapping + Run + 初始事件，broker outbox 属扩展。第11篇恢复正文链接新实战导览。
+- 从远端 31871bf 的干净 clone 在 Mac Darwin arm64/Python3.12.15 逐一路线执行：加法真实 tests exit1→0、c1..c4；HTTP 不读首次响应后同 key 200、变参409、1 Run、words=3、cursor2→3/4；子进程 kill 后原 Provider 1行、同执行ID、epoch1→2；两个真实本地账本故障退出71/72 均 pending、外部效果0/1，非幂等重试退出2保持1行；context/session/replay 14项、snapshot/path/log 5项、cluster nodes 4项、activation/DAG 8项通过，独立 inbox reopen pending1→materialize1→repeat0；memory/protocol/auth/model capability 41项、observation/capacity/restore 11项、external evidence 11项均通过。全套152个 examples 通过且 clone 无工作树更改（不读真实凭据、无真实厂商推理/费用/部署）。
+- 实际跨层接缝：干净 clone 原 `reference/smoke_sandbox_pool.py` 运行真实多文件固定测试1/4→4/4、报告 version2、旧 lease fenced。重跑 `test_real_execution_and_diff_import` 与 `test_head_conflict_and_import_transaction_rollback` 两项均通过，验证迟到未导入报告拒绝与回滚 head、历史 replay 保留当前 head。增强现有 smoke（已在 lifecycle-local job 中），打印并断言同一真实 assignment、resource/journal identity、提交与查询实际 operation/execution ID、CAS ref/manifest_id/payload_digest、exit、报告版本和摘要、导入后的权威 head；实际输出 H0 17781ea92f42…→H1 f706afc9afcb…，修复发布 H2 008654455e92…→H3 d8634aa6d25d…，失败v1/exit1、成功v2/exit0、历史重放不回退当前 head、新 Journal 与旧 lease 分离。此接缝是真实本机文件/SQLite/固定测试子进程，不是独立 HTTP/Memory fixture 已整合或安全 Sandbox。
+- 107页链接/registry/SVG、Pages base 构建及 rendered checks、diff 检查通过；Chrome 390/1280 真浏览器加载 walkthrough、实践目录，机制图解码无整页溢出。Mac 无 Docker，本轮未执行 PG/Docker 等真实集群 CI，已在实战章节精确映射 job；最终 PR CI 仍待。
+- S6 核心内容完成。下一阶段 S7：先整合六篇正式书籍目录/序言/导航、旧编号路径映射与术语/图号和相邻章节交叉链接，避免重复与把 V2 的原旧目录当新书目录；然后独立技术审读（检验全部核心正文的七条契约与代码图证据，不以 lint 代替），解决真实问题、从干净 checkout 重跑完整门禁、提交 PR 并等待全部 CI 通过。继续保留主分支与审批门禁。
