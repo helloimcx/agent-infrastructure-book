@@ -37,9 +37,9 @@ R1 是一个修复测试的任务。现在不再把它交给命令行，而是�
 
 request_key 并非 Tool Operation 的 operation_id；它只负责接受这一个 Run。操作本身的幂等问题将在 [Durable Execution](./durable-execution.md) 中处理。
 
-![图 3-6：丢失接受响应后的安全重试](/diagrams/v3-agent-acceptance.svg)
+![图 3-1：丢失接受响应后的安全重试](/diagrams/v3-agent-acceptance.svg)
 
-图 3-6：第一次 POST 已提交 Run，但客户端没有读取响应。重试只读取既有映射，不重新创建任务；改变参数则返回冲突。[查看原图](/diagrams/v3-agent-acceptance.svg)。
+图 3-1：第一次 POST 已提交 Run，但客户端没有读取响应。重试只读取既有映射，不重新创建任务；改变参数则返回冲突。[查看原图](/diagrams/v3-agent-acceptance.svg)。
 
 ### 2.1 过早回复有什么风险？
 

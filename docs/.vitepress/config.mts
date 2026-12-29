@@ -78,12 +78,12 @@ export default defineConfig({
               "link": "/handbook/02-agent-harness/loop"
             },
             {
-              "text": "2.2 上下文工程",
-              "link": "/handbook/02-agent-harness/context"
+              "text": "工具系统 · 执行契约",
+              "link": "/handbook/02-agent-harness/tools"
             },
             {
-              "text": "2.3 工具系统执行契约",
-              "link": "/handbook/02-agent-harness/tools"
+              "text": "上下文工程 · 有限历史投影",
+              "link": "/handbook/02-agent-harness/context"
             },
             {
               "text": "2.6 业界案例 · Anthropic Prompting Playbook",
@@ -104,28 +104,28 @@ export default defineConfig({
               "link": "/handbook/03-agent-runtime/"
             },
             {
-              "text": "专题 · Runtime 与 Sandbox 分离",
-              "link": "/handbook/03-agent-runtime/separation"
-            },
-            {
-              "text": "3.2 Runtime Pool",
-              "link": "/handbook/03-agent-runtime/pool"
-            },
-            {
-              "text": "专题 · Session 持久化与故障恢复",
-              "link": "/handbook/03-agent-runtime/session"
-            },
-            {
-              "text": "专题 · Agent Server",
+              "text": "Agent Server · 持久接受",
               "link": "/handbook/03-agent-runtime/agent-server"
             },
             {
-              "text": "专题 · Durable Execution",
+              "text": "Session · 历史树与单写者",
+              "link": "/handbook/03-agent-runtime/session"
+            },
+            {
+              "text": "Event Stream · 重连与连续游标",
+              "link": "/handbook/03-agent-runtime/event-stream"
+            },
+            {
+              "text": "Runtime Pool · 调度与接管",
+              "link": "/handbook/03-agent-runtime/pool"
+            },
+            {
+              "text": "Durable Execution · 外部副作用",
               "link": "/handbook/03-agent-runtime/durable-execution"
             },
             {
-              "text": "3.6 事件流与重连",
-              "link": "/handbook/03-agent-runtime/event-stream"
+              "text": "Runtime 与 Sandbox 分离",
+              "link": "/handbook/03-agent-runtime/separation"
             }
           ]
         },

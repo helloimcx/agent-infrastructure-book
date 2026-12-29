@@ -23,9 +23,9 @@
 3. Worker 在提交 result 之前退出。
 4. 本地 ledger 同样记录 O1=pending；外部服务却已完成。
 
-![图 3-5：两个不可由本地账本区分的执行历史](/diagrams/v3-indistinguishable-crashes.svg)
+![图 3-8：两个不可由本地账本区分的执行历史](/diagrams/v3-indistinguishable-crashes.svg)
 
-图 3-5：恢复程序只能读取左侧相同的本地状态，无法由 pending 推出右侧效果不存在。真实区别必须来自新的外部证据或外部契约。
+图 3-8：恢复程序只能读取左侧相同的本地状态，无法由 pending 推出右侧效果不存在。真实区别必须来自新的外部证据或外部契约。
 
 设恢复函数只接收本地持久状态 S。在 A、B 中 S 完全相同，因此它无法只根据 S 选择不同的行为。若它重发：
 

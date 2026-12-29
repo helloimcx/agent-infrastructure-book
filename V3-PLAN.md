@@ -18,8 +18,8 @@
 
 | 篇 | 核心问题 / 参考系统里程碑 | 主要覆盖现有路径 | 状态 |
 |---|---|---|---|
-| I Harness | 任务、消息、工具调用、非确定性、控制循环、预算 | 01-fundamentals/*、02-agent-harness/loop、tools、context | 待推进 |
-| II Runtime | 持久 Run/Session/Attempt、事件日志、SSE、领取消费、fencing、结果不确定 | 03-agent-runtime/*、07-state-and-memory/event-store | 待推进 |
+| I Harness | 任务、消息、工具调用、非确定性、控制循环、预算 | 01-fundamentals/*、02-agent-harness/loop、tools、context | 核心正文及本地实验完成；S7 总审待完成 |
+| II Runtime | 持久 Run/Session/Attempt、事件日志、SSE、领取消费、fencing、结果不确定 | 03-agent-runtime/*、07-state-and-memory/event-store | Runtime 六章已深化；Event Store 联合 S5 深化，S7 总审待完成 |
 | III Sandbox | 从 Linux 原语到隔离边界、生命周期、远程执行、Workspace 版本、快照与产物 | 04-agent-sandbox/*、05-execution-environment/* | 待推进 |
 | IV Cloud Agent | 多租户 Worker/资源准入、节点调度、按需唤醒、跨设备、编排与异步任务 | 06-cloud-agent/reference、always-on、activation、09-orchestration/scheduling | 待推进 |
 | V Memory & Security | 可重新查证的知识、记忆生命周期、协议、能力授权、凭据、租户隔离 | 07-state-and-memory/memory-pipeline、agent-memory、08-capabilities-and-protocols/gateways、10-security/* | 待推进 |
@@ -45,7 +45,7 @@
 
 - [x] S0 抽查当前正文、目录、reference 和已有门禁，确立目标。
 - [x] S1 保存计划、建立 V3 章节映射和编辑规范；完成两个样章贯穿最小循环与外部效果恢复、通过本地质量门禁。独立审读与最终 PR CI 仍需在 S7 完成。
-- [ ] S2 深入 Harness 与 Runtime，逐章按依赖顺序推进。
+- [x] S2 深入 Harness 与 Runtime，完成 01 基础导读、02 核心三章与 03 六章主线；Event Store 与多存储投影在 S5 处理，最终集成与独立审读待 S7。
 - [ ] S3 深入 Sandbox 和执行环境；具体隔离实验、Workspace 版本、快照和执行回收。
 - [ ] S4 深入分布式 Cloud Agent；沿同一 reference 合成平台，调度、公平、唤醒、跨设备。
 - [ ] S5 深入 Memory、协议与安全；权限/数据流、隔离、纠错、凭据代理。
@@ -84,3 +84,11 @@
 - 新增 `v3_session_history.py` 复用 SQLite RuntimeStore 事务：实际两个独立连接竞争只一方成功；回退 a1 后旧 revision 被拒，旧分支 [u1,a1,u2] 与新分支 [u1,a1,u3] 均可追溯。新增 `v3_replay_client.py`：收到 46 时 cursor 保持 40，权威追赶 41–46 后才推进，重复 46 不再应用。两个新增回归组各 4 项通过，全套 89 项 examples 通过；重跑实际 HTTP/SSE 提交和游标 2→3/4 及既有 server 7 项通过。Workspace 为合成引用，消费者非完整持久 UI；没有实际 LLM、远程 Workspace 恢复、跨实例消息总线或真实生产慢客户端压测。
 - 105 页链接/registry/SVG、Pages base 构建及渲染门禁通过；Chrome 390/1280 CSS 像素实际加载两章、图片解码、无整页横向溢出。
 - 下一批 S2d：补齐 pool、separation 现有深度正文与 R1 机制的衔接，真实 Worker/expiry/远程调用边界实验，统一第三篇阅读顺序和目录重复内容、图号与术语；完成 S2 后进入 Sandbox/Workspace。独立技术审读仍保留 S7。
+
+
+### S2d · 2026-12-29（北京时间）
+
+- 深入 `pool.md` 的权威 lease 判定谓词、实际旧 Worker 进程退出与进程尚活两种接管证据；深化 `separation.md` 的 Provider identity、稳定 operation/执行 ID、实际 Runtime进程退出后的查询式接管和迟到取消；新增真实实验时序 SVG。两章保留已有源码、容量公式及信任边界图，新增练习。
+- 新增 `v3_remote_takeover_demo.py`，实际旧进程在 Provider fixture 已持久化执行且本地尚无 execution_id 时 kill；另起子进程获得 epoch=2，查询原执行，若误调用 start 则显式退出失败。Provider 两次均 1 行、同一 execution ID、原 Task running/dispatching/epoch1/null → succeeded/completed/epoch2/sandbox-ok；新回归 1 项、既有真实进程 3 项和 remote 9 项通过，全套 90 项 examples 通过。两个 SQLite 文件与进程是真实的；逻辑时钟和只读 Provider 执行为 fixture，不证明真实云 Sandbox 网络或外部副作用保障。
+- 两篇正文导航按 Loop→Tool→Context，及 Server→Session→Event Stream→Pool→Durable Execution→Separation 重排侧栏，保留旧 URL/编号链接；Runtime 图号按阅读顺序统一 3-1 至 3-11，重复论述收纳至核心章节。105 页链接/SVG/registry、Pages base 构建和渲染检查通过；Chrome 390/1280 CSS 像素真实加载 pool、separation、durable-execution 三页及其图，无整页水平溢出。
+- S2 核心正文切片完成（尚非 V3 全书完成或生产平台已经组装）。下一批 S3a 深入 04-agent-sandbox/isolation.md 与 lifecycle.md：从实际进程/文件、Linux 隔离和资源身份出发，确认本机可执行环境与真实实验边界；其后快照、Workspace 版本、remote-execution 与产物。Event Store 的跨存储投影在 S5 联合其他状态/记忆章节完成。S7 统一审读、完整集成门禁和 PR。

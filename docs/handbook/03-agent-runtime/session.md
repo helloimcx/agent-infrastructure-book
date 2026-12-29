@@ -32,9 +32,9 @@ Run 不是一次 Attempt。用户从另一设备提交新的目标可能是 R2�
 
 u2 与 u3 是两个不同尝试。按 append 顺序向模型发送四条消息，会混淆两个方案。沿 parent 从指定 leaf u3 回溯，则模型历史为 u1、a1、u3；u2 仍然可审计。
 
-![图 3-7：相同 append log 中两条独立分支与 head revision](/diagrams/v3-session-head.svg)
+![图 3-2：相同 append log 中两条独立分支与 head revision](/diagrams/v3-session-head.svg)
 
-图 3-7：从 u2 回退到 a1 再形成 u3，不删除旧 entry。head 值重复时 revision 仍单调变化，旧观察无法提交。[查看原图](/diagrams/v3-session-head.svg)。
+图 3-2：从 u2 回退到 a1 再形成 u3，不删除旧 entry。head 值重复时 revision 仍单调变化，旧观察无法提交。[查看原图](/diagrams/v3-session-head.svg)。
 
 历史树中的节点可存放消息、模型变更、工具交互、摘要、标记等。模型适配器真正接收到的内容还必须遵守 [Context Engineering](../02-agent-harness/context.md) 的完整工具批次约束。树的路径只是原始历史，不一定是可直接发送的模型请求。
 

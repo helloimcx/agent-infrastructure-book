@@ -1,8 +1,8 @@
 # 3.2 Runtime Pool：多租户 Worker 的调度、租约与接管
 
-> 深化版 · 2026-12-22。架构、容量与公平调度为设计推演（L1）；PostgreSQL 官方文档为 L2，源码剖析固定到仓库提交 `937e9f3`（L3）。本地 SQLite 和 PostgreSQL 集成实验有各自的验证边界，不能代表生产吞吐。
+> V3 正文 · 在 2026-12-22 深化版上修订。本机实际进程接管实验为 L4；架构、容量与公平调度为设计推演（L1）；PostgreSQL 官方文档为 L2，源码剖析固定到仓库提交 `937e9f3`（L3）。本地 SQLite 和 PostgreSQL 集成实验有各自的验证边界，不能代表生产吞吐。
 
-最常见的误解是“一名用户需要一个 Agent 进程”。如果用户只偶尔提交任务，让每个身份永久占用计算资源，系统成本会随注册用户数增长，而不是实际活跃任务数。Runtime Pool 的目标是将任务身份与实际执行单元分离，同时保证每次运行的写入权有明确所有者。
+最常见的误解是“一名用户需要一个 Agent 进程”。如果用户只偶尔提交任务，让每个身份永久占用计算资源，系统成本会随注册用户数增长，而不是实际活跃任务数。Runtime Pool 的目标是将任务身份与实际执行单元分离，同时保证每次运行的写入权有明确所有者。此前 R1 的各个独立教学切片已验证[持久接受](./agent-server.md)、[版本化 Session](./session.md) 和[连续事件重放](./event-stream.md)；本章从任务规模和旧执行者复活的反例继续，解决谁有资格推进 Run。
 
 ## 1. Worker 到底是什么
 
@@ -21,7 +21,7 @@ Worker 是调度单位，不一定是操作系统进程。共享 Runtime 可同�
 
 ![多个租户共享 Runtime，但分别使用隔离执行环境；Session 与 Run 保存在控制面](/diagrams/runtime-pool-topology.svg)
 
-图 3-1：共享可信 Runtime 参考拓扑。两个进程只是示意；Worker 槽位不等于 OS 线程，Sandbox 不一定与 Run 一一对应。实线是请求或调用路径，数据库保存权威状态。 [查看原图](/diagrams/runtime-pool-topology.svg)
+图 3-4：共享可信 Runtime 参考拓扑。两个进程只是示意；Worker 槽位不等于 OS 线程，Sandbox 不一定与 Run 一一对应。实线是请求或调用路径，数据库保存权威状态。 [查看原图](/diagrams/runtime-pool-topology.svg)
 
 注意图中的四类身份：
 
@@ -62,6 +62,8 @@ claim 与执行不能包在一个数据库事务里。模型可能等待几十�
 ## 2. 调度器与执行器
 
 ![持久任务领取与接管](/diagrams/runtime-lease.svg)
+
+图 3-5：领取与接管的逻辑边界；运行资格由权威存储判定，不由本地线程是否仍在运行判定。
 
 控制面持久接受 Run 后创建可调度记录。Worker 可自行拉取，也可由调度器选择再推送；两种方式都必须以原子领取作为执行权的依据。消息队列仅用于唤醒或分发，不能独立决定 Run 的权威状态。
 
@@ -111,11 +113,23 @@ RETURNING lease_until;
 
 Lease 表示持有者在期限内拥有执行资格，Fencing token 是每次新领取时递增的世代。假设 A 获得 epoch=1，发生网络分区，租约过期后 B 获得 epoch=2。A 恢复后即使还在运行，也不能推进权威 Run 状态。
 
+将这个条件具体化：令权威行 r 的状态为 (state, worker, epoch, expiry)，提交者持有 L=(run_id,worker,epoch)，在取得权威写锁后读取当前时间 t。一次普通运行提交的必要条件是：
+
+```text
+r.id = L.run_id
+and r.state = running
+and r.worker = L.worker
+and r.epoch = L.epoch
+and t < r.expiry
+```
+
+每次成功领取增加 epoch，不复用旧值。expiry 到达时即使尚无接管者，也应拒绝已过期凭证；成功续租必须在有效期内通过同一条件。检查和写入需在同一个原子边界，避免检查完成后新 owner 接管再被旧 owner 覆写。不要将这个谓词作为跨外部服务的全局事务锁。
+
 同一个 Run 的 epoch 不能保护另一个 Run 修改同一 Session 或 Workspace。共享资源需要自己的版本条件、单写者租约或分支。向外部工具传递 fencing token 只有在下游真正校验并拒绝旧值时才有效。未参与协议的外部系统仍需要独立幂等或对账。
 
 ![A 的续租窗口过期，B 取得下一代 lease；远端结果需要独立对账](/diagrams/runtime-pool-fencing-timeline.svg)
 
-图 3-2：接管时序（设计推演）。在 t=18 的外部副作用与 t=30 的租约到期之间，远端可能早已执行，但本地没有回执。B 有当前写入权不等于有重新发送同一个操作的权利。 [查看原图](/diagrams/runtime-pool-fencing-timeline.svg)
+图 3-6：接管时序（设计推演）。在 t=18 的外部副作用与 t=30 的租约到期之间，远端可能早已执行，但本地没有回执。B 有当前写入权不等于有重新发送同一个操作的权利。 [查看原图](/diagrams/runtime-pool-fencing-timeline.svg)
 
 需要区分三个失败窗口：
 
@@ -149,7 +163,7 @@ Lease 表示持有者在期限内拥有执行资格，Fencing token 是每次新
 
 ![同一到达率下，任务在途数、模型并发和 Sandbox 并发是三个不同的资源量](/diagrams/runtime-pool-capacity.svg)
 
-图 3-3：Little 定律的示例估算（非实测）。假定稳定到达率 5 Run/s，停留时间使用长期平均值；模型与 Sandbox 可重叠占用，三行不能累加。 [查看原图](/diagrams/runtime-pool-capacity.svg)
+图 3-7：Little 定律的示例估算（非实测）。假定稳定到达率 5 Run/s，停留时间使用长期平均值；模型与 Sandbox 可重叠占用，三行不能累加。 [查看原图](/diagrams/runtime-pool-capacity.svg)
 
 如果模型供应商仅允许 80 个同时请求，在平均 20 秒模型占用和其他约束均不成为瓶颈的理想条件下，模型侧的稳态吞吐上界约为 4 Run/s，比 5 Run/s 的到达率低。积压近似以 1 Run/s 增长，增加本地 Worker 只会让更多任务等待模型槽。若平均 Sandbox 占用从 50 秒增加到 100 秒，保持 5 Run/s 则需要平均 500 个保留环境，而不要求翻倍模型并发。
 
@@ -189,6 +203,34 @@ python3.12 -m unittest discover -s examples -p 'test_persistent_runtime.py' -v
 
 另外一项测试通过两个线程、两个连接与 Barrier 制造同时领取，要求只能有一个获胜者。事件失败回滚测试注入 SQLite trigger，确保 failed commit 不会留下 succeeded 状态却没有相应事件。SQLite 使用 BEGIN IMMEDIATE 的写锁，因此这里只验证互斥和事务契约；PostgreSQL 的行级并发由工程实践章的独立数据库测试验证。
 该 SQLite 实验不实现 Session 级互斥或跨节点高可用。生产 PostgreSQL 的锁与时钟语义参考[SELECT](https://www.postgresql.org/docs/16/sql-select.html)和[时间函数](https://www.postgresql.org/docs/16/functions-datetime.html)。
+
+### 7.2 真进程退出与存活旧执行者是两种不同实验
+
+在 `examples/test_worker_process_recovery.py`（[固定基线](https://github.com/helloimcx/agent-infrastructure-book/blob/3a8cb5a3122838edf04aa14056c16f4e01f70da6/examples/test_worker_process_recovery.py)）中，子进程先持久写入 epoch=1 及 before_crash，再向父进程报告就绪。测试一实际 kill 子进程，从另一进程用注入时钟 110 领取同一 Run；测试二保留旧进程，等待接管完成后让它恢复并尝试提交 stale，必须收到 LostLease。测试三则通过真实 `agent_worker.py` CLI 读取现有数据库并完成纯计算任务。
+
+```bash
+python3.12 -m unittest discover -s examples -p 'test_worker_process_recovery.py' -v
+```
+
+本机 Python 3.12.15 实跑 3 项通过；前两个用例的持久事件序列：
+
+```text
+1  queued
+2  claimed        epoch=1
+3  before_crash   epoch=1
+4  claimed        epoch=2
+5  analysis_started
+6  succeeded      epoch=2
+```
+
+最终状态 succeeded、epoch=2、结果 words=3；旧执行者恢复不生成另一条成功事件。这里是真实本机进程而非线程模拟，租约时间是注入的，不代表生产 NTP/数据库时间、分布式故障检测延迟或多节点吞吐。也因为纯计算没有外部写入，才能在接管边界重新驱动计算。下一章 [Durable Execution](./durable-execution.md) 以及 [分离式远程执行的进程故障实验](./separation.md) 将说明为什么远端操作不能照此无条件重启。
+
+## 8. 练习
+
+1. 修改 lease 条件使 expiry==t 仍有效；运行现有过期测试，解释为什么两个领取世代可能同时认为自己有资格。
+2. 两个任务属于同一个 Session 但不同 Run，各有 epoch=1。设计用 head/revision 防止历史覆盖的联合提交协议。
+3. 将假设到达率从 5 提至 8 Run/s，保持模型占用 20 秒、额度 80。计算稳态积压速度，提出 admission 和限流，而不是仅增加 Worker。
+4. 为一次持续 10 分钟的工具操作设计等待与再领取边界。区分可释放的逻辑 slot、仍在运行的 Sandbox、待确认的外部 operation。
 
 进一步阅读：[Substrate Actor 与 Worker](../../projects/substrate.md)、[Agent Server](./agent-server.md)、[事件流与重连](./event-stream.md)。
 
