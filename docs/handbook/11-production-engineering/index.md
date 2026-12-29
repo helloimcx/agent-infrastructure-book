@@ -2,27 +2,14 @@
 
 能运行一个 Agent Demo 与能运营一个稳定平台之间存在很大差距。生产工程关注任务是否可靠完成、用户是否得到可解释的进展、系统能否在负载和故障下控制成本。本篇建立指标、评测、容量与发布方法。
 
-## 第二版深化章节
+## V3 阅读路线
 
 - [11.1 可观测性与 SLO](./observability.md)
 - [11.4 可靠性与成本](./reliability-cost.md)
 
 ## 11.1 可观测性：沿 Run 追踪
 
-一个用户任务经过 Gateway、Scheduler、Runtime、Model Gateway、Tool Gateway、Sandbox 与存储。应通过 trace_id、run_id、attempt_id、tool_call_id、execution_id 及 sandbox generation 建立跨层关联。日志记录事实，Trace 描述因果链，Metrics 用于聚合趋势。
-
-| 指标 | 说明 |
-|---|---|
-| Accept latency | 提交至持久接受 |
-| Queue age | 接受至首次领取或再次调度等待 |
-| First useful event | 用户首次收到实际进展 |
-| Model TTFT / duration | 模型首 token 与调用完成耗时 |
-| Sandbox ready / first exec | 环境就绪及首次命令实际可用 |
-| Run success rate | 按可验证任务验收定义 |
-| Recovery correctness | 故障后恢复正确且无未处理重复动作 |
-| Orphan resources | 无有效业务所有者的资源数量 |
-
-不能只统计平均值，应观察 p50/p95/p99 与失败分布。指标标签避免使用高基数的 run_id 或 user_id；具体身份关联放在 trace/log 中。对模型和工具事件进行脱敏，限制敏感日志访问。
+详见 [11.1 可观测性](./observability.md)：权威账本、遥测身份、一致快照、成熟 cohort 与可恢复故障归因。用户交付需要独立验收，Trace 和进程存活不是业务成功。
 
 ## 11.2 评测与软件回归是两套体系
 

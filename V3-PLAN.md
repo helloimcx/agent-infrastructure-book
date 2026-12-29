@@ -22,8 +22,8 @@
 | II Runtime | 持久 Run/Session/Attempt、事件日志、SSE、领取消费、fencing、结果不确定 | 03-agent-runtime/*、07-state-and-memory/event-store | Runtime 六章已深化；Event Store 联合 S5 深化，S7 总审待完成 |
 | III Sandbox | 从 Linux 原语到隔离边界、生命周期、远程执行、Workspace 版本、快照与产物 | 04-agent-sandbox/*、05-execution-environment/* | 核心正文完成；S7 总审与真实集成 CI 待完成 |
 | IV Cloud Agent | 多租户 Worker/资源准入、节点调度、按需唤醒、跨设备、编排与异步任务 | 06-cloud-agent/reference、always-on、activation、09-orchestration/scheduling | 核心正文完成；S5a 已补验两页浏览器，S7 总审与真实集成 CI 待完成 |
-| V Memory & Security | 可重新查证的知识、记忆生命周期、协议、能力授权、凭据、租户隔离 | 07-state-and-memory/memory-pipeline、agent-memory、08-capabilities-and-protocols/gateways、10-security/* | 核心正文完成；凭据页 Chrome 补验及 S7 总审、真实集成 CI 待完成 |
-| VI Production | 指标与成本、公平容量、评估、灾备、外部对账、生产演练 | 11-production-engineering/*、12-hands-on/* | 待推进 |
+| V Memory & Security | 可重新查证的知识、记忆生命周期、协议、能力授权、凭据、租户隔离 | 07-state-and-memory/memory-pipeline、agent-memory、08-capabilities-and-protocols/gateways、10-security/* | 核心正文完成；S6a 已补验凭据页 Chrome，S7 总审与真实集成 CI 待完成 |
+| VI Production | 指标与成本、公平容量、评估、灾备、外部对账、生产演练 | 11-production-engineering/*、12-hands-on/* | S6a 可观测性完成；可靠性/成本/评测与综合实战导读待推进 |
 
 旧章节中行业案例、专题实验、术语表和雷达保留现有路径；在六篇中作为适时的旁证或延伸阅读，不计核心机制章节完成度。第十二篇的 reference 集成路径迁到对应主书的动手入口，现有独立实验仍可直接访问。
 
@@ -178,3 +178,11 @@
 - 新增 `examples/v3_model_capability.py` / 10 项回归，测试先缺模块失败后实现通过。Cloud Linux 6.18.64 x86_64 / Python 3.12.16 实际 SQLite 文件与 loopback HTTP 合成 provider，客户端只持请求与一次性句柄、服务重读权威 goal，固定 test-model/合成 Key；错 worker/request、policy 轮换、输入改写、expiry、取消、旧 epoch 拒绝，并发两个独立连接仅一个 returned/一个 denied/上游1请求。事务提交前异常回滚 issued/pending，重试有效；消费后发出前异常及 provider 回执后记账前异常，实际上游0/1次，本地重开均 consumed/pending，禁止重放，确定同步调用退出后显式标 unknown，接管后新预留仍拒绝。正常用量 3+2=5。真实 provider 是本机 HTTP fixture，故障是异常注入不是进程 kill；已认证 Lease 参数、可信数据库、固定 first-model goal 与逻辑时钟为 fixture，不是远端认证协议/账单系统/实际厂商调用。只用合成凭据；SQLite 文件原始 Key、票据字节检查不是全系统安全证明。
 - 实跑 141 个 examples（包括既有 metered 8 项及新增10项），reference proxy contract 2 项（`PYTHONPATH=../examples python3 -m unittest -v test_model_proxy_contract`），106 页链接/SVG/registry、Pages base 构建及 rendered checks 通过。Mac mini 离线，Cloud Chromium wrapper 底层二进制仍缺失，本轮未做真实浏览器 390/1280 QA；Mac 恢复后补验 credentials/security index 两页。未执行真实 PG identity/Docker cell、OAuth、真实外部 Key 隔离或生产测试。
 - S5 核心正文完成，下一批 S6a 深入 `11-production-engineering/observability.md` 与指标/失败域，优先按权威事件、model request/usage/attempt/operation 等实际账本区分 SLI（业务完成、外部 receipt、延迟、容量与费用），用真实重复/乱序或部分失败验证。随后 reliability-cost 与 12 hands-on 的统一读者命令与真实跨层接缝；S7 总审、CI、PR 尚待。
+
+
+### S6a · 2026-12-29（北京时间）
+
+- 深入 `11-production-engineering/observability.md` 与索引：由真实 Run 1次受理、2次 claim、1次 terminal 与合成遥测3次 claim/0 terminal 的差异，推导多种业务身份、权威事件与遥测各自用途；只读一致快照、固定 gauge 枚举、归档后的 counter、跨 cell freshness；成熟 cohort 的截止 SLI/错误预算、延迟边界与 histogram 聚合/基数、告警到权限受限的对账证据。新增机制图，核对 OpenTelemetry 1.64.0 Tracing API、Prometheus 官方 histogram/instrumentation，固定 ops_observer/ops_metrics/observability_db 源码；明确最近 parked event age 不是首次停放时刻，未知枚举与指标不可达不能冒充0。本地 seq 无 timestamp，不伪造90秒 SLI、生产流量或延迟。
+- 新增 `examples/v3_observation.py` + 6项回归，先缺实现失败后通过。Mac Darwin arm64/Python3.12.15 复用 MeteredStore/RemoteStore 两个独立 SQLite fixture：真实旧 lease 到期接管、合成结果成功事务及已知5 token；重复 claim 与丢 terminal 的合成遥测列表得到3/0，权威1/2/1。真实 WAL 读事务内另一连接先结算再完成，旧读者仍为running/pending/0，新快照succeeded/known/5。失败 Run 保留5已报告 token；unknown 不代表已知零；未知枚举/错 mode 拒绝。另一个真实 RemoteStore 仅预留意图，接管停放/unknown/succeeded=1/1/0，Provider fixture 无执行行。合成 usage、逻辑时钟、模拟遥测传输；只读 metadata 不是完整端点认证或真实 Collector。
+- 实跑 147 个 examples、reference observability contract 2项（固定 labels 补零及 dashboard 对应查询；非实际 Prometheus/Grafana）、106 页链接/SVG/registry、Pages base 构建及 rendered checks，diff 检查通过。Mac 已恢复且工作树以 FETCH_HEAD ff-only 到 S5e 远端，保留既有未跟踪 package-lock。实跑 Chrome 390/1280，observability/production index 及 S5e credentials/security index 四页标题加载、三张内文图解码，无整页溢出，已补验 S5e；没有真实 PG/Docker、OTLP、告警投递、LLM、费用或生产规模。
+- S6 尚未完成。下一批 S6b 深入 `11-production-engineering/reliability-cost.md` 与评测/容量/预算/恢复边界；用确定 workload 或实际 reference 的资源与恢复接缝及可复验证据区分容量预测、真实资源计量、账单不确定性。随后 S6c 完成第12篇读者实际命令路线、从干净 clone 复跑跨层 SandboxPool publish/submit/execute/import，S7 全书结构/独立技术审读、完整 CI 与 PR。
