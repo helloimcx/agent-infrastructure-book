@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 512" role="img" aria-labelledby="t d">
+<title id="t">记忆索引版本与删除防复活</title><desc id="d">权威 v1 和索引 v1 同步，权威提交 v2 tombstone 后索引暂留 v1，检索回查权威返回空；索引接收 v2 后迟到 v1 被拒。</desc>
+<rect width="760" height="512" rx="16" fill="#f8fafc"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#475569"/></marker></defs>
+<g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,PingFang SC,sans-serif" text-anchor="middle" fill="#0f172a">
+<text x="380" y="38" font-size="27" font-weight="700">迟到索引消息不能复活记忆</text>
+<text x="195" y="75" font-size="22" font-weight="650">权威库 T1 / repo-A</text><text x="565" y="75" font-size="22" font-weight="650">派生搜索索引</text>
+<rect x="28" y="90" width="334" height="63" rx="9" fill="#dbeafe" stroke="#2563eb"/><text x="195" y="116" font-size="22">v1 · live</text><text x="195" y="141" font-size="18">Python 3.12 + source</text>
+<path d="M362 121H397" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<rect x="398" y="90" width="334" height="63" rx="9" fill="#fff" stroke="#64748b"/><text x="565" y="116" font-size="22">v1</text><text x="565" y="141" font-size="18">可召回 id + version</text>
+<path d="M195 153V179" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<rect x="28" y="185" width="334" height="72" rx="9" fill="#fee2e2" stroke="#dc2626"/><text x="195" y="211" font-size="22" font-weight="650">v2 · deleted</text><text x="195" y="240" font-size="18">tombstone + outbox 已提交</text>
+<rect x="398" y="185" width="334" height="72" rx="9" fill="#fff7ed" stroke="#ea580c"/><text x="565" y="211" font-size="22">仍是 v1</text><text x="565" y="240" font-size="18">异步更新尚未到达</text>
+<path d="M398 223H362" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<rect x="28" y="279" width="704" height="59" rx="9" fill="#fee2e2" stroke="#dc2626"/><text x="380" y="304" font-size="22" font-weight="650">读路径核对权威版本 / 状态</text><text x="380" y="327" font-size="18">v1 ≠ v2，候选不返回给模型</text>
+<path d="M380 338V362" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<rect x="28" y="368" width="334" height="65" rx="9" fill="#fff" stroke="#64748b"/><text x="195" y="394" font-size="22">迟到 v1</text><text x="195" y="419" font-size="18">旧消息再次投递</text>
+<path d="M362 400H398" stroke="#dc2626" stroke-dasharray="4 4" stroke-width="2.5"/><path d="M371 391L389 409M389 391L371 409" stroke="#dc2626" stroke-width="2.5"/>
+<rect x="398" y="368" width="334" height="65" rx="9" fill="#dcfce7" stroke="#16a34a"/><text x="565" y="394" font-size="22" font-weight="650">索引已接收 v2</text><text x="565" y="419" font-size="18">保留版本 fence，拒绝 v1</text>
+<text x="380" y="471" font-size="20" fill="#166534">在线不可见 ≠ 历史 payload / 备份物理清除</text>
+</g></svg>
