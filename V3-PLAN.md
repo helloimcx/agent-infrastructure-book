@@ -63,3 +63,10 @@
 - 同一 R1 教学任务：真实本地 Python unittest 先失败再通过；运行预算不足时不执行补丁。复用既有 Harness，模型为脚本。独立进程在本地 intent 提交后、provider 效果提交后、result 提交后退出；两个 SQLite 持久文件区分本地 pending 与真实效果。重试时持久幂等条件产生两次请求、一次效果；非幂等模式保持 pending；禁止事后更改 provider 契约。
 - 验证：Python 3.12.15 示例全套 73 项通过（新增 6 项），链接/registry/SVG 105 页通过，VitePress 1.6.4 build + rendered checks 通过；Chrome 真实加载 390 及 1280 CSS 像素宽度，两样章无整页水平溢出且 SVG 已加载，人工检查截图和两幅图。没有真 LLM、GitHub 外部写、分布式 provider/deadline/生产规模验证。
 - 下一批 S2 从 tools.md、context.md 与基础 01 目录的重复论述和 Runtime 的 agent-server/session/event-stream/pool 入手；以此样章深度为标准逐章节推进，不再扩写已完成的两个样章。独立技术审读、GitHub PR CI 在完整稿件阶段统一开展。
+
+### S2a · 2026-12-29（北京时间）
+
+- 深入 `02-agent-harness/tools.md` 与 `context.md`：从 R1 旧版本覆盖、重复 JSON 键与工具批次截断的反例推出参数绑定、CAS、调用身份、资源冲突及有限历史投影的正确性约束。压缩是有损派生视图，不能改写操作账本；新增两幅状态/数据流 SVG，删除篇章目录中的重复浅论述。
+- 已实跑 Python 3.12.15 全部 79 项 examples 测试（其中新增投影测试 6 项）、现有 registry 4 项单测及 binding 参数摘要实验（同语义等摘要、不同版本变摘要、重复键拒绝）。预算 8 的实际 输出保留 goal/note/latest，整组省略 a1/t1/t2；不完整与必需组超预算均拒绝。未实跑 PostgreSQL 竞争、真实供应商 tokenization/LLM 或权限边界；相关 PostgreSQL 断言引用固定版本，不冒充当地实测。
+- `npm run check` 验证 105 页，`PAGES_BASE=/agent-infrastructure-book/ npm run docs:build` 及构建检查通过；Chrome 390/1280 CSS 像素加载两章、图已解码、无整页水平溢出。最终独立审读、真实集成 CI 仍待 S7。
+- 下一批先整理 01-fundamentals 的基础问题、术语和演进路径，逐节重写 Runtime 的 agent-server/session/event-stream/pool，并与已完成的 durable-execution 对齐；S2 尚未完成。
