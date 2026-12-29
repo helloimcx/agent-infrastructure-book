@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 520" role="img" aria-labelledby="t d">
+<title id="t">流式工具批次提交与用量独立</title><desc id="d">两个工具交错分片，finish和usage先到，若终止帧正常接收则返回完整Reply并校验执行，否则拒绝且工具执行次数为零，usage仍可结算。</desc>
+<rect width="760" height="520" rx="16" fill="#f8fafc"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#475569"/></marker></defs>
+<g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,PingFang SC,sans-serif" text-anchor="middle" fill="#0f172a">
+<text x="380" y="37" font-size="26" font-weight="700">参数拼完也不等于可以执行</text>
+<rect x="28" y="62" width="340" height="72" rx="9" fill="#dbeafe" stroke="#2563eb"/><text x="198" y="89" font-size="22" font-weight="650">index 0 · c0</text><text x="198" y="117" font-size="19">片段拼成 {"text":"你 好"}</text>
+<rect x="392" y="62" width="340" height="72" rx="9" fill="#dbeafe" stroke="#2563eb"/><text x="562" y="89" font-size="22" font-weight="650">index 1 · c1</text><text x="562" y="117" font-size="19">片段拼成 {"text":"a b"}</text>
+<path d="M198 134V150H380M562 134V150H380V167" stroke="#475569" fill="none" stroke-width="2" marker-end="url(#a)"/>
+<rect x="28" y="174" width="704" height="66" rx="9" fill="#fff" stroke="#64748b"/><text x="380" y="199" font-size="22">finish_reason = tool_calls</text><text x="380" y="225" font-size="19">usage = 5（fixture），独立回调结算</text>
+<path d="M380 240V265" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<rect x="28" y="272" width="704" height="58" rx="9" fill="#fff" stroke="#64748b"/><text x="380" y="308" font-size="22" font-weight="650">收到约定的 [DONE] 终止帧？</text>
+<path d="M380 330V349H198V366" stroke="#475569" fill="none" stroke-width="2" marker-end="url(#a)"/><path d="M380 349H562V366" stroke="#475569" fill="none" stroke-width="2" marker-end="url(#a)"/>
+<text x="167" y="359" font-size="17" fill="#166534">是</text><text x="600" y="359" font-size="17" fill="#991b1b">否 · 断连</text>
+<rect x="28" y="373" width="340" height="86" rx="9" fill="#dcfce7" stroke="#16a34a"/><text x="198" y="401" font-size="22" font-weight="650" fill="#166534">完整 Reply</text><text x="198" y="426" font-size="19">全部 schema 验证成功</text><text x="198" y="448" font-size="19">2次纯计算</text>
+<rect x="392" y="373" width="340" height="86" rx="9" fill="#fee2e2" stroke="#dc2626"/><text x="562" y="401" font-size="22" font-weight="650" fill="#991b1b">拒绝回复</text><text x="562" y="426" font-size="19">0次工具执行</text><text x="562" y="448" font-size="19">已确认 usage 不抹掉</text>
+<text x="380" y="494" font-size="18" fill="#475569">生产 Runtime 还需持久提交意图及执行时授权</text>
+</g></svg>
