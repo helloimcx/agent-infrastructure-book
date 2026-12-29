@@ -208,5 +208,13 @@
 
 - 书籍入口、序言、README、首页、VitePress 侧栏与前后篇链接按 I–VI 六篇统一；Event Store 放入 Runtime，任务调度放入 Cloud Agent，授权先于凭据；案例、旧 12.x 参考实验与十二篇旧导航全部归附录。旧 URL、章号、图号未重命名；新增从各篇问题进入正文、下一篇依赖、旧编号映射和实际六站复验的导览。术语表校准 Run/Attempt/Activation、两种 CAS、不同世代、Receipt/Unknown 与恢复口径。
 - 独立技术审读基准 `500735eac477c029c3c28b2e0ee988e8fc306c5b`：逐篇阅读 I–VI 核心章、六站、关联实现与实验，检查七条编辑契约/反例推导/公式/安全与证据边界；在独立干净 clone (Darwin arm64, Python 3.12) 实跑 152 examples（22.670s）和选定 44 reference tests（1.354s）全部 OK，未修改被审版本。独立审读发现六类具体问题，本轮已更正：① workspace/remote-execution/scheduling/activation 四个可变分支源码引用固定到该完整 commit；② observability 中外部 request mapping 与所有受理 Run 不是同一量（内部子任务/inbox Run 无映射）；③ pool 的未知 allocation 不释放预约；④ durable-execution 的 absent 只在完整有效账本内允许推出未发送，不能用于旧备份；⑤ context 累计 token 公式明确请求前后两套索引及 n(n±1)/2；⑥ SQL 扫描工作量的假设改为每15秒 scrape，而非每秒。未以独立阅读代替生产认证，未运行真实 PG/Docker/云 LLM/负载；完整 PR CI 仍待。
-- 本轮通过 107 页 Markdown/registry/SVG 与 Pages base 构建。增加渲染后真实 HTML fragment 校验，解析每个页面 id 与 local anchor，844 条唯一（按每页链接去重）全通过；将一个不存在 anchor 注入生成的 HTML 后实际拒绝，恢复原始字节后通过。Chrome 390/1280 两端实际加载全书目录、序言、术语、Context、Pool、Event Store、Observability 七页，8 张正文图均解码且无整页横向溢出；侧栏六组和跨篇 next 链接实测符合阅读顺序（序言→overview、context→server、event-store→pool）。构建的 chunk size 警告仍存在，不作为测试失败。
+- 本轮通过 107 页 Markdown/registry/SVG 与 Pages base 构建。增加渲染后真实 HTML fragment 校验，解析每个页面 id 与 local anchor，844 条唯一（按每页链接去重）全通过；将一个不存在 anchor 注入生成的 HTML 后实际拒绝，恢复原始字节后通过。Chrome 390/1280 两端实际加载全书目录、序言、术语、Context、Pool、Event Store、Observability 七页，9 张正文图均解码且无整页横向溢出；侧栏六组和跨篇 next 链接实测符合阅读顺序（序言→overview、context→server、event-store→pool）。构建的 chunk size 警告仍存在，不作为测试失败。
 - S7 仍需最后从新 checkout 验证最终候选的全部本机门禁及真实 SandboxPool 接缝、PR CI。不得将当前独立审读通过和本地验证当成正式集成 CI 已通过。
+
+
+### S7c · 2026-12-30（北京时间）
+
+- 独立复核 `1e206dcded7d5706d30abc4a83a0c2c72fc90437`：六类审读问题均已修正，四处固定源码引用使用 git cat-file 证实目标存在；六篇依赖阅读顺序、旧映射和关键术语无阻塞问题。
+- 从该精确 commit 新建无工作树变更的独立 checkout：Python3.12.15 的 152 examples（22.564s）与 44 项选定 reference 回归（1.398s）全部 OK，另外 11 项 command registry 全部通过。真实 SandboxPool smoke 从 1/4→4/4，前后两次执行 ID 不同、报告绑定可查的真实 input_ref/manifest_id/payload_digest，导入 head 分别为 f706afc9afcb…/d8634aa6d25d…，历史 replay 保留当前 head，旧 lease fenced、新 Journal 身份验证通过。一次误用 scripts 下 unittest discover 无测试被发现（exit 5），随后运行实际 reference/test_command_registry.py 11 项成功；未将零测试当通过。
+- 新 checkout 完成 npm install、107 页链接/SVG/registry、Pages base build、844 条渲染 fragment 及 diff whitespace 检查；生成的未跟踪 package-lock 未提交。Mac 无 Docker，因此 PostgreSQL/Docker、真实集成以 PR CI 为准；未测试生产环境、真实模型或收费、真实安全认证。
+- 准备正式 PR，CI 结果与最终可合并性待查。主分支不得自行合并或发布。
