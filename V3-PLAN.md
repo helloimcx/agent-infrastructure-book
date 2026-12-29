@@ -108,3 +108,15 @@
 - 实跑 `reference/smoke_sandbox_pool.py`：1/4→4/4 passed，报告版本 2，旧租约 fenced；project runner 7 项、SandboxPool 15 项、快照新回归 1 项及 examples 全套 92 项通过。现有报告旧 head 拒绝、原子导入失败回滚、重复导入不推进 head，皆由实际 SQLite/文件和固定测试子进程验证；没有真实任意代码隔离。
 - 105 页链接/SVG/registry、Pages base 构建及 rendered checks 通过；Chrome 390/1280 CSS 像素加载两章，四张内文图全部解码，无整页水平溢出。
 - 下一批 S3c：workspace.md 与 remote-execution.md，进一步串联文件接口、真实受控 HTTP/日志游标、执行取消和实际结果；其后比较/导航和产物，完成 S3。预留 S6/S7 实际 S3/远端 CI 与全书审读。
+
+### S3c · 2026-12-29（北京时间）
+
+- 深入 `05-execution-environment/workspace.md` 与 `remote-execution.md`：从名字合法但实际链接越界、文件版本与操作账本的提交点、分层目录的删除标记与 copy-up 成本推导文件接口；从 HTTP 回执丢失、重启身份、取消 tombstone 与终态提前到达推导执行身份、独立日志字节流与 PTY 输入不宜重放。新增两幅机制图，延续 5-1…5-5 图号，调整执行环境导航及旧条目。复用固定 WorkspaceStore、ProjectRunner、ExecutionJournal、真实 Provider 接口；查阅 Linux 路径解析、OverlayFS、PTY 官方资料。
+- Mac mini 本轮离线，在 Cloud Linux 6.18.64 x86_64 / Python 3.12.16 的独立 clone 实际新增 `v3_workspace_path.py` 和 `v3_log_cursor.py`；各 2 项新回归先缺实现失败、实现后通过。前者使用合成临时目录，前缀通过但普通 open 读到 neighbor-fixture，逐级 fd 拒绝中间与末端链接，合法文件读 workspace-fixture，超限拒绝；不是一般文件系统隔离。后者合成字节帧 2→缺口保持2→收到终态仍不完整→4→8，成功恢复 A修复，冲突重叠、越界帧及不一致终止偏移拒绝；不是实际远程日志服务器。
+- 实跑既有 HTTP Provider 9 项（实际 HTTP 断连、独立进程 kill/restart、同 ID 找回、身份替换/旧 epoch 拒绝、TLS 测试证书），固定执行器 6 项（退出 1→0、版本绑定、取消 tombstone 与未知恢复），registry 4 项，examples 全套 92 项均通过。重跑真实 SandboxPool smoke 1/4→4/4、版本 2 报告及旧 lease fenced；实践接缝 `test_head_conflict_and_import_transaction_rollback` 1 项通过：旧输入报告不能推进后来 head，导入记录故障使事务整体回滚。工作目录、SQLite 与子进程是真实的，未执行真实云供应商、任意 shell/PTY、实际 Linux OverlayFS 挂载、PostgreSQL 或 Docker。
+- 105 页链接/registry/SVG，Pages base 构建、rendered checks、diff whitespace 检查通过。Cloud Chromium wrapper 的底层二进制缺失，Playwright 官方下载源 403；本轮没有完成 390/1280 真浏览器检查。S3d 在 Mac mini 恢复后补验 workspace、workspace-versions、remote-execution 三页及新图，S7 再统一审读。两组新回归接入 lifecycle-local CI（尚未执行 PR CI）。
+- S3 未完成：下一批 S3d 比较与选型、产物/环境迁移、目录与浏览器补验；不能将已有有界文本 runner 误写成通用 Sandbox。然后进入 S4。
+
+### S6/S7 补充验收：读者亲手走完系统演进，而非把多个 fixture 冒充同一个实例
+
+在最终阅读导览增加一张从干净 clone 开始的实际可执行路线表：每步列命令、前置输入、可观察结果、下一步真正携带的身份/版本/产物，以及需要重新 seed 的独立 fixture。S1 math 循环、外部发布 SQLite 账本、Runtime words=3 和远端 Provider fixture 现阶段只是共享教学问题与契约，不能把不同 SQLite 文件或合成任务说成已经端到端接通。至少保留并验收一个真实跨层接缝：SandboxPool 的 publish_head → submit_head → 实际执行 → import_execution_report，当前 Workspace report 与输入 ref/执行身份绑定；先将 head 推进，旧 report 必须被拒，且失败导入事务不改变权威 head。复用既有 `smoke_sandbox_pool.py` 与 `test_head_conflict_and_import_transaction_rollback`（S3c已实跑），在 S6/S7 以读者命令从新 clone 复演，并逐步对照各章机制，不另建一个框架。

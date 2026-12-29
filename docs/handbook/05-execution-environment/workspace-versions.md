@@ -30,7 +30,7 @@ Manifest ID 由有序的 path/version/sha256 元数据求摘要。紧凑的内�
 
 ![Workspace 并行分支](/diagrams/workspace-versions.svg)
 
-图 5-1：两个任务基于同一个旧版本构造候选，只有允许条件发布的候选先成为新 head；另一个需要重新分析或合并。
+图 5-2：两个任务基于同一个旧版本构造候选，只有允许条件发布的候选先成为新 head；另一个需要重新分析或合并。
 
 最保守的正确契约是全 snapshot compare-and-swap：
 
@@ -78,9 +78,9 @@ if base["manifest_id"] != current["manifest_id"]:
 4. 查询原 Journal 的完成结果，核对 input digest、manifest_id、suite、exit code 及允许的 artifact 路径。
 5. 生成新 manifest，检查所有权后，在同一 SQLite 事务中更新 head 及 import ledger。
 
-![图 5-2：报告绑定输入版本，导入结果不覆盖后来的 head](/diagrams/v3-workspace-report.svg)
+![图 5-3：报告绑定输入版本，导入结果不覆盖后来的 head](/diagrams/v3-workspace-report.svg)
 
-图 5-2：V1 测试结果可证实 V1，但不能证明 V2；新的报告仅在执行输入还是当前 head 时可提交。重复导入仅返回原提交记录。[查看原图](/diagrams/v3-workspace-report.svg)。
+图 5-3：V1 测试结果可证实 V1，但不能证明 V2；新的报告仅在执行输入还是当前 head 时可提交。重复导入仅返回原提交记录。[查看原图](/diagrams/v3-workspace-report.svg)。
 
 一个已经导入的报告仍引用执行输入 manifest_id，并非包含该报告之后生成的新 manifest_id。UI 必须能通过此引用追溯实际运行的版本，而不是把当前头（含报告）和测试输入错误地当作同一个不可变对象。
 

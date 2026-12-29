@@ -164,7 +164,7 @@ export default defineConfig({
               "link": "/handbook/05-execution-environment/"
             },
             {
-              "text": "专题 · Workspace 与分层文件系统",
+              "text": "5.1 Workspace：名字、文件接口与共享文件树",
               "link": "/handbook/05-execution-environment/workspace"
             },
             {
@@ -172,7 +172,7 @@ export default defineConfig({
               "link": "/handbook/05-execution-environment/workspace-versions"
             },
             {
-              "text": "5.3 远程执行与 PTY",
+              "text": "5.3 远程执行、取消与日志游标",
               "link": "/handbook/05-execution-environment/remote-execution"
             }
           ]
