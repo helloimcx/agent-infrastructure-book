@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 540" role="img" aria-labelledby="t d">
+<title id="t">撤回与受理的事务顺序</title><desc id="d">用户批准 O1, policy g1。两条路径：先撤回至g2则拒绝无记录；先受理则原子消费批准写 admitted，随后撤回只阻止新增操作，记录保留。</desc>
+<rect width="760" height="540" rx="16" fill="#f8fafc"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#475569"/></marker></defs>
+<g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,PingFang SC,sans-serif" text-anchor="middle" fill="#0f172a">
+<text x="380" y="37" font-size="27" font-weight="700">撤回与受理：谁先提交？</text>
+<rect x="28" y="63" width="704" height="70" rx="9" fill="#dbeafe" stroke="#2563eb"/>
+<text x="380" y="90" font-size="22" font-weight="650">批准 A1 · O1 · policy g1</text>
+<text x="380" y="117" font-size="19">scope + 参数摘要 + 到期时间；尚未消费</text>
+<path d="M380 133V153H198V175M380 153H562V175" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<rect x="28" y="182" width="340" height="65" rx="9" fill="#fee2e2" stroke="#dc2626"/>
+<text x="198" y="208" font-size="22" font-weight="650">先撤回</text><text x="198" y="233" font-size="19">policy g2 · deny 已提交</text>
+<rect x="392" y="182" width="340" height="65" rx="9" fill="#dcfce7" stroke="#16a34a"/>
+<text x="562" y="208" font-size="22" font-weight="650">先 admission</text><text x="562" y="233" font-size="19">policy g1、有效 lease、批准匹配</text>
+<path d="M198 247V269M562 247V269" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<rect x="28" y="276" width="340" height="82" rx="9" fill="#fff" stroke="#64748b"/>
+<text x="198" y="304" font-size="21">迟到的 admission 核验</text><text x="198" y="330" font-size="19" fill="#991b1b">g1 ≠ g2，拒绝消费</text><text x="198" y="350" font-size="17">不产生新意图</text>
+<rect x="392" y="276" width="340" height="82" rx="9" fill="#fff" stroke="#64748b"/>
+<text x="562" y="304" font-size="21">原子消费 + 写入意图</text><text x="562" y="330" font-size="19">O1 admitted 已提交</text><text x="562" y="350" font-size="17">随后 policy g2 · deny</text>
+<path d="M198 358V383M562 358V383" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<rect x="28" y="390" width="340" height="76" rx="9" fill="#fee2e2" stroke="#dc2626"/>
+<text x="198" y="418" font-size="22" font-weight="650" fill="#991b1b">ledger 空</text><text x="198" y="445" font-size="19">新授权须重新批准</text>
+<rect x="392" y="390" width="340" height="76" rx="9" fill="#dcfce7" stroke="#16a34a"/>
+<text x="562" y="418" font-size="22" font-weight="650" fill="#166534">保留 O1 admitted</text><text x="562" y="445" font-size="19">禁止再受理或盲重发</text>
+<text x="380" y="509" font-size="19" fill="#475569">本地 admission 不是外部效果 receipt；须另行对账</text>
+</g></svg>
