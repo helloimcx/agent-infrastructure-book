@@ -30,10 +30,11 @@ OpenTelemetry 的 [Tracing API](https://opentelemetry.io/docs/specs/otel/trace/a
 
 ## 2. 指标应由状态契约决定
 
-先对照一个未归档且所有请求映射均保留的 cell：
+先对照一个未归档、当前观测范围完整的 cell；接受 Run 的数量与外部请求映射数是不同的量：
 
 ```text
-accepted = count(request_mapping)
+accepted = count(runs)                       # 当前完整范围内成功受理的 Run
+external_requests = count(request_mapping)   # 外部入口映射，非内部子 Run
 runs_by_state(s) = count(runs where state=s)
 sum_s runs_by_state(s) == accepted
 attempts = count(committed claim events)      # 事件保留完整时
@@ -41,13 +42,15 @@ reported_tokens = sum(known model usage.total_tokens)
 unknown_requests = count(model usage where state=unknown)
 ```
 
-每个状态按固定枚举输出，已知状态为空时输出0；出现新状态时应识别版本不匹配，不能用零掩盖。如果过期 Run 与事件采用不同归档策略，须保留历史累加投影或限定查询范围，以上第一、二个计数的等式也要在一致的 scope 上成立。归档后的快照数量不能直接实现全历史计数器。
+只有在每个 Run 恰有一个受理请求映射、映射和 Run 同范围保留的入口（例如第二篇的 HTTP fixture），external_requests 才等于 accepted；[持久委派](../09-orchestration/scheduling.md)和[事件激活](../06-cloud-agent/activation.md)也可产生内部 Run，没有该外部映射。全历史接受量以受理事件或独立持久计数为准。
+
+每个状态按固定枚举输出，已知状态为空时输出0；出现新状态时应识别版本不匹配，不能用零掩盖。如果过期 Run 与事件采用不同归档策略，须保留历史累加投影或限定查询范围，按状态求和与 accepted 的等式也要在一致的 scope 上成立。归档后的快照数量不能直接实现全历史计数器。
 
 不同查询语义不可混用：
 
 | 指标示例 | 类型、单位 | 起止事实或用途 |
 |---|---|---|
-| accepted_total | 持久单调 Counter / 次 | 成功接受映射的次数，不含重试 |
+| accepted_total | 持久单调 Counter / 次 | 成功受理 Run 的次数，含内部受理、不含同一 Run 重试 |
 | runs{state} | Gauge / 个 | 当前某状态数，可以增减 |
 | model_requests{state} | Gauge / 个 | pending、known、unknown，不等同 HTTP 成功数 |
 | oldest_queue_age_seconds | Gauge / 秒 | 待调度 Run 最早可运行至今；不以平均值掩盖饿死 |
@@ -72,7 +75,7 @@ COMMIT
 
 PostgreSQL 默认 Read Committed 的多条 SELECT 可能看到不同提交版本；reference 用 REPEATABLE READ READ ONLY。SQLite 测试采用只读连接、BEGIN 和 WAL 模式，让写连接在第一次查询后实际提交，再验证读者仍看见原 snapshot。跨 cell/Provider 没有这样的单库事务；各快照附带时间/版本/来源和 freshness，保持未知状态，不能把各自最新读数佯装成全局原子时刻。
 
-若每秒执行全表 GROUP BY，假设保留1000万行，每15秒 scrape 一次、6个独立 query，逻辑行访问量约为每分钟2.4亿行（假设每个查询都扫全表，无索引/裁剪，非实测）。生产可增加按事件增量的聚合表、时间分区、只读副本，成本是投影传播延迟与额外写入；查询读取 checkpoint/version、lag 与 rebuild 状态。不让观测压力拖垮接单事务。
+若每次 scrape 执行全表 GROUP BY，假设保留1000万行，每15秒 scrape 一次、6个独立 query，逻辑行访问量约为每分钟2.4亿行（假设每个查询都扫全表，无索引/裁剪，非实测）。生产可增加按事件增量的聚合表、时间分区、只读副本，成本是投影传播延迟与额外写入；查询读取 checkpoint/version、lag 与 rebuild 状态。不让观测压力拖垮接单事务。
 
 ## 3. 用户体验的 SLI：成熟 cohort 而非完成样本
 

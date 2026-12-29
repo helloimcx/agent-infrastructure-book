@@ -40,7 +40,7 @@ run(source_event_ref, run_id, state, worker_epoch)
 
 ## 3. 本地实际实验：丢掉通知、重开数据库
 
-复用 [RuntimeStore](https://github.com/helloimcx/agent-infrastructure-book/blob/3a8cb5a3122838edf04aa14056c16f4e01f70da6/examples/persistent_runtime.py) 的真实 SQLite transaction、Run 领取及 event log；新增 [v3_activation.py](https://github.com/helloimcx/agent-infrastructure-book/blob/book/v3-system-textbook/examples/v3_activation.py) 的 InboxStore。实验已经建立可信的合成 scope，不涉及真实身份鉴权；payload 是固定 fixture。
+复用 [RuntimeStore](https://github.com/helloimcx/agent-infrastructure-book/blob/3a8cb5a3122838edf04aa14056c16f4e01f70da6/examples/persistent_runtime.py) 的真实 SQLite transaction、Run 领取及 event log；新增 [v3_activation.py](https://github.com/helloimcx/agent-infrastructure-book/blob/500735eac477c029c3c28b2e0ee988e8fc306c5b/examples/v3_activation.py) 的 InboxStore。实验已经建立可信的合成 scope，不涉及真实身份鉴权；payload 是固定 fixture。
 
 ```python
 with self.transaction():

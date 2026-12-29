@@ -55,7 +55,7 @@ COMMIT
 
 ## 3. 真实 SQLite 实验：通知故意不发送
 
-本章新增 [v3_dag_wait.py](https://github.com/helloimcx/agent-infrastructure-book/blob/book/v3-system-textbook/examples/v3_dag_wait.py)。它只建 parent/child 两行及一个固定 slot，不构造另一套完整 DAG 引擎。使用真实 SQLite BEGIN IMMEDIATE 串行化 claim；park 在同一事务插入 child 和将 parent 置 waiting_child；一次 child terminal 提交后就关闭原连接，不发送任何通知：
+本章新增 [v3_dag_wait.py](https://github.com/helloimcx/agent-infrastructure-book/blob/500735eac477c029c3c28b2e0ee988e8fc306c5b/examples/v3_dag_wait.py)。它只建 parent/child 两行及一个固定 slot，不构造另一套完整 DAG 引擎。使用真实 SQLite BEGIN IMMEDIATE 串行化 claim；park 在同一事务插入 child 和将 parent 置 waiting_child；一次 child terminal 提交后就关闭原连接，不发送任何通知：
 
 ```bash
 python3 examples/v3_dag_wait.py

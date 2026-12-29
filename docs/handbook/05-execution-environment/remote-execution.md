@@ -129,7 +129,7 @@ advanced 8
 complete: True text: A修复
 ```
 
-2 项回归通过（重叠内容冲突、错误 terminal offset 以及越界帧均拒绝）。核心实现 [v3_log_cursor.py](https://github.com/helloimcx/agent-infrastructure-book/blob/book/v3-system-textbook/reference/v3_log_cursor.py) 只保留一个有界前缀：
+2 项回归通过（重叠内容冲突、错误 terminal offset 以及越界帧均拒绝）。核心实现 [v3_log_cursor.py](https://github.com/helloimcx/agent-infrastructure-book/blob/500735eac477c029c3c28b2e0ee988e8fc306c5b/reference/v3_log_cursor.py) 只保留一个有界前缀：
 
 ```python
 if offset > self.offset:

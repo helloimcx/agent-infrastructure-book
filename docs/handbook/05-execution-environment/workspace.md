@@ -39,7 +39,7 @@
 
 路径语法是第一道约束，例如拒绝绝对路径、空段、`..` 和平台相关分隔符。但即使 path 每一段都合法，内核仍会解析符号链接。在校验后再 open 也存在竞态：另一执行者可以在两次操作之间更换目录项（TOCTOU）。只对最后一段加 `O_NOFOLLOW` 同样不够，中间目录就可能是链接。
 
-[实验源码](https://github.com/helloimcx/agent-infrastructure-book/blob/book/v3-system-textbook/reference/v3_workspace_path.py) 用可信、稳定根目录的描述符逐级读取，注意每级都需要确保目录且不跟随链接：
+[实验源码](https://github.com/helloimcx/agent-infrastructure-book/blob/500735eac477c029c3c28b2e0ee988e8fc306c5b/reference/v3_workspace_path.py) 用可信、稳定根目录的描述符逐级读取，注意每级都需要确保目录且不跟随链接：
 
 ```python
 flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
