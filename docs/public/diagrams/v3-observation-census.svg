@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 570" role="img" aria-labelledby="t d">
+<title id="t">一个 Run 的权威事实和遥测</title><desc id="d">接受一次，领取两次，成功一次；遥测采集重复 A claim，丢了完成。SQLite 权威只读快照见旧的 running pending 或新的 succeeded known。</desc>
+<rect width="760" height="570" rx="16" fill="#f8fafc"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#475569"/></marker></defs>
+<g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,PingFang SC,sans-serif" text-anchor="middle" fill="#0f172a">
+<text x="380" y="36" font-size="26" font-weight="700">权威记录 ≠ 遥测样本</text>
+<rect x="25" y="60" width="710" height="125" rx="10" fill="#dbeafe" stroke="#2563eb"/>
+<text x="380" y="88" font-size="21" font-weight="650">Run R1 · 权威事件及独立用量账本</text>
+<text x="110" y="130" font-size="19">accepted</text><text x="288" y="130" font-size="19">claim A(e1)</text><text x="475" y="130" font-size="19">claim B(e2)</text><text x="650" y="130" font-size="19">succeeded</text>
+<path d="M165 124H221M350 124H410M540 124H583" stroke="#475569" marker-end="url(#a)" stroke-width="2"/>
+<text x="380" y="164" font-size="18">模型用量 known: 5 · 业务 Run: 1</text>
+<path d="M195 185V218M565 185V218" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<rect x="25" y="225" width="345" height="117" rx="9" fill="#dcfce7" stroke="#16a34a"/>
+<text x="198" y="253" font-size="22" font-weight="650">权威一致快照</text>
+<text x="198" y="286" font-size="19">接受 1 · 领取 2 · 成功 1</text>
+<text x="198" y="317" font-size="17">用量已报告 5</text>
+<rect x="390" y="225" width="345" height="117" rx="9" fill="#fee2e2" stroke="#dc2626"/>
+<text x="562" y="253" font-size="22" font-weight="650">遥测传输</text>
+<text x="562" y="284" font-size="19">A、A、B · 终态缺失</text>
+<text x="562" y="317" font-size="17">领取样本 3 · 完成样本 0</text>
+<rect x="25" y="367" width="710" height="179" rx="10" fill="#fff" stroke="#64748b"/>
+<text x="380" y="396" font-size="21" font-weight="650">另一个独立 WAL 实验：同一读快照</text>
+<rect x="42" y="415" width="312" height="79" rx="7" fill="#f1f5f9" stroke="#64748b"/>
+<text x="198" y="444" font-size="18">读者已打开 snapshot</text><text x="198" y="475" font-size="17">running · pending · 0</text>
+<rect x="406" y="415" width="312" height="79" rx="7" fill="#dcfce7" stroke="#16a34a"/>
+<text x="562" y="444" font-size="18">下一次读事务</text><text x="562" y="475" font-size="17">succeeded · known · 5</text>
+<path d="M354 453H399" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<text x="380" y="524" font-size="17" fill="#475569">中间写连接实际提交，旧读者不混入新值</text>
+</g></svg>

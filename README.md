@@ -28,10 +28,10 @@ npm run docs:build
 ## 从哪里读
 
 - 想理解组件边界：从 [Harness、Runtime 与 Sandbox](docs/handbook/01-fundamentals/boundaries.md) 开始。
-- 想在本机动手：走[第十二篇的四站路线](docs/handbook/12-hands-on/index.md)，第一站不要求云账号。
+- 想在本机动手：走[V3 综合实战六站](docs/handbook/12-hands-on/v3-walkthrough.md)，明确实际身份传递和独立实验，第一站不要求云账号。
 - 想做技术选型：从[项目研究](docs/projects/index.md)进入，各页区分官方资料、源码和实验记录。
 
-全书十二篇已有第一版正文；持续新增工程实验与业界案例。通过本地或 CI 验证的参考工程不等于已完成生产验证，证据边界见各章。维护规则见 [AGENTS.md](AGENTS.md)、[CONTRIBUTING.md](CONTRIBUTING.md) 与 [ROADMAP.md](ROADMAP.md)。
+主书按 [V3 六篇](docs/handbook/index.md)组织：Harness、Runtime、Sandbox、Cloud Agent、Memory & Security、Production；原十二篇的 URL、参考工程编号、案例和实验仍保留。核心章节及本机复验已重构，独立技术审读与集成门禁见 [V3 计划](V3-PLAN.md)。通过本地或 CI 验证的参考工程不等于已完成生产验证，证据边界见各章。维护规则见 [AGENTS.md](AGENTS.md)、[CONTRIBUTING.md](CONTRIBUTING.md) 与 [ROADMAP.md](ROADMAP.md)。
 
 ## GitHub Pages
 

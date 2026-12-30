@@ -1,6 +1,6 @@
 # Runtime 与 Sandbox 分离：跨信任域的工具执行
 
-> 深化版 · 2026-12-22。以下是参考架构和安全、故障模型推演（L1），不是任何闭源 Agent 平台内部拓扑。官方案例与固定源码见文末（L2/L3）；本地参考工程仅验证其明确限定的协议与工作负载。
+> V3 正文 · 在 2026-12-22 深化版上修订。新增 L4 本机真实 Runtime 进程 kill 与独立 Provider fixture 持久查询；以下是参考架构和安全、故障模型推演（L1），不是任何闭源 Agent 平台内部拓扑。官方案例与固定源码见文末（L2/L3）；本地参考工程仅验证其明确限定的协议与工作负载。
 
 用户在手机给云端 Agent 发出修复仓库的指令：模型读取代码、改文件、启动测试、等待结果。如果模型本身运行在远端 Sandbox 里，一个租户上传的仓库脚本与模型密钥是否可能处于同一个信任域？如果 Agent Runtime 在集群里共享、Sandbox 由第三方提供，如何可靠取消、接管与接收执行结果？这两个问题决定了架构的信任边界与故障模型。
 
@@ -8,7 +8,7 @@
 
 ![运行时部署模式](/diagrams/runtime.svg)
 
-图 3-4：内置式与分离式。共享 Runtime Pool 是后者的规模化变体，不能把逻辑 Worker 当作新的安全隔离边界。
+图 3-9：内置式与分离式。共享 Runtime Pool 是后者的规模化变体，不能把逻辑 Worker 当作新的安全隔离边界。
 
 | 维度 | Agent 内置于 Sandbox | Runtime 与 Sandbox 分离 |
 |---|---|---|
@@ -27,7 +27,7 @@
 
 ![分离式架构：模型密钥与 Run 状态位于可信侧，Sandbox 只看受限命令与 Workspace](/diagrams/runtime-sandbox-trust.svg)
 
-图 3-5：分离式参考数据路径。模型看到为任务构造的输入和经授权的工具结果，第三方执行面仍能看到被交给它的命令、文件或执行环境。模型代理、Sandbox 管理者、用户代码属于不同威胁主体；不能由分离推导出第三方永远看不到敏感数据。 [查看原图](/diagrams/runtime-sandbox-trust.svg)
+图 3-10：分离式参考数据路径。模型看到为任务构造的输入和经授权的工具结果，第三方执行面仍能看到被交给它的命令、文件或执行环境。模型代理、Sandbox 管理者、用户代码属于不同威胁主体；不能由分离推导出第三方永远看不到敏感数据。 [查看原图](/diagrams/runtime-sandbox-trust.svg)
 
 ## 2. RPC 不能只是远程 shell
 
@@ -74,7 +74,62 @@ Session 可存活数月，Worker lease 可能只有数十秒，Sandbox 则按任
 
 永久保存 Sandbox 会造成闲置资源堆积；激进销毁又可能导致异步操作、未下载制品或回执丢失。应分别维护 Run ledger、资源预约、资源状态与回收策略，并将孤儿环境纳入独立巡检，而不是让一个 Run 状态字段隐式代表全部资源。
 
-## 4. 参考工程与落地路线
+## 4. 从纯计算接管到跨执行域接管：真实进程故障实验
+
+前两章通过纯计算 Worker 的实际进程退出验证了 epoch，也用本地操作账本解释了未知回执。现在把两个问题连接起来：仍以 R1 为逻辑任务，但把长工具操作简化为固定的只读 probe。一个接管者必须从独立 Provider 的记录得到实际 execution_id，而不是重新创建执行。
+
+本书的 [RemoteStore 和 FixtureProvider（固定基线）](https://github.com/helloimcx/agent-infrastructure-book/blob/3a8cb5a3122838edf04aa14056c16f4e01f70da6/examples/remote_agent.py) 将任务、操作 intent 与执行者分配保存在 run.db，将 Provider identity、operation ID 对应 execution ID 与状态保存在 provider.db。后一份数据库是模拟 Provider 的独立权威记录，不是网络服务或真实云 Sandbox。
+
+`step` 在可信本地事务提交 operation intent 后，再决定远端动作。源码节选：
+
+```python
+if state=="cancel_requested":
+    obs=provider.cancel(oid,digest)
+elif fresh:
+    obs=provider.start(oid,digest)
+    after_dispatch()
+else:
+    # Never replay start just because a lookup returned no result.
+    obs=provider.lookup(oid)
+```
+
+新 Worker 看到持久 intent 时 fresh=False。即便无法查询到结果，也不能将其改成新调用。record 只在当前 lease 合法、execution 身份不冲突时保存观察值；没有可靠观察则停放为 needs_reconciliation。这个协议还有两个必须独立成立的条件：Provider identity 一致；Provider 查询返回的状态与真正执行相关联。换成不同实例的数据不能当作原操作证据。
+
+![图 3-11：两个 SQLite 文件、两次真实进程激活、一个 Provider execution](/diagrams/v3-remote-takeover.svg)
+
+图 3-11：本机实验的真实故障边界；逻辑时钟从 100 跳至 110，旧 Runtime 子进程被 kill，Provider fixture 记录并未删除。接管者读取原执行，不重新发出 start。[查看原图](/diagrams/v3-remote-takeover.svg)。
+
+运行：
+
+```bash
+python3.12 examples/v3_remote_takeover_demo.py
+python3.12 -m unittest discover -s examples -p 'test_v3_remote_takeover_demo.py' -v
+python3.12 -m unittest discover -s examples -p 'test_remote_agent.py' -v
+```
+
+新增脚本使用实际两个 Python 子进程和两个临时 SQLite 文件。在 provider.start 已提交而本地 record 尚未执行时子进程报告就绪，父进程实际 kill，使用注入时钟让原 lease 到期。另一个进程查询并提交结果。接管进程使用只允许查询的 fixture 子类；若误调用 start，则子进程以失败退出（防止仅凭唯一行数误把幂等重发当成没有重发）。Python 3.12.15 实际输出：
+
+```json
+{
+  "old_process_killed": true,
+  "before_takeover": ["running", "dispatching", 1, null],
+  "provider_rows_before": 1,
+  "after_takeover": ["succeeded", "completed", 2, "sandbox-ok"],
+  "provider_rows_after": 1,
+  "same_execution": true,
+  "events": [
+    [1, "queued", 0], [2, "remote_claimed", 1],
+    [3, "remote_intent", 1], [4, "remote_claimed", 2],
+    [5, "remote_completed", 2]
+  ]
+}
+```
+
+关键不是 succeeded 字样，而是两次观察都有恰好一个 Provider row、相同 execution ID，且原本地 execution_id 为 null。如果只根据 Run 的 epoch=2 判定成功，无法证明这种外部执行没有重复；需要独立核对 Provider 的记录。这里 FixtureProvider 的操作是合成固定 probe，完成时间由逻辑时钟决定，不运行真实 shell、网络命令或模型，不证明第三方供应商支持同样的查询、幂等或取消语义。
+
+已有 9 项 remote_agent 测试分别验证真实本地 SQLite 记录、等待释放、响应丢失查询、未确认意图停放、Provider 不匹配、取消确认和真实 HTTP 状态。其中 cancel tombstone 是一个值得关注的反例：如果取消先于延迟到达的 start，fixture 持久生成 canceled 记录；同一 operation 的晚到 start 不会复活。没有这样契约的 Provider 则不能从取消请求推出安全停止。
+
+## 5. 参考工程与落地路线
 
 本书的[12.19 远端 Sandbox 服务](../12-hands-on/remote-sandbox-service.md)演示独立网络与 Provider 角色的受控 RPC；[远程执行章节](../05-execution-environment/remote-execution.md)讨论日志流与取消，[12.11 PostgreSQL 多 Worker](../12-hands-on/postgres-reference.md)验证任务接管与行锁。不要将几个独立实验当作已完成的生产系统。
 
@@ -86,6 +141,13 @@ Session 可存活数月，Worker lease 可能只有数十秒，Sandbox 则按任
 4. 将可信 Harness 与工具执行分离后，才根据实际负载做 Runtime Pool、模型限额和 Sandbox Pool 的独立调度。
 
 每一步都至少保留一个老路径的回归：例如取消命令后检查真实 Provider 状态，而不是只看 Runtime 的 canceled 标签。真实云供应商的兼容性、安全与延迟需要另作测试，不能由本地 HTTP fixture 推导。
+
+## 6. 练习
+
+1. 在上述实际 kill 实验中，把 replacement 的 lookup 改为生成新 operation_id 的 start；验证 Provider rows 与 execution ID 发生怎样的变化。
+2. 在本地 prepare 之后、Provider start 之前 kill 原进程。此时远端查不到执行；为何仍不能凭空证明此前不会有迟到的请求？构造有网络延迟时的反例。
+3. 若 Provider 没有取消 tombstone，取消和迟到 start 存在竞态。设计带 resource generation 的执行端拒绝条件，区分本地 fence 与远端 fence。
+4. 画出内置式与分离式的真实秘密数据流。哪一项权限允许用户代码直接访问模型？如何在下一篇通过执行环境的约束验证而不是只凭架构图？
 
 ## 来源与下一步
 

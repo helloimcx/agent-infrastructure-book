@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 810" role="img" aria-labelledby="title desc">
+<title id="title">Agent Loop：从不可信决策到受控反馈</title><desc id="desc">目标进入模型，完整回复先校验。非法批次不执行。有效动作执行并把观察反馈至下一轮，模型无调用时循环结束但仍需独立验收。</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#475569"/></marker></defs>
+<rect width="760" height="810" rx="18" fill="#f8fafc"/>
+<g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Noto Sans CJK SC,PingFang SC,sans-serif" fill="#0f172a" text-anchor="middle">
+<text x="380" y="43" font-size="30" font-weight="700">R1：模型决定下一步，Harness 决定能否执行</text>
+<rect x="205" y="69" width="350" height="64" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+<text x="380" y="97" font-size="24" font-weight="650">目标 + 已提交观察</text><text x="380" y="120" font-size="18">例如：测试退出码 1</text>
+<path d="M380 133V165" stroke="#475569" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="205" y="169" width="350" height="60" rx="10" fill="#fff" stroke="#94a3b8" stroke-width="2"/>
+<text x="380" y="207" font-size="24" font-weight="650">模型返回 Reply + Calls</text>
+<path d="M380 229V258" stroke="#475569" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="205" y="262" width="350" height="70" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+<text x="380" y="290" font-size="24" font-weight="650">响应完整？</text><text x="380" y="317" font-size="20">检查 stop reason</text>
+<path d="M205 297H154" stroke="#475569" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="16" y="260" width="135" height="73" rx="10" fill="#fef2f2" stroke="#dc2626"/>
+<text x="83" y="289" font-size="22" font-weight="650" fill="#991b1b">拒绝</text><text x="83" y="316" font-size="18" fill="#991b1b">零调用</text>
+<path d="M380 332V363" stroke="#475569" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="205" y="367" width="350" height="62" rx="10" fill="#fff" stroke="#94a3b8" stroke-width="2"/>
+<text x="380" y="405" font-size="24" font-weight="650">是否含工具调用？</text>
+<path d="M555 398H599" stroke="#475569" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="601" y="360" width="143" height="80" rx="10" fill="#dcfce7" stroke="#16a34a"/>
+<text x="673" y="389" font-size="22" font-weight="650" fill="#166534">循环结束</text><text x="673" y="418" font-size="18" fill="#166534">另行验收</text>
+<path d="M380 429V461" stroke="#475569" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="205" y="465" width="350" height="67" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+<text x="380" y="493" font-size="24" font-weight="650">整批工具参数验证</text><text x="380" y="519" font-size="18">授权、隔离在后续机制强制</text>
+<path d="M205 500H154" stroke="#475569" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="16" y="463" width="135" height="73" rx="10" fill="#fef2f2" stroke="#dc2626"/>
+<text x="83" y="492" font-size="22" font-weight="650" fill="#991b1b">拒绝</text><text x="83" y="519" font-size="18" fill="#991b1b">零调用</text>
+<path d="M380 532V564" stroke="#475569" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="205" y="568" width="350" height="70" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+<text x="380" y="598" font-size="24" font-weight="650">执行器产生真实观察</text><text x="380" y="623" font-size="18">例如：test_exit_code = 0</text>
+<path d="M380 638V669" stroke="#475569" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="205" y="673" width="350" height="65" rx="10" fill="#fff" stroke="#64748b" stroke-width="2"/>
+<text x="380" y="700" font-size="23" font-weight="650">结果关联调用 ID</text><text x="380" y="725" font-size="18">加入历史并检查轮数预算</text>
+<path d="M555 706H751V101H559" fill="none" stroke="#475569" stroke-width="2.5" stroke-dasharray="6 5" marker-end="url(#a)"/>
+<text x="726" y="600" font-size="19" fill="#475569" transform="rotate(-90 726 600)">有预算才反馈下一轮</text>
+<text x="380" y="784" font-size="20" fill="#475569">不完整响应、非法批次不得进入执行器。</text>
+</g></svg>

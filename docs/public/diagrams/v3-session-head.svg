@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 560" role="img" aria-labelledby="t d"><title id="t">历史树与版本化 head</title><desc id="d">u1 到 a1 分叉至 u2 和 u3。head 从 u1 revision 0 到 a1 revision 1，u2 revision 2，回到 a1 revision 3，最后 u3 revision 4。旧 a1 revision 1 失效。</desc>
+<rect width="760" height="560" rx="16" fill="#f8fafc"/><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#475569"/></marker></defs>
+<g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,PingFang SC,sans-serif" fill="#0f172a" text-anchor="middle">
+<text x="380" y="42" font-size="28" font-weight="700">回退改变 head，不删除历史</text>
+<text x="190" y="78" font-size="22" font-weight="650">不可变历史树</text><text x="570" y="78" font-size="22" font-weight="650">Head 控制记录</text>
+<g fill="#fff" stroke="#94a3b8"><rect x="120" y="95" width="140" height="56" rx="9"/><rect x="120" y="195" width="140" height="56" rx="9"/><rect x="30" y="315" width="140" height="66" rx="9"/></g><rect x="210" y="315" width="140" height="66" rx="9" fill="#dcfce7" stroke="#16a34a"/>
+<g font-size="20"><text x="190" y="118" font-weight="650">u1</text><text x="190" y="140" fill="#475569">w1</text><text x="190" y="218" font-weight="650">a1</text><text x="190" y="240" fill="#475569">w1</text><text x="100" y="339" font-weight="650">u2</text><text x="100" y="365" fill="#475569">w2 · 旧分支</text><text x="280" y="339" font-weight="650">u3</text><text x="280" y="365" fill="#166534">w3 · 当前</text></g>
+<g stroke="#475569" stroke-width="2.5" fill="none" marker-end="url(#a)"><path d="M190 151V192"/><path d="M190 251V279H100V312"/><path d="M190 251V279H280V312"/></g>
+<g font-size="22"><text x="570" y="125">u1 · rev 0</text><text x="570" y="179">a1 · rev 1</text><text x="570" y="233">u2 · rev 2</text><text x="570" y="287">a1 · rev 3</text><text x="570" y="341" fill="#166534" font-weight="650">u3 · rev 4</text></g>
+<g stroke="#94a3b8" stroke-width="2" marker-end="url(#a)"><path d="M570 136V153"/><path d="M570 190V207"/><path d="M570 244V261"/><path d="M570 298V315"/></g>
+<rect x="410" y="371" width="320" height="62" rx="9" fill="#fef2f2" stroke="#dc2626"/><text x="570" y="397" font-size="19" font-weight="650" fill="#991b1b">旧观察 a1 / rev 1</text><text x="570" y="420" font-size="19" fill="#991b1b">≠ 回退后的 a1 / rev 3</text>
+<rect x="28" y="459" width="704" height="76" rx="10" fill="#dbeafe" stroke="#2563eb"/><text x="380" y="489" font-size="23" font-weight="650">路径 u1 → a1 → u3，不含 u2</text><text x="380" y="516" font-size="19" fill="#1e40af">w3 是记录中的 Workspace 引用，不等于机器快照已恢复</text>
+</g></svg>

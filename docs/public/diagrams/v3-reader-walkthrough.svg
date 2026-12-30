@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 680" role="img" aria-labelledby="t d">
+<title id="t">六站独立实验与一次真实连续交付</title><desc id="d">I Harness，II Runtime，III Sandbox，IV Cloud Agent，V Memory Security，VI Production。这些模块独立新建各自实验数据库。III站在同一个 SandboxPool 和 Journal 中 H0 提交测试失败导入 H1，修改发布 H2、测试通过导入 H3。</desc>
+<rect width="760" height="680" rx="16" fill="#f8fafc"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#475569"/></marker></defs>
+<g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,PingFang SC,sans-serif" text-anchor="middle" fill="#0f172a">
+<text x="380" y="34" font-size="26" font-weight="700">六站学习依赖与真实接缝</text>
+<rect x="24" y="60" width="340" height="71" rx="9" fill="#dbeafe" stroke="#2563eb"/>
+<text x="194" y="85" font-size="21" font-weight="650">I Harness</text><text x="194" y="113" font-size="18">测试 1 → 0 · 文件摘要</text>
+<rect x="396" y="60" width="340" height="71" rx="9" fill="#dbeafe" stroke="#2563eb"/>
+<text x="566" y="85" font-size="21" font-weight="650">II Runtime</text><text x="566" y="113" font-size="18">接受 1 次 · 原执行接管</text>
+<path d="M364 95H390M566 131V158H380V171" stroke="#475569" stroke-width="2" stroke-dasharray="5 5" fill="none" marker-end="url(#a)"/>
+<rect x="24" y="179" width="712" height="284" rx="12" fill="#ecfdf5" stroke="#16a34a" stroke-width="2"/>
+<text x="380" y="207" font-size="21" font-weight="650">III Sandbox · 同一个本机 assignment</text>
+<text x="380" y="232" font-size="18" fill="#166534">同一资源与 Journal / CAS / 权威 head</text>
+<rect x="45" y="253" width="190" height="70" rx="8" fill="#fff" stroke="#64748b"/>
+<text x="140" y="281" font-size="20" font-weight="650">H0 发布</text><text x="140" y="307" font-size="17">两份 v1 源文件</text>
+<rect x="285" y="253" width="190" height="70" rx="8" fill="#fee2e2" stroke="#dc2626"/>
+<text x="380" y="281" font-size="20" font-weight="650">Operation 1</text><text x="380" y="307" font-size="17">真实测试 1/4</text>
+<rect x="525" y="253" width="190" height="70" rx="8" fill="#fff" stroke="#64748b"/>
+<text x="620" y="281" font-size="20" font-weight="650">H1 导入</text><text x="620" y="307" font-size="17">报告 v1</text>
+<path d="M235 288H278M475 288H518M620 323V349" stroke="#475569" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<rect x="525" y="357" width="190" height="70" rx="8" fill="#fff" stroke="#64748b"/>
+<text x="620" y="385" font-size="20" font-weight="650">H2 发布</text><text x="620" y="411" font-size="17">修复文件 v2</text>
+<rect x="285" y="357" width="190" height="70" rx="8" fill="#dcfce7" stroke="#16a34a"/>
+<text x="380" y="385" font-size="20" font-weight="650">Operation 2</text><text x="380" y="411" font-size="17">真实测试 4/4</text>
+<rect x="45" y="357" width="190" height="70" rx="8" fill="#dcfce7" stroke="#16a34a"/>
+<text x="140" y="385" font-size="20" font-weight="650">H3 导入</text><text x="140" y="411" font-size="17">报告 v2</text>
+<path d="M525 392H482M285 392H242" stroke="#475569" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<text x="380" y="448" font-size="17" fill="#166534">过期 lease / 旧 head / 失败导入拒绝</text>
+<path d="M380 463V481H133V497M242 555H264M489 555H511" stroke="#475569" stroke-width="2" stroke-dasharray="6 5" fill="none" marker-end="url(#a)"/>
+<rect x="24" y="505" width="218" height="100" rx="9" fill="#dbeafe" stroke="#2563eb"/>
+<text x="133" y="536" font-size="20" font-weight="650">IV Cloud Agent</text><text x="133" y="563" font-size="17">原节点查询</text><text x="133" y="586" font-size="17">持久唤醒</text>
+<rect x="271" y="505" width="218" height="100" rx="9" fill="#ede9fe" stroke="#7c3aed"/>
+<text x="380" y="536" font-size="18" font-weight="650">V Memory / Security</text><text x="380" y="563" font-size="17">证据版本 / 授权</text><text x="380" y="586" font-size="17">一次性模型票据</text>
+<rect x="518" y="505" width="218" height="100" rx="9" fill="#ffedd5" stroke="#ea580c"/>
+<text x="627" y="536" font-size="20" font-weight="650">VI Production</text><text x="627" y="563" font-size="17">权威指标 / 成本</text><text x="627" y="586" font-size="17">恢复证据窗口</text>
+<text x="380" y="638" font-size="18" fill="#475569">实线：真实数据传递 · 虚线：学习依赖</text>
+<text x="380" y="661" font-size="16" fill="#475569">各站各自 seed，不是同一个生产实例</text>
+</g></svg>

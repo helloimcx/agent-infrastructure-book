@@ -1,57 +1,23 @@
 # 第六篇：Cloud Agent
 
-前五篇建立了逻辑循环、运行时、隔离资源与执行环境。本篇将它们组合为一个面向多租户的云端 Agent 产品。核心问题是：如何使用户的目标独立于设备连接，并让长期身份、执行任务与计算资源具有各自的生命周期。
+> 本页为旧编号导航。V3 正式阅读顺序见[全书目录](../index.md)，本页内容归入第 IV 篇；原章节编号、图号、链接和实验入口保留。
 
-## 第二版深化章节
+V3 前三篇建立了逻辑循环、运行时、隔离资源与执行环境。本篇将它们组合为一个面向多租户的云端 Agent 产品。核心问题是：如何使用户的目标独立于设备连接，并让长期身份、执行任务与计算资源具有各自的生命周期。
 
-- [6.4 持久身份与按需激活](./activation.md)
+## V3 阅读顺序
 
-- [6.7 业界案例：Claude Managed Agents](./claude-managed-agents.md)
-- [6.8 业界案例：Pi Roam —— 从持久化 Harness 到可演化的 Agent 应用平台](./pi-roam.md)
+1. [6.1 Cloud Agent：从单机 Run 到集群控制面](./reference.md) 区分状态所有权、新分配与既有执行恢复。
+2. [6.2 Always-on Agent](./always-on.md) 讨论在等待事件期间释放计算。
+3. [6.3 持久身份与按需激活](./activation.md) 讨论稳定身份、唤醒及恢复。
+4. [多 Agent 调度](../09-orchestration/scheduling.md) 讨论父子等待、资源形状、配额和公平。
 
-## 6.1 参考架构：一条任务如何贯穿系统
+案例：[Claude Managed Agents](./claude-managed-agents.md) · [Pi Roam](./pi-roam.md)。案例服务于机制，不替代可执行的主线。
 
-![Cloud Agent 参考架构](/diagrams/cloud.svg)
-
-入口 Gateway 完成用户认证、租户选择、幂等提交与流量限制。Task Service 保存 Run 和 outbox；Scheduler 分配 Runtime Worker；Harness 通过 Model Gateway 调用模型，通过 Tool Gateway 访问 Sandbox 或外部能力。Event Store 保存权威进展，Artifact Store 保存交付文件，Workspace Store 保存可恢复的版本。
-
-Sandbox Manager 根据执行要求分配环境，返回短期访问能力，而不是直接向客户端暴露任意节点管理权限。Run Service 不需要持有底层 hypervisor 操作权限；它只通过受控接口声明所需资源。
-
-用户提交修复任务后，Run R1 被接受。Worker 读取 Session、获取 Workspace 和 Sandbox，模型产生工具调用，工具结果被持久化。测试长时间运行时，用户可断开连接。若 Worker 崩溃，新的 Attempt 核对 execution_id、最后事件与 Workspace 版本，再决定等待或继续。最终交付代码、测试证据和 PR 链接，按策略回收执行资源。参见[参考架构详解](./reference.md)。
-
-## 6.2 三种 Agent Hosting 形态
-
-| 模式 | 执行方式 | 适用与代价 |
-|---|---|---|
-| 每 Run 一个 Sandbox 内 Agent | 外层管理 CLI 进程 | 兼容既有 Agent，启动和凭证代理成本较高 |
-| 共享可信 Runtime + 独立 Sandbox | 逻辑 Worker 驱动 Harness | 便于多租户控制，需维护远程工具协议 |
-| 持久 Actor + 按需激活 | 事件激活逻辑或环境 | 适合大量闲置身份，需要复杂恢复与路由 |
-
-第一种可以作为产品验证的起点；第二种适合能够控制 Harness 实现的工程团队；第三种并不一定需要完整 VM 恢复，可以按工作类型选择文件级或机器级持久化。Cloudflare Durable Object 与 Fiber 体现应用逻辑的按需激活，Substrate 则在隔离执行层实现 Actor/Worker 解耦，两者并非同一层。
-
-## 6.3 异步任务、通知与人机协作
-
-人机交互应建立在持久状态机上。Run 进入 waiting_approval 时保存 tool operation、参数摘要、请求人、到期时间与审批策略。批准后重新验证租户、资源权限和参数未变化，再重新调度。如果参数发生修改，则原审批失效。
-
-对于长期任务，用户界面需要显示当前事实，而不是无限 spinning。状态可以分为等待资源、运行中、等待输入、恢复中、待核对和终态。每次进展事件附带 run_id、seq 和可理解的摘要；技术日志单独提供。通知事件通过 outbox 投递，重复消息按 notification_id 去重，发送失败不应该改变已完成 Run 的结果。
-
-对于取消，先持久记录取消意图，再传递到 Runtime 与远端执行器。若外部工具已完成且无法撤销，最终状态必须描述该事实，不能将取消当作回滚。
-
-## 6.4 Always-on Agent：不必永远占用计算
-
-长期个人助手往往在等待用户消息、定时计划、外部任务完成或审批。应把 Agent 身份、inbox、计划、任务与激活资源分开。每次事件抵达，先持久保存，按 event_id 去重，再触发 activation。处理完成或进入可恢复等待时释放计算，持久化下一次唤醒条件。
-
-定时任务需要明确时区、漏跑补偿、重复触发语义和最大积压。比如“工作日 9 点检查 PR”不能简单由一个常驻进程 setInterval 实现，进程重启或时钟变化可能产生漏跑或重复运行。应根据 schedule_id 与逻辑触发时间生成唯一 occurrence_id，记录是否已接受。
-
-多个事件同时触发同一 Agent 时，系统应决定是串行更新同一 Session、创建独立 Run，还是合并相同事件。该决策由业务语义决定，不由网络到达顺序隐式决定。
-
-Cloudflare Fiber 的 checkpoint 与恢复 hook、Substrate 的流量唤醒与 worker epoch 校验提供两个层次的案例。详见[Always-on Agent](./always-on.md)、[Cloudflare Agents](../../projects/cloudflare-agents.md) 与 [Substrate](../../projects/substrate.md)。
+执行后端、身份与激活生命周期不同；[Always-on](./always-on.md) 推导业务时间、漏跑和空闲计算，[激活控制面](./activation.md) 实验验证持久义务在通知丢失后的恢复、跨设备重连与审批，避免目录重复讲述机制。
 
 ## 6.5 多租户成本与资源隔离
 
-租户成本由模型 token、Runtime activation、Sandbox CPU/内存时间、持久存储和网络流量组成。空闲 Agent 不消耗专属 CPU 不代表免费，数据库记录、定时触发和快照仍有成本。配额应同时限制活跃 Run、累计 token、Sandbox 并发及存储，而不是仅限制请求次数。
-
-调度时先检查预算和权限，再预留必要资源；等待用户确认时释放可释放的资源，避免长期空闲环境占满池。用户取消或任务结束后异步对账资源，处理未释放的租约和孤儿实例。计费记录按稳定 operation/usage ID 去重，不能因消息重复投递而重复计费。
+[参考架构](./reference.md) 区分静态 Cell、节点绑定和受信控制面；[调度与公平](../09-orchestration/scheduling.md) 说明多维资源预留和未决占用。闲置 Agent 的计算、对象保留及计划唤醒的成本并不相同，生产工程篇进一步推导容量和成本。
 
 ## 6.6 从单机原型到生产
 

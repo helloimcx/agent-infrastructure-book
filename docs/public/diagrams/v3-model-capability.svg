@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 530" role="img" aria-labelledby="t d">
+<title id="t">模型凭据、请求预留与一次性受理</title><desc id="d">不可信 workload 仅持短期身份及请求句柄。可信 Runtime 持久化预留，Broker 核验并消费票据后向固定供应商发请求，回执不确定时保持不可重放，独立记录用量。</desc>
+<rect width="760" height="530" rx="15" fill="#f8fafc"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#475569"/></marker></defs>
+<g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,PingFang SC,sans-serif" text-anchor="middle" fill="#0f172a">
+<text x="380" y="36" font-size="26" font-weight="700">长期 Key 不进入执行环境</text>
+<rect x="20" y="65" width="226" height="360" rx="12" fill="#fffbeb" stroke="#d97706" stroke-dasharray="7 5" stroke-width="2"/>
+<text x="133" y="94" font-size="20" font-weight="650">不可信执行域</text>
+<rect x="36" y="120" width="194" height="112" rx="9" fill="#fff" stroke="#d97706"/>
+<text x="133" y="149" font-size="22" font-weight="650">Workload</text>
+<text x="133" y="177" font-size="17">受限身份 + request ID</text>
+<text x="133" y="204" font-size="17">一次性句柄</text>
+<text x="133" y="294" font-size="18" fill="#92400e">无上游 Key</text>
+<text x="133" y="321" font-size="16">不能指定任意 URL</text>
+<rect x="268" y="65" width="472" height="360" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+<text x="504" y="94" font-size="20" font-weight="650">可信 Runtime / Broker</text>
+<rect x="290" y="119" width="428" height="76" rx="8" fill="#fff" stroke="#64748b"/>
+<text x="504" y="146" font-size="21" font-weight="650">Runtime 预留：pending</text>
+<text x="504" y="175" font-size="16">Run epoch · Profile · policy · 权威输入 · 额度</text>
+<path d="M230 214H260V266H284M504 195V222" stroke="#475569" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<rect x="290" y="230" width="428" height="72" rx="8" fill="#dcfce7" stroke="#16a34a"/>
+<text x="504" y="257" font-size="21" font-weight="650">Redeem：issued → consumed</text>
+<text x="504" y="281" font-size="17">重新核验；原子提交后才发请求</text>
+<path d="M504 302V326" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<rect x="290" y="334" width="428" height="65" rx="8" fill="#fff" stroke="#2563eb"/>
+<text x="504" y="360" font-size="21" font-weight="650">固定 Provider · 可信 Key</text>
+<text x="504" y="384" font-size="17">回执或用量 observation（事务外）</text>
+<path d="M504 399V447" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<rect x="20" y="455" width="720" height="55" rx="8" fill="#fee2e2" stroke="#dc2626"/>
+<text x="380" y="479" font-size="19" font-weight="650">消费后故障：禁止盲目重发</text>
+<text x="380" y="500" font-size="17">独立用量账本 known / unknown；不代表 Run 完成</text>
+</g></svg>
