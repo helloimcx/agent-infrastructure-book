@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 560" role="img" aria-labelledby="t d">
+<title id="t">项目协调器的交互、执行与持久状态</title>
+<desc id="d">用户在一个对话交代任务；协调器导航到独立线程；线程执行或休眠；事件、版本化记忆、验收证据在独立持久控制面；Overview 和交付由事实投影。</desc>
+<rect width="760" height="560" rx="16" fill="#f8fafc"/>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#475569"/></marker></defs>
+<g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,PingFang SC,sans-serif" text-anchor="middle" fill="#0f172a">
+<text x="380" y="38" font-size="25" font-weight="700">一个入口，多个独立生命周期</text>
+<rect x="32" y="55" width="440" height="67" rx="9" fill="#dbeafe" stroke="#2563eb"/>
+<text x="252" y="82" font-size="21" font-weight="650">项目会话 · Coordinator</text><text x="252" y="106" font-size="16">持久原始消息 → 路由 / 决策 / 交付</text>
+<rect x="514" y="55" width="214" height="67" rx="9" fill="#fff" stroke="#64748b"/><text x="621" y="82" font-size="20" font-weight="650">Overview</text><text x="621" y="106" font-size="16">状态与待人决策</text>
+<g stroke="#475569" stroke-width="2" fill="none" marker-end="url(#arrow)"><path d="M252 122V147H139V163"/><path d="M252 147H380V163"/><path d="M380 147H621V163"/></g>
+<g>
+<rect x="32" y="170" width="214" height="91" rx="9" fill="#fff" stroke="#64748b"/>
+<text x="139" y="199" font-size="20" font-weight="650">Thread A</text><text x="139" y="225" font-size="17">修复 · 独立分支</text><text x="139" y="248" font-size="15">Turn 1 → 等待 CI</text>
+<rect x="273" y="170" width="214" height="91" rx="9" fill="#fff" stroke="#64748b"/>
+<text x="380" y="199" font-size="20" font-weight="650">Thread B</text><text x="380" y="225" font-size="17">调查 · 独立上下文</text><text x="380" y="248" font-size="15">Turn 2 → 证据</text>
+<rect x="514" y="170" width="214" height="91" rx="9" fill="#fff" stroke="#64748b"/>
+<text x="621" y="199" font-size="20" font-weight="650">Thread C</text><text x="621" y="225" font-size="17">等待用户授权</text><text x="621" y="248" font-size="15">不占 Runtime slot</text>
+</g>
+<g stroke="#475569" stroke-width="2.5" fill="none" marker-end="url(#arrow)"><path d="M139 261V291"/><path d="M380 261V291"/><path d="M621 261V291"/></g>
+<rect x="32" y="298" width="696" height="156" rx="12" fill="#e8f4ff" stroke="#2563eb"/>
+<text x="380" y="328" font-size="22" font-weight="650">持久控制面（概念设计）</text>
+<rect x="49" y="342" width="213" height="86" rx="7" fill="#fff" stroke="#94a3b8"/>
+<text x="155" y="370" font-size="19">Thread + generation</text><text x="155" y="393" font-size="16">等待谓词 / Wake ledger</text><text x="155" y="415" font-size="16">租约 / 取消 / 验收状态</text>
+<rect x="274" y="342" width="212" height="86" rx="7" fill="#fff" stroke="#94a3b8"/>
+<text x="380" y="370" font-size="19">项目记忆</text><text x="380" y="393" font-size="16">subject + revision</text><text x="380" y="415" font-size="16">CAS / provenance</text>
+<rect x="498" y="342" width="213" height="86" rx="7" fill="#fff" stroke="#94a3b8"/>
+<text x="604" y="370" font-size="19">证据与交付账本</text><text x="604" y="393" font-size="16">artifact / receipt</text><text x="604" y="415" font-size="16">待送达 / 未知 / 已确认</text>
+<path d="M621 298V282H736V89H728" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+<path d="M380 486V456" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="32" y="486" width="696" height="48" rx="9" fill="#dcfce7" stroke="#16a34a"/>
+<text x="380" y="516" font-size="19" font-weight="650">外部事件 / 定时核对 / 用户回复 · 触发而非证明</text>
+</g></svg>
