@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 480" role="img" aria-labelledby="t d">
+<title id="t">先到回调、休眠、重开、核对与新一代等待</title><desc id="d">收到 CI 事件先持久化，再提交等待，重启扫描写入唯一 Wake，与版本匹配的证据核对失败后创建新一代，旧结果不能通过。</desc>
+<rect width="760" height="480" rx="16" fill="#f8fafc"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#475569"/></marker></defs>
+<g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,PingFang SC,sans-serif" text-anchor="middle" fill="#0f172a">
+<text x="380" y="35" font-size="25" font-weight="700">回调先到也不会丢失等待</text>
+<rect x="32" y="58" width="300" height="62" rx="8" fill="#fff" stroke="#64748b"/><text x="182" y="83" font-size="20">① CI hint(A)</text><text x="182" y="105" font-size="16">持久化 project + event_id</text>
+<rect x="428" y="58" width="300" height="62" rx="8" fill="#fff" stroke="#64748b"/><text x="578" y="83" font-size="20">② park(g=1, A)</text><text x="578" y="105" font-size="16">提交 waiting，释放计算</text>
+<path d="M332 89H421 M182 120V144H380 M578 120V144H380V158" stroke="#475569" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<rect x="32" y="164" width="696" height="58" rx="8" fill="#dbeafe" stroke="#2563eb"/><text x="380" y="189" font-size="20" font-weight="650">③ 重开数据库后扫描：匹配持久 hint</text><text x="380" y="211" font-size="16">一个事务 INSERT wake(g=1) + ready；重复扫描 0</text>
+<path d="M380 222V245" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<rect x="32" y="252" width="696" height="58" rx="8" fill="#fff" stroke="#64748b"/><text x="380" y="277" font-size="20">④ 查权威 CI 结果（目标 A）</text><text x="380" y="299" font-size="16">failure → repair，而非完成目标</text>
+<path d="M380 310V333" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<rect x="32" y="340" width="696" height="63" rx="8" fill="#dcfce7" stroke="#16a34a"/>
+<text x="380" y="366" font-size="20" font-weight="650">⑤ park(g=2, B) → hint(B) → ready</text><text x="380" y="391" font-size="16">仅 g=2、B 的 success 可提交 verified</text>
+<text x="380" y="444" font-size="19" fill="#b91c1c" font-weight="650">迟到的 g=1/A 成功：拒绝</text><text x="380" y="466" font-size="16" fill="#475569">verified 是固定 CI 的结果，不是 PR 已合并。</text>
+</g></svg>

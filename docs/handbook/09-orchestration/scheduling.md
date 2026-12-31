@@ -136,3 +136,5 @@ Reference 的现有多租户实现没有共享池 DRF。固定 [tenant_command_s
 4. 两租户在同一个 cap 下并发 reserve 最后一个 token/slot，写一个测试说明为什么「先 read 再单独 update」不足；对照 tenant_store 的 policy row lock 或原子条件 UPDATE。
 
 参考：Ghodsi et al., NSDI 2011（2026-12-29 查阅）；既有源码固定基线 3a8cb5a。新增例子随 V3 分支发布。编排是 Cloud Agent 控制面从一条 Run 走向多个相关 Run 的延伸，应先做单 Agent 性价比基线，再为真正独立工作引入额外执行者。
+
+当依赖不是事先给定的 DAG，而是持续出现的用户目标、外部事件与项目知识时，继续阅读 [9.6 Project Coordinator](./project-coordinator.md)。

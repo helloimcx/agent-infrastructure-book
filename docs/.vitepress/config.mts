@@ -174,6 +174,10 @@ export default defineConfig({
             {
               "text": "按需激活与跨设备恢复",
               "link": "/handbook/06-cloud-agent/activation"
+            },
+            {
+              "text": "Project Coordinator：持久线程与协作",
+              "link": "/handbook/09-orchestration/project-coordinator"
             }
           ]
         },
