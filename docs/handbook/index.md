@@ -53,6 +53,7 @@
 - [Always-on Agent](./06-cloud-agent/always-on.md)：时间语义、漏触发与积压。
 - [按需激活](./06-cloud-agent/activation.md)：持久 inbox、休眠与跨设备恢复。
 - [Project Coordinator](./09-orchestration/project-coordinator.md)：项目级持久线程、事件订阅、注意力调度和共享记忆并发。
+- [9.7 OpenAI EIM-1 案例](./09-orchestration/eim1.md)：同伴提议、目标变更与撤权后的消息重放。
 
 读完可以设计不依赖某次设备连接的执行服务。下一篇交代服务能读取什么、被允许执行什么，以及为什么。
 
