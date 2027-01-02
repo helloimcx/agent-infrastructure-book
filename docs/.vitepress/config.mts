@@ -178,6 +178,10 @@ export default defineConfig({
             {
               "text": "Project Coordinator：持久线程与协作",
               "link": "/handbook/09-orchestration/project-coordinator"
+            },
+            {
+              "text": "EIM-1：同伴提议与执行许可",
+              "link": "/handbook/09-orchestration/eim1"
             }
           ]
         },

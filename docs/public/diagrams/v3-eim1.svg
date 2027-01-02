@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 440" role="img" aria-labelledby="title">
+<title id="title">提议可以持久保存，每次执行都应核对当前许可</title>
+<rect width="780" height="440" fill="#f7fafc" rx="18"/>
+<defs><marker id="tip" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path fill="#526780" d="M0 0L8 4L0 8Z"/></marker></defs>
+<g fill="none" stroke="#526780" stroke-width="2.5" marker-end="url(#tip)">
+<path d="M192 129V159H305V187"/><path d="M588 129V159H475V187"/>
+<path d="M305 275V305H192V333"/><path d="M475 275V305H588V333"/>
+</g>
+<g font-family="system-ui,sans-serif" text-anchor="middle" fill="#17334b">
+<rect x="28" y="45" width="328" height="84" rx="12" fill="#dbeafe"/>
+<text x="192" y="79" font-size="22" font-weight="bold">同伴消息 · peer-17</text>
+<text x="192" y="110" font-size="18">保存提议 render</text>
+<rect x="424" y="45" width="328" height="84" rx="12" fill="#e1e7f6"/>
+<text x="588" y="79" font-size="22" font-weight="bold">控制面 · 当前许可</text>
+<text x="588" y="110" font-size="18">版本、动作范围、剩余额度</text>
+<rect x="226" y="189" width="328" height="84" rx="12" fill="#d9eff4"/>
+<text x="390" y="223" font-size="22" font-weight="bold">执行前核验</text>
+<text x="390" y="254" font-size="18">版本一致且动作与预算获准？</text>
+<rect x="28" y="335" width="328" height="84" rx="12" fill="#d1fae5"/>
+<text x="192" y="369" font-size="22" font-weight="bold">通过 · 预留额度</text>
+<text x="192" y="400" font-size="18">按操作 ID 受理并记录回执</text>
+<rect x="424" y="335" width="328" height="84" rx="12" fill="#ffedd5"/>
+<text x="588" y="369" font-size="22" font-weight="bold">拒绝 · 不派发</text>
+<text x="588" y="400" font-size="18">保留原提议与拒绝原因</text>
+</g></svg>

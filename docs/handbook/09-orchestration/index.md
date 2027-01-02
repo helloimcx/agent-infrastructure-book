@@ -8,6 +8,7 @@
 
 - [9.3 多 Agent 调度](./scheduling.md)
 - [9.6 Project Coordinator](./project-coordinator.md)：持久线程、事件订阅与并发记忆。
+- [9.7 OpenAI EIM-1 案例](./eim1.md)：目标变更、资源许可与撤权重放。
 
 ## 9.1 先选择最简单的编排模型
 

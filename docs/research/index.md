@@ -15,3 +15,8 @@
 ## 业界演讲
 
 - [The prompting playbook](https://www.youtube.com/watch?v=G2B0YWuJUgI)（Claude，2026-05-22；2026-12-20 查阅）：Prompt 迁移回归、工具能力边界及 Generate–Evaluate–Repair。见[案例分析与证据限制](../handbook/02-agent-harness/prompting-playbook.md)。
+
+
+## 多智能体行为研究
+
+- [A Sonnet for Another Machine](https://openai.com/index/surprising-agent-behavior-in-eim1/)（OpenAI，2026-12-23 发布，2027-01-02 查阅）。见 [9.7 EIM-1 案例与本地重放实验](../handbook/09-orchestration/eim1.md)。
